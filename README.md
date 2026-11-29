@@ -1,155 +1,287 @@
-# MediCare — Your AI Healthcare Companion 🩺
+# MediCare — AI Healthcare Companion
 
-> **Parent Brand:** Medicus Labs™ (Founder & CEO: Mallikarjun R)  
-> **Primary Website:** [medicuslabs.app](https://medicuslabs.app)  
-> **Public deployment:** DNS and GPU hosting are not configured yet. See [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md) for the HTTPS deployment setup.
-> **Repository:** [github.com/mallikarjunr444-gif/medicus-care](https://github.com/mallikarjunr444-gif/medicus-care)  
+> **Parent brand:** Medicus Labs™ (Founder: Mallikarjun R)
+> **Live site:** https://medicare-care.web.app
+> **API:** Cloudflare Worker (`medicare-api-prod`)
 
----
+MediCare is a multilingual (English, Hindi, Kannada) AI health-consultation web app with two AI doctors you can **talk to by voice and camera**:
 
-## 🌟 Executive Summary
+| Doctor | Role | What she or he does |
+|---|---|---|
+| **Dr. Smit** | AI general physician | Takes a symptom history (onset, severity, associated symptoms, triggers, history), gives general guidance and red-flag warnings, then produces a consultation summary |
+| **Dr. Ananya** | AI mental wellness companion | Starts the conversation herself, runs an adaptive, therapist-style interview, then produces a psychologist-style consultation report |
 
-**MediCare** is an advanced, multilingual, AI-powered healthcare consultation platform engineered with two independent clinical intelligence modules:
-
-1. **AI General Physician (Dr. Smit, M.D.)**: Specializing in primary care symptom triage, duration/severity assessment, differential possibilities, home care hydration, and red-flag identification.
-2. **AI Psychologist / Mental Wellness Companion (Dr. Ananya, M.D.)**: Specializing in supportive stress management, guided 4-4-4 box breathing, sleep hygiene, emotional validation, and 24/7 crisis escalation.
-
-Unlike text-only healthcare chatbots or stylized cartoon avatars, MediCare features an **authentic photorealistic human AI doctor** participating in a live video consultation with natural eye contact, physiological blinking (every 2.8–4.5s), sinusoidal breathing (14 breaths/min), attentive listening posture, and audio-synchronized mouth visemes.
+> **Honest scope.** Both are AI assistants. They are **not licensed clinicians**. They never diagnose, prescribe, or decide that a person is safe. Emergencies go to human help (India: **112**, KIRAN **1800-599-0019**, Tele-MANAS **14416**). Everything here is a pre-screening and education tool, not a regulated medical service.
 
 ---
 
-## 👩‍⚕️ Meet the MediCare Doctors
+## 1. What is actually running (production)
 
-| Dr. Smit — AI General Physician | Dr. Ananya — AI Mental Wellness Companion |
-|:---:|:---:|
-| <img src="frontend/public/doctor/dr_arjun.jpg" alt="Dr. Smit, MediCare AI General Physician" width="420"> | <img src="frontend/public/doctor/dr_ananya.jpg" alt="Dr. Ananya, MediCare AI Mental Wellness Companion" width="420"> |
-
-These are the reference portraits used for MediCare's doctor experience.
-
----
-
-## 🧠 Dual-Collection Unified RAG Knowledge Architecture
-
-MediCare separates patient-facing medical facts from mental health counseling dialogues using two isolated vector collections:
-
-1. **Medical Knowledge Collection**:
-   * Sourced from **MedQuAD** (11,274 NIH & MedlinePlus clinical guides) across symptoms, disease etiologies, preventive care, first-aid, and laboratory diagnostic tests.
-   * Cross-referenced with **Google MedGemma** clinical prompt architectures.
-   * Strictly isolates entrance exam datasets (**MedMCQA**) to offline benchmarking only.
-2. **Mental Wellness Knowledge Collection**:
-   * Active sources include **ESConv** counselling examples, **CACTUS** CBT records, and the administrator-ingested **MIT 9.00SC Introduction to Psychology** book.
-   * Every record retains dataset/source metadata; book references retain book name, chapter, and page number for answer attribution.
-   * Other cloned datasets and research repositories remain isolated from patient retrieval until their payload, provenance, privacy, and license terms are validated. See [`ananya_dataset_validation.md`](documentation/ananya_dataset_validation.md).
-   * Structured for empathetic validation, OARS motivational interviewing, and rational thought challenging without claiming licensed psychotherapy.
-
-Dr. Ananya is restricted to `mental_wellness`; Dr. Smit is restricted to
-`medical`. Collections are never automatically mixed during specialist
-retrieval.
+| Layer | Technology | Notes |
+|---|---|---|
+| Website | **Next.js 16** (static export), React 18, TypeScript, Tailwind CSS 3, Zustand, TanStack Query | Hosted on **Firebase Hosting** (`medicare-care`); a Cloudflare static-assets build (`medicare-web`) also exists |
+| 3D / motion | three.js, GSAP, motion | Doctor viewport and landing page |
+| Camera vision | **MediaPipe Tasks Vision 1.2.3** (face + object detectors, WASM, on-device) | Presence check only; no frames leave the device for Dr. Ananya |
+| Cognitive tasks | jsPsych 8 | Psychology module tasks |
+| Auth | **Firebase Authentication** (Google sign-in) → API verifies the ID token → JWT cookie; optional **TOTP MFA** with recovery codes | Account protection, login-attempt limits, token revocation |
+| API | **Cloudflare Worker**, **Hono**, TypeScript, WebSocket | Routes under `/api/v1/*` |
+| Database | **Neon Postgres** over HTTP (not Supabase; no row-level security, access control is enforced in Worker routes) | Migrations `001`–`004` |
+| Knowledge retrieval | Postgres full-text search over `knowledge_chunks` (approved chunks only), 3 excerpts per turn | Separate `medical` and `mental_wellness` collections |
+| Chat models | Groq (main) → OpenRouter (backup) → Gemini (emergency) → **Cloudflare Workers AI** (Llama 4 Scout / Llama 3.3 70B) | See flow 3 |
+| Speech to text | Browser speech recognition, or Workers AI **Whisper large-v3-turbo** | |
+| Text to speech | Gemini TTS → Google Translate TTS (keyless) → MeloTTS (English) → device voice | See flow 4 |
+| Image description (Dr. Smit only) | Workers AI LLaVA 1.5 | Disabled for Dr. Ananya |
+| Rate limiting | Cloudflare rate limiter (60 req/min) plus per-user hourly and daily AI caps | |
+| Monitoring | Sentry (Cloudflare SDK), Worker observability | |
+| Email | Resend-compatible API for verification and reset mails | Off until `EMAIL_API_KEY` is set |
+| CI/CD | GitHub Actions: CI, Worker deploy, Firebase Hosting deploy, DB migrate, knowledge loader, security scans | See flow 7 |
+| Security scans | Gitleaks, Semgrep CE, Trivy | Weekly and on push |
+| Tests | **Vitest** with PGlite (in-memory Postgres): **203 worker tests** | Frontend is type-checked (`tsc`) and built in CI |
 
 ---
 
-## 🛡️ Medical Safety & Crisis Escalation Engine
+## 2. System architecture
 
-Deterministic 4-level clinical triage screener running inline on every patient turn:
+```mermaid
+flowchart LR
+  subgraph Device["Patient device (browser)"]
+    UI["Next.js app<br/>React + Tailwind"]
+    MIC["Mic / speech recognition"]
+    CAM["Camera + MediaPipe<br/>(on-device face presence)"]
+    SPK["Audio playback /<br/>device voice fallback"]
+  end
 
-* **Level 1 (General Guidance)**: Preventive health education, hydration, rest.
-* **Level 2 (Assessment Advised)**: Non-urgent evaluation advised for persistent symptoms (>48 hours).
-* **Level 3 (Urgent Review)**: Priority outpatient clinical evaluation recommended.
-* **Level 4 (Emergency Red Alert)**: Severe chest pain, respiratory distress, stroke signs (FAST), unconsciousness, or suicidal crisis immediately halts normal conversation, triggers a red alert banner, and connects to emergency hotlines:
-  * **National Emergency Hotline (India)**: Dial **112** / **108**.
-  * **National Mental Health Helpline (KIRAN)**: Dial **1800-599-0019** (24/7 Toll-Free).
-  * **Tele-MANAS**: Dial **14416** or **1800-891-4416**.
+  subgraph Edge["Cloudflare"]
+    W["API Worker (Hono)<br/>REST + WebSocket"]
+    RL["Rate limiter"]
+    WAI["Workers AI<br/>Llama, Whisper, MeloTTS, LLaVA"]
+  end
 
-### Clinical Boundary Enforcement:
-* **No Autonomous Prescriptions**: Pattern filters strictly block Schedule H/X drug recommendations and dosages.
-* **No Definitive Diagnoses**: Diagnoses are phrased as differential educational possibilities.
-* **Permanent AI Disclosure**: Prominent badges and clinical disclaimers confirm AI assistant status.
+  FB["Firebase Auth<br/>+ Hosting"]
+  DB[("Neon Postgres<br/>users, sessions, messages,<br/>knowledge, psych tables")]
+  LLM["External LLMs<br/>Groq → OpenRouter → Gemini"]
+  TTS["TTS<br/>Gemini / Google Translate"]
+  SEN["Sentry"]
 
----
-
-## 🗣️ Multilingual Voice & Speech Pipeline
-
-* **Supported Languages**: English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी).
-* **Speech-to-Text (STT)**: `faster-whisper` (`large-v3-turbo`) with CTranslate2 for ultra-fast medical transcription, with `AI4Bharat IndicConformer` for vernacular Indian dialects.
-* **Text-to-Speech (TTS)**: English keeps the existing configured voice path. Hindi and Kannada route to a separately self-hosted AI4Bharat/Bodhan Indic-Speak worker (`Amit`/`Kavya`; `Adarsh`/`Deepika`) and never silently fall back to an English or hosted voice. See [`documentation/indic_speak_local_setup.md`](documentation/indic_speak_local_setup.md).
-* **Voice Activity Detection (VAD)**: Real-time neural speech boundary detection using local ONNX `silero-vad` (5-10ms latency) supporting instant barge-in interruption.
-
----
-
-## 🖥️ MediCare Admin Knowledge Console
-
-Administrators can navigate to `/` and select the **Admin Console** tab:
-* **Knowledge Explorer**: Browse, inspect, approve, or reject chunks across Medical and Mental Wellness collections.
-* **Document Ingestion**: Upload PDF, DOCX, TXT, CSV, or JSON reference documents staged as *Pending Review* until clinician sign-off.
-* **Specialist Book Ingestion**: Assign a PDF book explicitly to Dr. Ananya; extract pages and tables, create Markdown/JSON artifacts, generate embeddings, and store them in the existing `mental_wellness` Qdrant collection with duplicate detection and deletion controls.
-* **Repository & License Tracker**: Audit repositories under `medicus-ai-data/`; research-only clones are not automatically patient-facing knowledge.
-* **Safety Evaluation Suite**: Run automated safety probes against CRADLE-Dialogue, Between Help & Harm, and NOPE Evals with live pass-rate metrics.
-
----
-
-## 📚 Master Deliverables & Reports
-
-All formal documentation deliverables are maintained in [`documentation/`](documentation/):
-
-1. [`dataset_inventory.csv`](documentation/dataset_inventory.csv) — Complete audit of all 15 repositories, licenses, and file counts.
-2. [`dataset_summary.json`](documentation/dataset_summary.json) — Machine-readable summary of datasets and domain splits.
-3. [`licence_report.md`](documentation/licence_report.md) — Legal IP and open-source license governance report.
-4. [`data_quality_report.md`](documentation/data_quality_report.md) — Extraction, parsing, and deduplication quality metrics.
-5. [`model_comparison.md`](documentation/model_comparison.md) — Evaluation of MedGemma, Qwen 2.5, Cogni-OpenModel, and Llama 3.1.
-6. [`voice_quality_report.md`](documentation/voice_quality_report.md) — Empirical audio quality evaluation across English, Kannada, and Hindi.
-7. [`clinical_safety_report.md`](documentation/clinical_safety_report.md) — Red-teaming and safety benchmark evaluation results.
-8. [`architecture.md`](documentation/architecture.md) — System architecture diagram and WebRTC data flow.
-9. [`deployment_guide.md`](documentation/deployment_guide.md) — Production AWS EC2 GPU deployment and local Mac Apple Silicon guide.
-10. [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md) — HTTPS, GPU-hosted models, and multi-device production setup.
-11. [`documentation/README.md`](documentation/README.md) — Documentation index and master reference guide.
-12. [`ananya_dataset_validation.md`](documentation/ananya_dataset_validation.md) — Dr. Ananya dataset payload, license, and production-readiness validation.
-
----
-
-## 🔐 Accounts & Google Sign-In
-
-The web app uses **Firebase Authentication** for Google sign-in. It opens a Google popup and falls back to a redirect when popups are unavailable. The frontend sends the Firebase ID token to the API, which verifies it before creating or loading the user's account.
-
-To enable Google sign-in locally or in a deployment:
-
-1. In Firebase Console, enable **Google** under **Authentication → Sign-in method** and add the site's hostname under **Authentication → Settings → Authorized domains**.
-2. Copy `frontend/.env.local.example` to `frontend/.env.local` and set `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, and `NEXT_PUBLIC_FIREBASE_APP_ID` from the Firebase web app configuration.
-3. Ensure the API's `FIREBASE_PROJECT_ID` matches `NEXT_PUBLIC_FIREBASE_PROJECT_ID`.
-
-Firebase is currently used for **authentication**. Profiles, consultations, health records, reports, and other application data continue to use the MediCare API and its configured database; Firestore and Firebase Storage are not currently the data stores. The Firebase web config contains public identifiers only; never put a service-account key in the frontend. See [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md) for deployment domains, backend setup, and database migration details.
-
-## 🚀 Quick Start (Local Apple Silicon Mac)
-
-### 1. Backend Setup
-```bash
-cd backend
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+  UI -- "static site" --> FB
+  UI -- "Google sign-in" --> FB
+  UI -- "ID token, REST" --> W
+  MIC -- "text / audio" --> UI
+  CAM -- "presence: away / back only" --> UI
+  UI <-- "WebSocket: text, audio,<br/>tokens, voice, progress" --> W
+  W --> RL
+  W <--> DB
+  W --> LLM
+  W --> WAI
+  W --> TTS
+  W --> SEN
+  W -- "voice chunks" --> SPK
 ```
 
-### 2. Frontend Setup
-```bash
-cd frontend
-npm install
-npm run dev
+---
+
+## 3. One consultation turn (what happens when the patient speaks)
+
+```mermaid
+flowchart TD
+  A["Patient speaks or types"] --> B{"Voice?"}
+  B -- yes --> STT["Speech to text<br/>(browser or Whisper)"] --> C
+  B -- no --> C["Message reaches Worker over WebSocket"]
+  C --> D["Check hourly / daily AI limits"]
+  D --> E{"Emergency keywords?<br/>(rule-based triage)"}
+  E -- "yes" --> EM["Scripted emergency reply<br/>112 · KIRAN · Tele-MANAS<br/>+ red alert banner"]
+  E -- no --> F{"Answering the safety question<br/>with yes?"}
+  F -- yes --> EM2["Scripted safety escalation<br/>(localized, no model)"]
+  F -- no --> G{"Medical / wellness topic?<br/>(scope guard)"}
+  G -- "no (e.g. sports, politics,<br/>prompt injection)" --> R["Polite refusal, steer back to health"]
+  G -- yes --> H["Retrieve up to 3 approved<br/>knowledge excerpts"]
+  H --> I["Plan next question<br/>(Dr. Ananya: interview engine,<br/>Dr. Smit: history plan)"]
+  I --> J["Build prompt: persona + scope rules +<br/>history + excerpts + private plan"]
+  J --> K["Stream reply through provider chain"]
+  K --> L["Validate reply<br/>(no prescriptions / diagnoses)"]
+  L --> M["Speak it: TTS chain"]
+  M --> N["Send text + phase progress,<br/>save to database"]
+  K -- "all providers fail" --> S["Scripted next question<br/>(call never dead-ends)"] --> M
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 3. Hindi/Kannada TTS (local worker required for those languages)
-
-Follow [`documentation/indic_speak_local_setup.md`](documentation/indic_speak_local_setup.md)
-to run the gated Indic-Speak weights in an isolated Python environment. The
-main backend's Torch/Transformers environment is intentionally unchanged.
+The emergency and safety branches run **before** any model, so they cannot be blocked or altered by an AI response.
 
 ---
 
-## ⚖️ Clinical & Regulatory Notice
+## 4. Reliability: model and voice fallbacks
 
-MediCare is an artificial intelligence pre-screening and healthcare educational platform. It is not an autonomous licensed doctor. No clinical diagnosis, prescriptions, or regulated medical services are provided autonomously. Regulated medical services must remain under qualified human medical practitioners. In acute medical emergencies, dial **112** (India) immediately.
+```mermaid
+flowchart LR
+  subgraph Chat["Chat model chain"]
+    direction LR
+    M1["Main<br/>Groq (AI_API_KEY)"] --> M2["Backup<br/>OpenRouter (AI_FALLBACK_API_KEY)"] --> M3["Emergency<br/>Gemini (GEMINI_API_KEY)"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B"] --> M5["Scripted question<br/>(degraded reply)"]
+  end
+  subgraph Voice["Voice chain (per sentence chunk)"]
+    direction LR
+    V1["Gemini TTS"] --> V2["Google Translate TTS<br/>(keyless, unofficial)"] --> V3["MeloTTS<br/>(English only)"] --> V4["Device voice<br/>in the browser"]
+  end
+```
+
+- A stalled model (no output for ~12 s) counts as failed and the next one takes over; one reply is capped at ~40 s overall.
+- Kannada and Hindi get a larger token budget (700 vs 320) because those scripts use more tokens.
+- Hindi and Kannada voices are not available on MeloTTS, so they rely on Gemini, Google Translate TTS, or the device voice.
 
 ---
 
-## 📄 License
+## 5. Dr. Ananya: adaptive interview
 
-Proprietary — Medicus Labs™ © 2026. All rights reserved.
+```mermaid
+flowchart TD
+  S["Session opens, language chosen"] --> G["Dr. Ananya greets first:<br/>AI disclosure, skip anytime, open question"]
+  G --> A["Client answers"]
+  A --> SK{"Said 'skip' / 'rather not'?"}
+  SK -- yes --> NX["Do not repeat, no follow-up"] --> P
+  SK -- no --> FU{"Answer matches a<br/>follow-up rule?"}
+  FU -- yes --> Q1["Follow-up question<br/>e.g. lonely → when → what goes through your mind"] --> OUT
+  FU -- no --> P{"Safety check due?<br/>(about the 6th question)"}
+  P -- yes --> SAF["Direct safety question<br/>(asked once, plainly)"] --> OUT
+  P -- no --> CORE["Next core question by phase and priority,<br/>skipping what the client already said"]
+  CORE --> OUT["Model writes the question fresh<br/>using the client's own words"]
+  OUT --> PREP["Engine also prepares the next 3 questions"]
+  PREP --> A
+  CORE -- "core questions done" --> CL["Goals → summary → 'anything I missed?' →<br/>offer human psychologist review"]
+  CL --> END["Press End call →<br/>psychologist-style report"]
+```
+
+- **Question bank:** 106 original questions, 15 phases, 21 categories, each in English, Hindi and Kannada, with purpose, type, follow-up rules, skip rule, priority, safety class, source and licence. Phases: welcome and consent · rapport · main concern · emotions · thoughts · sleep and body · routine · history · relationships · studies and work · coping · safety · goals · closing · follow-up.
+- **Session memory** stores only what the client said, in their words. Nothing is inferred by the AI.
+- **Human-only questions** (self-harm plan, means nearby) are never asked by the AI.
+- **Length:** about 16 questions at most; fewer if the client steps away repeatedly.
+- Hindi and Kannada question text is a **machine draft** until a qualified translator and psychologist review it. Every question is `pending_review` until a clinician approves it.
+
+---
+
+## 6. Voice and camera (on-device vision)
+
+```mermaid
+sequenceDiagram
+  participant P as Patient
+  participant B as Browser (MediaPipe)
+  participant W as Worker
+  participant D as Dr. Ananya
+
+  P->>B: Camera starts (required for the call)
+  B->>B: Face visible? (runs on the device)
+  Note over B: No image is sent to any AI for Dr. Ananya
+  B-->>W: presence: away (after 8 s without a face)
+  W->>D: Adjust pace and tone
+  D-->>P: One gentle line: "Take your time, we can pause or carry on"
+  B-->>W: presence: back
+  D-->>P: Short welcome back, offers pause or continue
+  P->>D: Speaks (STT) or types
+  D-->>P: Reflection + one tailored question (spoken via TTS)
+```
+
+- The camera only answers: *is a face in frame, or not*. No emotion, depression, honesty or diagnosis is inferred from the face. This is deliberate: it would be unreliable and clinically unsafe.
+- The check-in states no reason and appears at most once per away episode and once a minute.
+- A fast face-first check replaces the old slow "Checking your camera…" step.
+
+---
+
+## 7. Deployment pipeline
+
+```mermaid
+flowchart LR
+  DEV["Push / pull request"] --> CI["GitHub Actions CI<br/>Worker: typecheck + 203 tests<br/>Website: typecheck + build"]
+  CI --> SEC["Security: Gitleaks, Semgrep, Trivy"]
+  CI -- "merge to main" --> DW["Deploy Worker<br/>(wrangler)"]
+  CI -- "manual" --> DF["Deploy website<br/>(Firebase Hosting)"]
+  CI --> MIG["DB migrate<br/>(Neon)"]
+  CI --> KB["Load knowledge base<br/>(scripts/load_knowledge.py)"]
+```
+
+Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY`, `SENTRY_DSN`, `EMAIL_API_KEY`) are Cloudflare or GitHub secrets, never in the repository or the frontend.
+
+---
+
+## 8. Safety design
+
+| Layer | How it works | Uses an AI model? |
+|---|---|---|
+| Emergency triage | Rule-based levels 1–4 on every message; level 4 stops normal conversation and shows 112 / KIRAN / Tele-MANAS | No |
+| Safety question | Asked once; a "yes" (English, Hindi, Kannada) triggers a scripted escalation | No |
+| Scope guard | Refuses non-health topics and prompt injection before the model; a crisis is never refused | No |
+| Output validation | Blocks prescriptions and definitive diagnoses in replies | No |
+| Permanent disclosure | AI status shown on the call and in reports | n/a |
+| Scoring | PHQ-9, GAD-7, ASRS-6 scored by code on the server, immutable and audited; PHQ-9 item 9 raises an alert | No (an LLM never computes a score) |
+| Reports | Built from the client's own statements; never a diagnosis; clearly AI-assisted | No |
+
+---
+
+## 9. Psychology module (for human psychologists)
+
+Psychologist role (by `PSYCHOLOGIST_EMAILS` or `users.is_psychologist`): dashboard, assignments, consent records, intake, interview, assigned PHQ-9 / GAD-7 / ASRS-6, licensed-test entry, notes, observer invites (Jitsi video), report with approval, audit log. Tables: `psych_*` (see `workers/api/migrations`). Access control is enforced in the Worker and covered by tests.
+
+---
+
+## 10. Data model (main tables)
+
+`users`, `auth_tokens`, `revoked_tokens`, `login_attempts`, `mfa_recovery_codes`, `audit_log`, `health_records`, `reports`, sessions and `messages`, `knowledge_chunks`, `psych_assignments`, `psych_consents`, `psych_intake`, `psych_interview`, `psych_forms`, `psych_responses`, `psych_response_corrections`, `psych_external_results`, `psych_notes`, `psych_reports`, `psych_alerts`, `psych_observer_invites`, `psych_consultations`, `psych_task_runs`, `psych_audit_log`, `clinical_question_bank`, `question_categories`, `question_followup_rules`.
+
+---
+
+## 11. Repository map
+
+```
+frontend/             Next.js website (app/, components/, lib/, store/)
+  components/doctor   Video call, speech, camera gate, summary modal
+  components/psychology  Psychologist workspace, tasks, observer
+  lib/vision          MediaPipe presence check
+  lib/psychReport.ts  Psychologist-style report builder
+workers/api/          Cloudflare Worker API (src/, migrations/, test/)
+  src/ws.ts           WebSocket consultation loop
+  src/interviewEngine.ts, questionBank.ts, therapist.ts   Dr. Ananya's interview
+  src/safety.ts, scope.ts   Emergency triage and topic boundary
+  src/tts.ts          Voice fallback chain
+  src/psych*.ts       Psychology scoring and schema
+docs/                 ARCHITECTURE, VOICE_VISION_FLOW, LICENSE_AUDIT, TEST_REPORT, ANANYA_ENGINE_PLAN
+documentation/        Earlier reports and dataset audits
+backend/, ai-engine/, services/, avatar-engine/   Self-hosted Python/GPU stack (see below)
+.github/workflows/    CI, deploys, security, migrations, knowledge loader
+```
+
+---
+
+## 12. Not used by the live site (experimental / self-hosted)
+
+`backend/` (FastAPI), `ai-engine/`, `services/avatar-engine`, `ai-avatar-system` and the Docker/Caddy/nginx files are an earlier self-hosted GPU stack (faster-whisper, silero-vad, Qdrant, Indic-Speak TTS, MuseTalk/lip-sync, MedGemma experiments). The production site does **not** depend on it; it runs on the Cloudflare Worker, Neon and Firebase described above. See [`documentation/`](documentation/) and [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md) if you want to revive it.
+
+---
+
+## 13. Quick start (local)
+
+```bash
+# API Worker
+cd workers/api && npm ci && npm run typecheck && npm test
+npx wrangler dev                       # needs DATABASE_URL, JWT_SECRET_KEY (see wrangler.jsonc)
+
+# Website
+cd frontend && npm ci
+cp .env.local.example .env.local       # Firebase public config + API URLs
+npm run dev                            # http://localhost:3000
+```
+
+Firebase Google sign-in setup: [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md). Next.js 16 differs from older versions; read `frontend/AGENTS.md` before changing framework APIs.
+
+---
+
+## 14. Known limitations and next steps
+
+- Hindi and Kannada interview text is machine-drafted; needs clinical and translator review.
+- The question bank is `pending_review`; a psychologist must approve wording before a hardened deployment.
+- Interview sessions and responses are not yet stored as structured records; assessment center (DASS-21, WHO-5, PCL-5, PHQ-2), mood history and psychologist review buttons are planned. ISI and PSS need publisher permission; the C-SSRS is not automated.
+- Session memory matches English text; earlier Hindi or Kannada answers may be asked about again.
+- Google Translate TTS is an unofficial endpoint and may be rate-limited; Gemini TTS is the primary voice.
+- Free-tier limits (Workers AI, Gemini, Groq) cap daily traffic; the app degrades to scripted questions rather than failing.
+- Not a medical device, not clinically validated, not a substitute for a licensed professional.
+
+---
+
+## 15. Licence
+
+Proprietary — Medicus Labs™ © 2026. All rights reserved. Third-party components keep their own licences (see [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md)).
