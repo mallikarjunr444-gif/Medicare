@@ -272,7 +272,7 @@ Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, 
 | Emergency triage | Rule-based levels 1–4 on every message; level 4 stops normal conversation and shows 112 / KIRAN / Tele-MANAS | No |
 | Safety question | Asked once; a "yes" (English, Hindi, Kannada) triggers a scripted escalation | No |
 | Scope guard | Refuses non-health topics and prompt injection before the model; a crisis is never refused | No |
-| Output validation | Blocks prescriptions and definitive diagnoses in replies | No |
+| Output boundary | Every model's reply (Llama, Gemma, Groq, Gemini) is checked again: off-topic replies are replaced by the scripted refusal, streamed reasoning is removed, and prescriptions or definitive diagnoses are blocked | No |
 | Permanent disclosure | AI status shown on the call and in reports | n/a |
 | Scoring | PHQ-9, GAD-7, ASRS-6 scored by code on the server, immutable and audited; PHQ-9 item 9 raises an alert | No (an LLM never computes a score) |
 | Reports | Built from the client's own statements; never a diagnosis; clearly AI-assisted | No |

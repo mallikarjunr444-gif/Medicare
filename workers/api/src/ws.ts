@@ -3,7 +3,7 @@ import { wsOriginAllowed } from "./security";
 import { sha256Hex } from "./crypto";
 import { DOCTORS, systemPrompt } from "./doctors";
 import { evaluatePatientQuery, validateAiResponse } from "./safety";
-import { checkScope, scopeRefusal } from "./scope";
+import { checkScope, guardReply, scopeRefusal } from "./scope";
 import { OPENING_COVERS, isSafetyQuestion, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
 import { answersSafetyYes, fallbackReply, isSafetyTopic, openingLine, planNext, safetyEscalation, topicsFor } from "./therapist";
 import { isEngine, synthesizeSpeech, type VoiceMemory } from "./tts";
@@ -680,7 +680,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-3 short sentences, no markdown or lists.${refs}\n${planned.directive}`;
       const reply = await streamAi(env, [{ role: "system", content: sys }, ...hist], language, (t) => ((partial += t), send({ type: "token", token: t })), mine);
       if (mine.aborted) return;
-      const content = validateAiResponse(reply.trim()) || "I'm here. Could you tell me a little more?";
+      const content = validateAiResponse(guardReply(reply, language)) || "I'm here. Could you tell me a little more?";
       if (planned.topic) asked.add(planned.topic.key);
       awaitingSafety = isSafetyTopic(planned.topic);
       // Voice first (so the browser does not also speak), then the final message; persisting is off the critical path.
