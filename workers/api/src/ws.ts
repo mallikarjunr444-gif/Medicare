@@ -365,7 +365,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
     try {
       const parts = await synthesizeSpeech(env, content, language, doctorId, 9000, voice);
       if (mine.aborted || !parts.length) return;
-      parts.forEach((p, i) => send({ type: "audio_chunk", chunk_index: i, mime_type: p.mime, text: p.text, audio_data: p.data }));
+      parts.forEach((p, i) => send({ type: "audio_chunk", chunk_index: i, mime_type: p.mime, text: p.text, audio_data: p.data, engine: voice.engine }));
       send({ type: "audio_stream_end", engine: voice.engine });
     } catch (e) {
       console.error("tts_failed", String((e as Error).message).slice(0, 120)); // device voice speaks instead
@@ -468,6 +468,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       owner = mine;
       await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [crypto.randomUUID(), sessionId, content]);
       await sendVoice(content, mine);
+      if (mine.aborted) return; // the patient spoke first: answer them once, never greet on top of the reply
       send({ type: "message", role: "assistant", content, opening: true });
     } catch (e) {
       console.error("ws_open_failed", String((e as Error).message).slice(0, 160)); // the patient can still speak first

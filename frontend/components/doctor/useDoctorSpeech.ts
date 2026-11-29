@@ -26,6 +26,7 @@ export function useDoctorSpeech({
   const [subtitles, setSubtitles] = useState('')
 
   const synthRef = useRef<SpeechSynthesis | null>(null)
+  const maleFallbackRef = useRef(false) // true when the male doctor must use a voice not known to be male
   const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
   const animIntervalRef = useRef<NodeJS.Timeout | null>(null)
   const watchdogTimerRef = useRef<NodeJS.Timeout | null>(null)
@@ -101,7 +102,11 @@ export function useDoctorSpeech({
       const wanted = doctorId === 'dr_ananya'
         ? /female|woman|girl|samantha|zira|swara|kalpana|veena|geeta|leela|neerja/i
         : /(?<!fe)male|man|boy|david|george|ravi|madhav|rishi|karthik|suresh|prabhat|hemant/i
-      return langVoices.find((v) => wanted.test(v.name)) ?? langVoices[0]
+      const match = langVoices.find((v) => wanted.test(v.name))
+      maleFallbackRef.current = false
+      if (match) return match
+      maleFallbackRef.current = doctorId !== 'dr_ananya'
+      return langVoices[0]
     }
 
     // No voice for this language: return null so the engine picks one from utterance.lang
@@ -154,7 +159,7 @@ export function useDoctorSpeech({
         utterance.lang = bcp47Map[language] || 'en-IN'
       }
 
-      utterance.pitch = doctorId === 'dr_ananya' ? 1.08 : 0.94
+      utterance.pitch = doctorId === 'dr_ananya' ? 1.08 : maleFallbackRef.current ? 0.6 : 0.94
       utterance.rate = 0.96
       utterance.volume = isMuted ? 0 : 1
 

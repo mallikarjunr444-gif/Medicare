@@ -150,7 +150,7 @@ export function DoctorVideoCall({
   const [hasSeparateTtsAudio, setHasSeparateTtsAudio] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const audioObjectUrlRef = useRef<string | null>(null)
-  const audioQueueRef = useRef<Array<{ url: string; text: string; chunkIndex: number }>>([])
+  const audioQueueRef = useRef<Array<{ url: string; text: string; chunkIndex: number; engine?: string | null }>>([])
   const audioStreamEndedRef = useRef(false)
   // The server sends the reply text before its voice clips are ready. Speak with the device voice only
   // once the turn ends with no server audio at all; otherwise the doctor's voice plays twice.
@@ -255,8 +255,13 @@ export function DoctorVideoCall({
         return
       }
 
-      const { url: objectUrl, text, chunkIndex } = queuedAudio
+      const { url: objectUrl, text, chunkIndex, engine } = queuedAudio
       const audio = new Audio(objectUrl)
+      // The keyless backup voices are female. For the male doctor, lower the pitch so he never sounds like a woman.
+      if (doctorId !== 'dr_ananya' && engine && engine !== 'gemini' && engine !== 'indic_tts') {
+        audio.preservesPitch = false
+        audio.playbackRate = 0.86
+      }
       attachAudioAnalyser(audio, isMuted)
       audioRef.current = audio
       audioObjectUrlRef.current = objectUrl
@@ -377,7 +382,7 @@ export function DoctorVideoCall({
         const binary = window.atob(event.audio_data)
         const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
         const objectUrl = URL.createObjectURL(new Blob([bytes], { type: event.mime_type }))
-        audioQueueRef.current.push({ url: objectUrl, text: event.text, chunkIndex: event.chunk_index })
+        audioQueueRef.current.push({ url: objectUrl, text: event.text, chunkIndex: event.chunk_index, engine: event.engine })
         setHasSeparateTtsAudio(true)
         setIsRenderingLipSync(true)
         startNextAudioRef.current()
@@ -1241,22 +1246,6 @@ export function DoctorVideoCall({
               >
                 Conversation
               </button>
-              <button
-                type="button"
-                role="tab"
-                id="tab-notes"
-                aria-selected={panelTab === 'notes'}
-                aria-controls="panel-notes"
-                onClick={() => setPanelTab('notes')}
-                className={`-mb-px inline-flex items-center gap-2 border-b-2 py-3.5 text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-teal/25 ${
-                  panelTab === 'notes' ? 'border-clinic-teal text-clinic-ink' : 'border-transparent text-clinic-muted hover:text-clinic-ink'
-                }`}
-              >
-                Notes
-                {notesCount > 0 && (
-                  <span className="rounded-full bg-clinic-mist px-2 py-0.5 text-[12px] font-bold leading-none text-clinic-teal-deep">{notesCount}</span>
-                )}
-              </button>
             </div>
             <button
               type="button"
@@ -1288,39 +1277,6 @@ export function DoctorVideoCall({
               </p>
             )}
           </div>
-
-          {/* Notes */}
-          <section
-            id="panel-notes"
-            role="tabpanel"
-            aria-labelledby="tab-notes"
-            hidden={panelTab !== 'notes'}
-            className={`${panelTab === 'notes' ? 'block' : 'hidden'} flex-1 min-h-0 overflow-y-auto px-5 py-4`}
-            aria-live="polite"
-          >
-            <h3 className="text-[15px] font-bold text-clinic-ink">What you have told the doctor</h3>
-            <p className="mt-0.5 text-[13px] text-clinic-muted">Updates as you speak. Nothing is added that you did not say.</p>
-            {sessionMemorySnapshot.chiefComplaints.length > 0 || sessionMemorySnapshot.duration ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {sessionMemorySnapshot.chiefComplaints.map((complaint) => (
-                  <span key={complaint} className="rounded-full bg-clinic-mist px-3 py-1 text-[13px] font-semibold text-clinic-teal-deep">{complaint}</span>
-                ))}
-                {sessionMemorySnapshot.duration && (
-                  <span className="rounded-full bg-clinic-mist px-3 py-1 text-[13px] font-semibold text-clinic-teal-deep">For {sessionMemorySnapshot.duration}</span>
-                )}
-              </div>
-            ) : null}
-            {patientStatements.length > 0 ? (
-              <ul className="mt-3 divide-y divide-clinic-hairline border-y border-clinic-hairline text-[14px] leading-[1.65] text-clinic-ink">
-                {patientStatements.map((statement) => <li key={statement.id} className="py-2.5">{statement.text}</li>)}
-              </ul>
-            ) : (
-              <p className="mt-4 text-[14px] leading-relaxed text-clinic-muted">Your spoken and typed details will appear here.</p>
-            )}
-            {voiceInput.transcript && (
-              <p className="mt-3 text-[13px] text-clinic-teal-deep"><span className="font-bold">Hearing now: </span>{voiceInput.transcript}</p>
-            )}
-          </section>
 
           {/* Conversation */}
           <div

@@ -56,7 +56,7 @@ export type WsMessage =
   | { type: 'token'; token: string }
   | { type: 'transcription'; text: string }
   | { type: 'message'; role: 'assistant'; content: string; triage?: 4; is_emergency?: boolean; sources?: { title: string; year: string; url: string }[]; presence_check?: boolean; out_of_scope?: boolean }
-  | { type: 'audio_chunk'; chunk_index: number; mime_type: string; text: string; audio_data: string }
+  | { type: 'audio_chunk'; chunk_index: number; mime_type: string; text: string; audio_data: string; engine?: string | null }
   | { type: 'audio_stream_end'; engine?: string | null }
   | { type: 'reconnect'; resend?: boolean }
   | { type: 'audio_error'; message: string }
