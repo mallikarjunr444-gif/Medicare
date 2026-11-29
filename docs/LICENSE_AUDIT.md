@@ -12,3 +12,5 @@
 | C-SSRS | Official tool with training | Not automated |
 | PALS 655-question benchmark, mental-health-datasets, MAD-SZAD, CBAT | URLs in the spec do not exist or are incomplete | Not imported |
 | Hindi/Kannada question text | Machine draft, MediCare | Needs clinical and translator review |
+| Indic Parler-TTS (`ai4bharat/indic-parler-tts`) | Apache 2.0 per its model page (gated; confirm) | Optional self-hosted backup voice for Kannada and Hindi (`services/indic-tts`) |
+| Indic-Speak, Maya 2 Native | Hosting needs written approval / not verified | Not integrated |

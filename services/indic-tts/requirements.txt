@@ -1,0 +1,7 @@
+fastapi>=0.110
+uvicorn>=0.29
+soundfile>=0.12
+numpy
+torch
+transformers
+git+https://github.com/huggingface/parler-tts.git

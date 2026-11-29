@@ -4,8 +4,9 @@
 //   gemini            Official Gemini speech API. Free tier with an AI Studio key (GEMINI_API_KEY). Two doctor voices.
 //   google_translate  Keyless Google Translate speech endpoint. UNOFFICIAL: it can be rate-limited or blocked and has
 //                     one voice for both doctors.
+//   indic_tts         Self-hosted open-source Indic Parler-TTS (Kannada, Hindi), only if INDIC_TTS_URL is set.
 //   melotts           Cloudflare Workers AI (English only), no key needed.
-// Engines form a FALLBACK CHAIN (gemini -> google_translate -> melotts): if one fails for a reply, the next one speaks it.
+// Engines form a FALLBACK CHAIN (gemini -> indic_tts -> google_translate -> melotts): if one fails for a reply, the next one speaks it.
 // Only if every engine fails does the caller fall back to the browser's own voice; no reply text is ever invented.
 import type { Env } from "./env";
 
@@ -115,14 +116,18 @@ async function googleTranslateSpeak(text: string, language: string): Promise<Spe
   return { mime: "audio/mpeg", data: bytesToBase64(buf), text };
 }
 
-export type Engine = "gemini" | "google_translate" | "melotts";
+export type Engine = "gemini" | "indic_tts" | "google_translate" | "melotts";
+
+/** Languages the self-hosted Indic voice has verified speakers for (see services/indic-tts/voices.py). */
+export const INDIC_TTS_LANGUAGES = ["kn", "hi"];
 
 /** Engines to try, best first. Keyless engines are always kept as a backup so a missing/limited key never means silence. */
-export function ttsChain(env: Pick<Env, "TTS_PROVIDER" | "GEMINI_API_KEY"> & { AI?: unknown }, language: string): Engine[] {
+export function ttsChain(env: Pick<Env, "TTS_PROVIDER" | "GEMINI_API_KEY"> & { AI?: unknown; INDIC_TTS_URL?: string }, language: string): Engine[] {
   const p = String(env.TTS_PROVIDER || "auto").toLowerCase();
   if (p === "off") return [];
   const chain: Engine[] = [];
   if (env.GEMINI_API_KEY && p !== "google_translate") chain.push("gemini");
+  if (env.INDIC_TTS_URL && INDIC_TTS_LANGUAGES.includes(language)) chain.push("indic_tts"); // open-source voice, right after Gemini
   chain.push("google_translate");
   if (language === "en" && env.AI) chain.push("melotts"); // MeloTTS has no Kannada/Hindi voice
   return chain;
@@ -141,15 +146,30 @@ async function meloSpeak(env: Env, text: string): Promise<SpeechPart> {
   throw new Error("tts_melo_empty");
 }
 
+/** Self-hosted Indic Parler-TTS (services/indic-tts). Female voice for Dr. Ananya, male for the others. Returns WAV. */
+async function indicSpeak(env: Env, text: string, language: string, doctorId: string): Promise<SpeechPart> {
+  const res = await fetch(`${String(env.INDIC_TTS_URL).replace(/\/+$/, "")}/v1/tts`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(env.INDIC_TTS_API_KEY ? { "x-api-key": env.INDIC_TTS_API_KEY } : {}) },
+    body: JSON.stringify({ text, language, gender: doctorId === "dr_ananya" ? "female" : "male" }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`tts_indic_${res.status}`);
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length < 200) throw new Error("tts_indic_empty");
+  return { mime: "audio/wav", data: bytesToBase64(buf), text };
+}
+
 function speakWith(engine: Engine, env: Env, text: string, language: string, doctorId: string): Promise<SpeechPart> {
   if (engine === "gemini") return geminiSpeak(env, text, doctorId);
   if (engine === "melotts") return meloSpeak(env, text);
+  if (engine === "indic_tts") return indicSpeak(env, text, language, doctorId);
   return googleTranslateSpeak(text, language);
 }
 
 /** Remembers which engine spoke last, so the voice stays the same from one reply to the next. */
 export interface VoiceMemory { engine: Engine | null }
-export const isEngine = (v: unknown): v is Engine => v === "gemini" || v === "google_translate" || v === "melotts";
+export const isEngine = (v: unknown): v is Engine => v === "gemini" || v === "indic_tts" || v === "google_translate" || v === "melotts";
 
 const GEMINI_MAX = 900;
 

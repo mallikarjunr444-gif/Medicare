@@ -93,7 +93,7 @@ MediCare is a multilingual (English, Hindi, Kannada) AI health-consultation web 
 | Knowledge retrieval | Postgres full-text search over `knowledge_chunks` (approved chunks only), 3 excerpts per turn | Separate `medical` and `mental_wellness` collections |
 | Chat models | Groq (main) → OpenRouter (backup) → Gemini (emergency) → **Cloudflare Workers AI** (Llama 4 Scout / Llama 3.3 70B) | See flow 3 |
 | Speech to text | Browser speech recognition, or Workers AI **Whisper large-v3-turbo** | |
-| Text to speech | Gemini TTS → Google Translate TTS (keyless) → MeloTTS (English) → device voice | See flow 4 |
+| Text to speech | Gemini TTS → **Indic Parler-TTS (optional self-hosted, Kannada and Hindi)** → Google Translate TTS (keyless) → MeloTTS (English) → device voice | See flow 4 |
 | Image description (Dr. Smit only) | Workers AI LLaVA 1.5 | Disabled for Dr. Ananya |
 | Rate limiting | Cloudflare rate limiter (60 req/min) plus per-user hourly and daily AI caps | |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
@@ -182,7 +182,7 @@ flowchart LR
   end
   subgraph Voice["Voice chain (per sentence chunk)"]
     direction LR
-    V1["Gemini TTS"] --> V2["Google Translate TTS<br/>(keyless, unofficial)"] --> V3["MeloTTS<br/>(English only)"] --> V4["Device voice<br/>in the browser"]
+    V1["Gemini TTS"] --> VI["Indic Parler-TTS<br/>(self-hosted, optional)"] --> V2["Google Translate TTS<br/>(keyless, unofficial)"] --> V3["MeloTTS<br/>(English only)"] --> V4["Device voice<br/>in the browser"]
   end
 ```
 
@@ -307,7 +307,8 @@ workers/api/          Cloudflare Worker API (src/, migrations/, test/)
   src/psych*.ts       Psychology scoring and schema
 docs/                 ARCHITECTURE, VOICE_VISION_FLOW, LICENSE_AUDIT, TEST_REPORT, ANANYA_ENGINE_PLAN
 documentation/        Earlier reports and dataset audits
-backend/, ai-engine/, services/, avatar-engine/   Self-hosted Python/GPU stack (see below)
+services/indic-tts/   Optional open-source Kannada/Hindi backup voice (needs a GPU host)
+backend/, ai-engine/, services/avatar-engine/   Self-hosted Python/GPU stack (see below)
 .github/workflows/    CI, deploys, security, migrations, knowledge loader
 ```
 

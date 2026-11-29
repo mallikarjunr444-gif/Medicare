@@ -53,3 +53,50 @@ describe("one steady voice", () => {
     await expect(synthesizeSpeech(env, long, "kn", "dr_ananya", 9000, { engine: null })).rejects.toBeTruthy();
   });
 });
+
+describe("open-source Indic voice as the backup after Gemini", () => {
+  const withIndic = { GEMINI_API_KEY: "k", INDIC_TTS_URL: "https://tts.example/", INDIC_TTS_API_KEY: "s" } as unknown as Env;
+  it("is used when Gemini fails, with the female voice for Dr. Ananya, and then stays the voice", async () => {
+    const seen: { url: string; body?: any; key?: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: any) => {
+      const u = String(url);
+      seen.push({ url: u, body: init?.body ? JSON.parse(init.body) : undefined, key: init?.headers?.["x-api-key"] });
+      if (u.includes("generativelanguage")) return new Response("{}", { status: 429 });
+      return new Response(new Uint8Array(500), { status: 200 });
+    }));
+    const mem: VoiceMemory = { engine: null };
+    const parts = await synthesizeSpeech(withIndic, long, "kn", "dr_ananya", 9000, mem);
+    const call = seen.find((c) => c.url.includes("tts.example"))!;
+    expect(call.url).toBe("https://tts.example/v1/tts");
+    expect(call.body).toMatchObject({ language: "kn", gender: "female" });
+    expect(call.key).toBe("s");
+    expect(parts[0].mime).toBe("audio/wav");
+    expect(mem.engine).toBe("indic_tts");
+    expect(seen.some((c) => c.url.includes("translate.google"))).toBe(false);
+  });
+  it("uses the male voice for Dr. Smit", async () => {
+    let body: any;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: any) => {
+      if (String(url).includes("generativelanguage")) return new Response("{}", { status: 500 });
+      body = JSON.parse(init.body); return new Response(new Uint8Array(500), { status: 200 });
+    }));
+    await synthesizeSpeech(withIndic, long, "hi", "dr_arjun", 9000, { engine: null });
+    expect(body.gender).toBe("male");
+  });
+  it("is skipped for languages without a verified voice and when no URL is configured", async () => {
+    const { ttsChain } = await import("../src/tts");
+    expect(ttsChain(withIndic, "en")).not.toContain("indic_tts");
+    expect(ttsChain({ GEMINI_API_KEY: "k" } as any, "kn")).not.toContain("indic_tts");
+    expect(ttsChain(withIndic, "kn")).toEqual(["gemini", "indic_tts", "google_translate"]);
+  });
+  it("falls through to Google voice if the Indic server is down", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const u = String(url);
+      if (u.includes("generativelanguage") || u.includes("tts.example")) return new Response("x", { status: 503 });
+      return new Response(new Uint8Array(500), { status: 200 });
+    }));
+    const mem: VoiceMemory = { engine: null };
+    await synthesizeSpeech(withIndic, long, "kn", "dr_ananya", 9000, mem);
+    expect(mem.engine).toBe("google_translate");
+  });
+});
