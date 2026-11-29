@@ -39,7 +39,7 @@ describe("one steady voice", () => {
     expect(new Set(parts.map((p) => p.mime)).size).toBe(1);
     expect(mem.engine).toBe("google_translate");
     expect(calls[0]).toBe("gemini");
-    expect(calls.slice(1).every((c) => c === "google")).toBe(true);
+    expect(calls.filter((c) => c !== "gemini").every((c) => c === "google")).toBe(true); // a second Gemini model is tried first
   });
   it("sticks to the engine that spoke last, so the next reply sounds the same", async () => {
     const calls = stub(true); // Gemini is healthy again, but the voice must not flip back
