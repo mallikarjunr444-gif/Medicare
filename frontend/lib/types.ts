@@ -47,13 +47,14 @@ export type WsMessageType =
   | 'tts_fallback'
   | 'video_error'
   | 'interrupted'
+  | 'interview'
 
 // Discriminated union — each WS event has a well-typed payload so the handler
 // can rely on field presence without optional-chaining everywhere.
 export type WsMessage =
   | { type: 'token'; token: string }
   | { type: 'transcription'; text: string }
-  | { type: 'message'; role: 'assistant'; content: string; triage?: 4; is_emergency?: boolean; sources?: { title: string; year: string; url: string }[] }
+  | { type: 'message'; role: 'assistant'; content: string; triage?: 4; is_emergency?: boolean; sources?: { title: string; year: string; url: string }[]; presence_check?: boolean }
   | { type: 'audio_chunk'; chunk_index: number; mime_type: string; text: string; audio_data: string }
   | { type: 'audio_stream_end' }
   | { type: 'audio_error'; message: string }
@@ -66,6 +67,7 @@ export type WsMessage =
   | { type: 'tts_fallback'; engine: string; voice_cloned: boolean; message: string }
   | { type: 'video_error'; message: string }
   | { type: 'interrupted'; message: string }
+  | { type: 'interview'; phase: number; of: number; label: { en: string; hi: string; kn: string }; question_id?: string | null; next?: string[] }
 
 export interface VoiceApiResponse {
   id: string

@@ -4,6 +4,7 @@ import { sha256Hex } from "./crypto";
 import { DOCTORS, systemPrompt } from "./doctors";
 import { evaluatePatientQuery, validateAiResponse } from "./safety";
 import { checkScope, scopeRefusal } from "./scope";
+import { OPENING_COVERS, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
 import { answersSafetyYes, fallbackReply, isSafetyTopic, openingLine, planNext, safetyEscalation, topicsFor } from "./therapist";
 import { synthesizeSpeech } from "./tts";
 import type { Env, Query } from "./env";
@@ -437,7 +438,12 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
         return;
       }
       case "frame": {
-        void observe(data.image);
+        // Dr. Ananya never sends camera frames to a model: vision is on-device only (see "presence").
+        if (doctorId !== "dr_ananya") void observe(data.image);
+        return;
+      }
+      case "presence": {
+        void onPresence(data.state);
         return;
       }
       case "set_voice":
@@ -453,6 +459,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       const n = Number((await query(`SELECT count(*)::int AS n FROM messages WHERE session_id = $1`, [sessionId]))[0]?.n ?? 0);
       seedAsked(n);
       if (n > 0) return;
+      if (doctorId === "dr_ananya") OPENING_COVERS.forEach((k) => asked.add(k)); // the greeting already covers these
       const content = openingLine(doctorId, language);
       owner = mine;
       await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [crypto.randomUUID(), sessionId, content]);
@@ -465,15 +472,45 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
     }
   }
 
+  /** Dr. Ananya uses the adaptive question-bank engine; Dr. Smit keeps the fixed history-taking plan. */
+  function planFor(statements: string[], clientText: string) {
+    return doctorId === "dr_ananya"
+      ? planInterview({ asked }, statements, language, asked.size + 1)
+      : planNext(doctorId, asked, clientText, asked.size + 1);
+  }
+
   /** After a reconnect, assume the earlier assistant turns walked through the plan in order. */
   function seedAsked(assistantMessages: number) {
     if (seeded) return;
     seeded = true;
-    topicsFor(doctorId).slice(0, Math.max(0, assistantMessages - 1)).forEach((t) => asked.add(t.key));
+    if (doctorId === "dr_ananya") replayAsked(assistantMessages, language).forEach((k) => asked.add(k));
+    else topicsFor(doctorId).slice(0, Math.max(0, assistantMessages - 1)).forEach((t) => asked.add(t.key));
   }
 
   // The doctor watches the patient's camera. A small frame is described by a free vision model; if something is
   // notable the doctor asks about it, gently, like a clinician would. Observations are never stored or diagnosed.
+  // Camera presence (computed on the device; no image leaves it). One gentle check-in per away episode, no inferred reason.
+  let awayNotified = false;
+  let lastCheckIn = 0;
+  async function onPresence(state: unknown) {
+    if (doctorId !== "dr_ananya") return;
+    if (state === "back") { awayNotified = false; return; }
+    if (state !== "away" || awayNotified || owner || Date.now() - lastCheckIn < 60_000) return;
+    awayNotified = true;
+    lastCheckIn = Date.now();
+    const mine = { aborted: false };
+    owner = mine;
+    try {
+      const content = presenceCheckIn(language);
+      await sendVoice(content, mine);
+      if (!mine.aborted) send({ type: "message", role: "assistant", content, presence_check: true });
+    } catch (e) {
+      console.error("ws_presence_failed", String((e as Error).message).slice(0, 120));
+    } finally {
+      if (owner === mine) owner = null;
+    }
+  }
+
   let lastObserved = 0;
   async function observe(image: unknown) {
     const now = Date.now();
@@ -611,7 +648,9 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       const lang = LANGS[language] ?? language;
       // Plan the next question from what the client has said so far (a therapist always knows what to ask next).
       const clientText = [...hist.filter((m) => m.role === "user").map((m) => m.content), searchText].join(" \n ");
-      planned = planNext(doctorId, asked, clientText, asked.size + 1);
+      const statements = hist.filter((m) => m.role === "user").map((m) => m.content);
+      if (statements.length) statements[statements.length - 1] = searchText; // English version of the latest answer
+      planned = planFor(statements, clientText);
       const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-3 short sentences, no markdown or lists.${refs}\n${planned.directive}`;
       const reply = await streamAi(env, [{ role: "system", content: sys }, ...hist], language, (t) => ((partial += t), send({ type: "token", token: t })), mine);
       if (mine.aborted) return;
@@ -622,6 +661,8 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       await sendVoice(content, mine);
       if (mine.aborted) return;
       send({ type: "message", role: "assistant", content });
+      const ip = planned as Partial<ReturnType<typeof planInterview>>;
+      if (ip?.phase) send({ type: "interview", phase: ip.phase.n, of: ip.phase.of, label: ip.phase.label, question_id: ip.questionId, next: ip.nextIds });
       await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [
         crypto.randomUUID(),
         sessionId,
@@ -634,7 +675,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       // Every provider failed. The consultation must not dead-end: keep what was already said, or ask the planned question.
       if (!mine.aborted) {
         try {
-          const topic = planned ? planned.topic : planNext(doctorId, asked, text, asked.size + 1).topic;
+          const topic = planned ? planned.topic : planFor([text], text).topic;
           const cut = Math.max(partial.lastIndexOf("."), partial.lastIndexOf("?"), partial.lastIndexOf("!"), partial.lastIndexOf("।"));
           const content = cut > 30 ? partial.slice(0, cut + 1).trim() : fallbackReply(doctorId, language, topic);
           if (topic && !(cut > 30)) { asked.add(topic.key); awaitingSafety = isSafetyTopic(topic); }

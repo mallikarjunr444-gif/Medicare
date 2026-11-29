@@ -136,6 +136,14 @@ export function useDoctorBackendSession(onMessage: (message: WsMessage) => void)
     return true
   }, [])
 
+  /** On-device camera presence only ("away" / "back"). No image is sent. */
+  const sendPresence = useCallback((state: 'away' | 'back') => {
+    const socket = socketRef.current
+    if (!socket || socket.readyState !== WebSocket.OPEN) return false
+    socket.send(JSON.stringify({ type: 'presence', state }))
+    return true
+  }, [])
+
   const interrupt = useCallback(() => {
     if (socketRef.current?.readyState === WebSocket.OPEN) {
       socketRef.current.send(JSON.stringify({ type: 'interrupt' }))
@@ -155,5 +163,5 @@ export function useDoctorBackendSession(onMessage: (message: WsMessage) => void)
 
   const getSessionId = useCallback(() => sessionIdRef.current, [])
 
-  return { status, getSessionId, connect, setLanguage, sendText, sendFrame, interrupt, disconnect }
+  return { status, getSessionId, connect, setLanguage, sendText, sendFrame, sendPresence, interrupt, disconnect }
 }

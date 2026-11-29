@@ -17,6 +17,8 @@ export interface Topic {
   q: Tri;
   /** If the client already mentioned this (English text), do not ask it again. */
   seen?: RegExp;
+  /** True for the direct self-harm question: a "yes" is escalated by rules, never by a model. */
+  safety?: boolean;
 }
 
 const lang = (l: string): Lang => (l === "hi" || l === "kn" ? l : "en");
@@ -240,7 +242,7 @@ export function fallbackReply(doctorId: string, language: string, topic: Topic |
 }
 
 /** True when the planned question was the direct self-harm question. */
-export const isSafetyTopic = (t: Topic | null): boolean => t?.key === "safety";
+export const isSafetyTopic = (t: Topic | null): boolean => t?.key === "safety" || t?.safety === true;
 
 const NO = /^(no\b|nope|nah|never|not really|nahi|nahin|नहीं|नही|ना\b|ಇಲ್ಲ|ಇಲ್ಲವೇ|ಇಲ್ಲಾ)/i;
 const YES = /^(yes|yeah|yep|yea|sometimes|often|a few times|i have|i do|sure|ha+n?\b|haan|ji|हाँ|हां|जी|कभी|कई बार|ಹೌದು|ಹೂಂ|ಹೂ\b|ಕೆಲವೊಮ್ಮೆ|ಆಗಾಗ|ಇದೆ)/i;

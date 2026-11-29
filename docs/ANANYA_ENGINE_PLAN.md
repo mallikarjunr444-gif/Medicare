@@ -53,8 +53,8 @@ These notes come from general knowledge and the module's own earlier review; I h
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Question bank, schema, validation | **Done in this change**: `questionBank.ts`, migration `004`, 21 categories, 31 original questions, all `pending_review`. Nothing is served until a psychologist approves it |
-| 2 | Adaptive interview driven by the bank | Interview works from `therapist.ts`. Next: drive it from approved bank questions and `followUpsFor` (answer-based follow-ups, e.g. loneliness to "when" to "what goes through your mind") |
+| 1 | Question bank, schema, validation | **Done**: `questionBank.ts`, migration `004`, 21 categories, 100+ original questions over 15 phases with en/hi/kn, all `pending_review` |
+| 2 | Adaptive interview driven by the bank | **Done** for Dr. Ananya: `interviewEngine.ts` (follow-ups, memory, skip, safety timing, next-question preparation, phase progress, presence check-in). See `ARCHITECTURE.md` |
 | 3 | PHQ-9, GAD-7 | Live in the psychologist workflow. Next: PHQ-2 and patient-facing flow after consent |
 | 4 | DASS-21, WHO-5, PCL-5 (ISI, PSS blocked) | Not started |
 | 5 | Safety escalation | Rule-based escalation live. Next: persist a `safety_escalation_events` record and alert the assigned psychologist |
