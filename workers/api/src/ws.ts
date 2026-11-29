@@ -4,7 +4,7 @@ import { sha256Hex } from "./crypto";
 import { DOCTORS, systemPrompt } from "./doctors";
 import { evaluatePatientQuery, validateAiResponse } from "./safety";
 import { checkScope, scopeRefusal } from "./scope";
-import { fallbackReply, openingLine, planNext, topicsFor } from "./therapist";
+import { answersSafetyYes, fallbackReply, isSafetyTopic, openingLine, planNext, safetyEscalation, topicsFor } from "./therapist";
 import { synthesizeSpeech } from "./tts";
 import type { Env, Query } from "./env";
 
@@ -400,6 +400,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
   const asked = new Set<string>();
   let seeded = false; // false until we know whether this is a fresh session or a reconnect
   let opened = false;
+  let awaitingSafety = false; // true right after the direct self-harm question was asked
 
   server.addEventListener("message", (ev: MessageEvent) => {
     let data: any;
@@ -582,8 +583,11 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       const hist = normaliseHistory([...(prior as Chat[]).reverse(), { role: "user", content: text } as Chat]);
       // Deterministic emergency escalation runs before any AI reply (same rules as the Python service).
       const triage = [text, searchText].map(evaluatePatientQuery).find((t) => t.is_emergency);
-      if (triage) {
-        const reply = triage.emergency_message!;
+      // A "yes" to the direct safety question is also an emergency, decided by rules and not by the model.
+      const safetyYes = awaitingSafety && answersSafetyYes(text);
+      awaitingSafety = false;
+      if (triage || safetyYes) {
+        const reply = triage ? triage.emergency_message! : safetyEscalation(language);
         await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [
           crypto.randomUUID(), sessionId, reply,
         ]);
@@ -613,6 +617,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       if (mine.aborted) return;
       const content = validateAiResponse(reply.trim()) || "I'm here. Could you tell me a little more?";
       if (planned.topic) asked.add(planned.topic.key);
+      awaitingSafety = isSafetyTopic(planned.topic);
       // Voice first (so the browser does not also speak), then the final message; persisting is off the critical path.
       await sendVoice(content, mine);
       if (mine.aborted) return;
@@ -632,7 +637,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
           const topic = planned ? planned.topic : planNext(doctorId, asked, text, asked.size + 1).topic;
           const cut = Math.max(partial.lastIndexOf("."), partial.lastIndexOf("?"), partial.lastIndexOf("!"), partial.lastIndexOf("।"));
           const content = cut > 30 ? partial.slice(0, cut + 1).trim() : fallbackReply(doctorId, language, topic);
-          if (topic && !(cut > 30)) asked.add(topic.key);
+          if (topic && !(cut > 30)) { asked.add(topic.key); awaitingSafety = isSafetyTopic(topic); }
           await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [crypto.randomUUID(), sessionId, content]);
           await sendVoice(content, mine);
           send({ type: "message", role: "assistant", content, degraded: true });

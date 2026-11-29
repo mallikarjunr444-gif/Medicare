@@ -23,9 +23,9 @@ const lang = (l: string): Lang => (l === "hi" || l === "kn" ? l : "en");
 
 export const OPENING: Record<"dr_ananya" | "dr_arjun", Tri> = {
   dr_ananya: {
-    en: "Hello, I'm Dr. Ananya, MediCare's AI mental wellness companion. I'm not a licensed psychologist, but I'm here to listen, and this is a safe space. What has been on your mind lately?",
-    hi: "नमस्ते, मैं डॉ. अनन्या हूँ, MediCare की AI मानसिक स्वास्थ्य साथी। मैं लाइसेंस प्राप्त मनोवैज्ञानिक नहीं हूँ, लेकिन आपकी बात सुनने के लिए यहाँ हूँ। आजकल आपके मन में क्या चल रहा है?",
-    kn: "ನಮಸ್ಕಾರ, ನಾನು ಡಾ. ಅನನ್ಯಾ, MediCare ನ AI ಮಾನಸಿಕ ಸ್ವಾಸ್ಥ್ಯ ಸಹಾಯಕಿ. ನಾನು ಪರವಾನಗಿ ಪಡೆದ ಮನಶ್ಶಾಸ್ತ್ರಜ್ಞೆ ಅಲ್ಲ, ಆದರೆ ನಿಮ್ಮ ಮಾತನ್ನು ಕೇಳಲು ಇಲ್ಲಿದ್ದೇನೆ. ಇತ್ತೀಚೆಗೆ ನಿಮ್ಮ ಮನಸ್ಸಿನಲ್ಲಿ ಏನು ನಡೆಯುತ್ತಿದೆ?",
+    en: "Hello, I'm Dr. Ananya, MediCare's AI mental wellness companion. I'm not a licensed psychologist, but I'm here to listen, and this is a safe space where you can skip any question you like. What has been on your mind lately?",
+    hi: "नमस्ते, मैं डॉ. अनन्या हूँ, MediCare की AI मानसिक स्वास्थ्य साथी। मैं लाइसेंस प्राप्त मनोवैज्ञानिक नहीं हूँ, लेकिन आपकी बात सुनने के लिए यहाँ हूँ, और आप किसी भी सवाल को छोड़ सकते हैं। आजकल आपके मन में क्या चल रहा है?",
+    kn: "ನಮಸ್ಕಾರ, ನಾನು ಡಾ. ಅನನ್ಯಾ, MediCare ನ AI ಮಾನಸಿಕ ಸ್ವಾಸ್ಥ್ಯ ಸಹಾಯಕಿ. ನಾನು ಪರವಾನಗಿ ಪಡೆದ ಮನಶ್ಶಾಸ್ತ್ರಜ್ಞೆ ಅಲ್ಲ, ಆದರೆ ನಿಮ್ಮ ಮಾತನ್ನು ಕೇಳಲು ಇಲ್ಲಿದ್ದೇನೆ, ಮತ್ತು ನಿಮಗೆ ಬೇಡವಾದ ಯಾವುದೇ ಪ್ರಶ್ನೆಯನ್ನು ಬಿಡಬಹುದು. ಇತ್ತೀಚೆಗೆ ನಿಮ್ಮ ಮನಸ್ಸಿನಲ್ಲಿ ಏನು ನಡೆಯುತ್ತಿದೆ?",
   },
   dr_arjun: {
     en: "Hello, I'm Dr. Smit, MediCare's AI doctor. I'm not a human clinician, but I can help you understand your symptoms. What's troubling you today?",
@@ -122,7 +122,7 @@ export const PSYCH_TOPICS: Topic[] = [
   {
     key: "wrapup",
     hint:
-      "wrapping up: in two short sentences summarise what you heard in their own words, normalise their experience, suggest booking a licensed psychologist for a proper assessment, mention they can press End call to get their consultation report, then ask if there is anything else they want to share",
+      "wrapping up: in two short sentences summarise what you heard in their own words, normalise their experience, suggest booking a licensed psychologist for a proper assessment, and offer as optional that standard well-being questionnaires such as PHQ-9 and GAD-7 can be done with that psychologist (do not give or score them in this chat), mention they can press End call to get their consultation report, then ask if there is anything else they want to share",
     q: {
       en: "Thank you for sharing all this. Is there anything else you would like to tell me?",
       hi: "यह सब साझा करने के लिए धन्यवाद। क्या कुछ और है जो आप बताना चाहेंगे?",
@@ -227,7 +227,7 @@ export function planNext(doctorId: string, asked: ReadonlySet<string>, clientTex
       `1) In ONE short sentence, reflect or validate what the client just said, using their own words.\n` +
       `2) Then ask exactly ONE open question to find out: ${topic.hint}.\n` +
       `Already covered, do not ask again: ${covered.join(", ") || "nothing yet"}. Planned next: ${upcoming.join(", ") || "wrap-up"}.\n` +
-      `If the client raises something new or seems distressed, respond to that first and postpone the plan. Never ask two questions. Do not give long advice before you understand the problem.`
+      `If the client raises something new or seems distressed, respond to that first and postpone the plan. Never ask two questions. The client may skip any question: if they decline, accept kindly and move on without asking it again. Do not give long advice before you understand the problem.`
     : `PRIVATE SESSION PLAN (never mention it). The planned questions are finished. Continue as a caring ${role}: reflect what the client said, answer their question within your limits, and ask one gentle follow-up. If they seem finished, remind them they can press End call to get their consultation report.`;
   return { topic, directive, upcoming };
 }
@@ -237,4 +237,30 @@ export function fallbackReply(doctorId: string, language: string, topic: Topic |
   const l = lang(language);
   const ack = ACK[doctorKey(doctorId)][l];
   return topic ? `${ack} ${topic.q[l]}` : ack;
+}
+
+/** True when the planned question was the direct self-harm question. */
+export const isSafetyTopic = (t: Topic | null): boolean => t?.key === "safety";
+
+const NO = /^(no\b|nope|nah|never|not really|nahi|nahin|नहीं|नही|ना\b|ಇಲ್ಲ|ಇಲ್ಲವೇ|ಇಲ್ಲಾ)/i;
+const YES = /^(yes|yeah|yep|yea|sometimes|often|a few times|i have|i do|sure|ha+n?\b|haan|ji|हाँ|हां|जी|कभी|कई बार|ಹೌದು|ಹೂಂ|ಹೂ\b|ಕೆಲವೊಮ್ಮೆ|ಆಗಾಗ|ಇದೆ)/i;
+
+/**
+ * Reads the client's answer to the safety question WITHOUT a language model. A bare "yes" is not caught by phrase
+ * rules, so after the safety question a yes (or "sometimes") is treated as a positive response.
+ */
+export function answersSafetyYes(reply: string): boolean {
+  const t = reply.trim().replace(/^[\s"'“”.,!-]+/, "");
+  if (!t || NO.test(t)) return false;
+  return YES.test(t);
+}
+
+/** Localised, scripted response to a positive safety answer. It tells the person where to get human help now. */
+export function safetyEscalation(language: string): string {
+  const l = lang(language);
+  return {
+    en: "Thank you for trusting me with that. It took courage to say it, and your safety matters most right now. Please call 112 or the KIRAN helpline on 1800-599-0019 (free, 24 hours) now, and tell someone you trust to stay with you. I am an AI and cannot be a substitute for a person. Are you safe at this moment?",
+    hi: "यह मुझे बताने के लिए धन्यवाद। ऐसा कहना हिम्मत का काम है, और अभी आपकी सुरक्षा सबसे ज़रूरी है। कृपया अभी 112 या KIRAN हेल्पलाइन 1800-599-0019 (मुफ़्त, 24 घंटे) पर कॉल करें, और किसी भरोसेमंद व्यक्ति से अपने पास रहने को कहें। मैं एक AI हूँ और किसी इंसान की जगह नहीं ले सकती। क्या आप इस समय सुरक्षित हैं?",
+    kn: "ಇದನ್ನು ನನ್ನೊಂದಿಗೆ ಹಂಚಿಕೊಂಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ಇದನ್ನು ಹೇಳಲು ಧೈರ್ಯ ಬೇಕು, ಮತ್ತು ಈಗ ನಿಮ್ಮ ಸುರಕ್ಷತೆಯೇ ಮುಖ್ಯ. ದಯವಿಟ್ಟು ಈಗಲೇ 112 ಅಥವಾ KIRAN ಸಹಾಯವಾಣಿ 1800-599-0019 (ಉಚಿತ, 24 ಗಂಟೆ) ಗೆ ಕರೆ ಮಾಡಿ, ಮತ್ತು ನಂಬಿಕಸ್ಥರೊಬ್ಬರನ್ನು ನಿಮ್ಮ ಜೊತೆ ಇರಲು ಹೇಳಿ. ನಾನು AI, ಮನುಷ್ಯರ ಸ್ಥಾನವನ್ನು ತುಂಬಲಾರೆ. ನೀವು ಈ ಕ್ಷಣದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿದ್ದೀರಾ?",
+  }[l];
 }

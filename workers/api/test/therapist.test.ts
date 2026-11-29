@@ -110,3 +110,18 @@ describe("emergency provider", () => {
     expect(hosts).toEqual(["api.groq.com", "openrouter.ai", "generativelanguage.googleapis.com"]);
   });
 });
+
+import { answersSafetyYes, safetyEscalation, isSafetyTopic } from "../src/therapist";
+describe("safety answer handling (rule-based, no model)", () => {
+  it("treats yes / sometimes as positive in en, hi and kn, and no as negative", () => {
+    for (const a of ["yes", "Yes, sometimes", "sometimes", "haan", "हाँ", "कभी-कभी", "ಹೌದು", "ಕೆಲವೊಮ್ಮೆ"]) expect(answersSafetyYes(a), a).toBe(true);
+    for (const a of ["no", "No, never", "nahi", "नहीं", "ಇಲ್ಲ", "", "I just feel tired"]) expect(answersSafetyYes(a), a).toBe(false);
+  });
+  it("escalation names 112 and the KIRAN helpline in every language", () => {
+    for (const l of ["en", "hi", "kn"]) { const m = safetyEscalation(l); expect(m).toContain("112"); expect(m).toContain("1800-599-0019"); }
+  });
+  it("the safety topic is recognised and the opening says questions can be skipped", () => {
+    expect(isSafetyTopic(PSYCH_TOPICS.find((t) => t.key === "safety")!)).toBe(true);
+    expect(openingLine("dr_ananya", "en")).toContain("skip");
+  });
+});
