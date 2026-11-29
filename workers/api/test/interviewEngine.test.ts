@@ -75,4 +75,21 @@ describe("interview engine", () => {
     for (const l of ["en", "hi", "kn"]) expect(presenceCheckIn(l).length).toBeGreaterThan(20);
     expect(presenceCheckIn("en")).not.toMatch(/sad|upset|depress|anxious/i);
   });
+  it("personalises the question from the conversation and adapts to camera presence", () => {
+    const p = planInterview({ asked: start() }, ["ok"], "en", 2, { awayEpisodes: 2, justReturned: true });
+    expect(p.directive).toMatch(/written fresh for THIS client/);
+    expect(p.directive).toMatch(/just come back/);
+    expect(p.directive).toMatch(/more than once/);
+    expect(p.directive).toMatch(/do not guess why/i);
+  });
+  it("stepping away repeatedly shortens the interview and the safety question stays direct", () => {
+    const run = (away: number) => {
+      const asked = start(); let n = 0;
+      for (; n < 30; n++) { const p = planInterview({ asked }, ["ok"], "en", n + 1, { awayEpisodes: away, justReturned: false }); if (!p.questionId) break; asked.add(p.questionId); }
+      return n;
+    };
+    expect(run(2)).toBeLessThanOrEqual(run(0));
+    const asked = new Set<string>([...OPENING_COVERS, ...Array.from({ length: 9 }, (_, i) => `x${i}`)]);
+    expect(planInterview({ asked }, ["ok"], "en", 10).directive).toMatch(/plainly and directly/);
+  });
 });

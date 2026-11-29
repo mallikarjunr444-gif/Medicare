@@ -475,7 +475,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
   /** Dr. Ananya uses the adaptive question-bank engine; Dr. Smit keeps the fixed history-taking plan. */
   function planFor(statements: string[], clientText: string) {
     return doctorId === "dr_ananya"
-      ? planInterview({ asked }, statements, language, asked.size + 1)
+      ? planInterview({ asked }, statements, language, asked.size + 1, { awayEpisodes, justReturned })
       : planNext(doctorId, asked, clientText, asked.size + 1);
   }
 
@@ -491,12 +491,15 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
   // notable the doctor asks about it, gently, like a clinician would. Observations are never stored or diagnosed.
   // Camera presence (computed on the device; no image leaves it). One gentle check-in per away episode, no inferred reason.
   let awayNotified = false;
+  let awayEpisodes = 0;
+  let justReturned = false;
   let lastCheckIn = 0;
   async function onPresence(state: unknown) {
     if (doctorId !== "dr_ananya") return;
-    if (state === "back") { awayNotified = false; return; }
+    if (state === "back") { if (awayNotified) justReturned = true; awayNotified = false; return; }
     if (state !== "away" || awayNotified || owner || Date.now() - lastCheckIn < 60_000) return;
     awayNotified = true;
+    awayEpisodes++;
     lastCheckIn = Date.now();
     const mine = { aborted: false };
     owner = mine;
@@ -651,6 +654,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       const statements = hist.filter((m) => m.role === "user").map((m) => m.content);
       if (statements.length) statements[statements.length - 1] = searchText; // English version of the latest answer
       planned = planFor(statements, clientText);
+      justReturned = false; // the welcome-back is delivered by this turn
       const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-3 short sentences, no markdown or lists.${refs}\n${planned.directive}`;
       const reply = await streamAi(env, [{ role: "system", content: sys }, ...hist], language, (t) => ((partial += t), send({ type: "token", token: t })), mine);
       if (mine.aborted) return;

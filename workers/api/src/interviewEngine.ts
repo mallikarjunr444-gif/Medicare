@@ -103,7 +103,10 @@ function eligible(q: BankQuestion, state: InterviewState, mem: SessionMemory): b
  * Order: (1) an answer-driven follow-up to the question just asked, (2) the safety check once it is due,
  * (3) core questions by phase then priority, (4) closing questions. Returns null when the interview is finished.
  */
-export function planInterview(state: InterviewState, clientStatements: string[], language: string, turn: number): InterviewPlan {
+/** Camera context from the device (presence only). Used to adapt pace and tone, never to infer feelings. */
+export interface VisionContext { awayEpisodes: number; justReturned: boolean }
+
+export function planInterview(state: InterviewState, clientStatements: string[], language: string, turn: number, vision: VisionContext = { awayEpisodes: 0, justReturned: false }): InterviewPlan {
   const mem = extractMemory(clientStatements);
   const last = [...state.asked].pop();
   const lastAnswer = clientStatements[clientStatements.length - 1] ?? "";
@@ -126,7 +129,7 @@ export function planInterview(state: InterviewState, clientStatements: string[],
     // 3) Core questions by phase, then priority 1 before 2
     const p1 = core(st, mem, 1)[0];
     if (p1) return p1;
-    const p2 = core(st, mem, 2)[0];
+    const p2 = vision.awayEpisodes >= 2 ? undefined : core(st, mem, 2)[0]; // stepped away repeatedly: keep it shorter
     if (p2) return p2;
     // 4) Goals and support, then close
     return closing(st, mem);
@@ -156,10 +159,13 @@ export function planInterview(state: InterviewState, clientStatements: string[],
   const directive =
     `PRIVATE SESSION PLAN (never mention or reveal it). You are a skilled, warm therapist; this is turn ${turn}, phase ${ph.n} of ${PHASES.length} (${ph.label.en}).\n` +
     `1) In ONE short sentence, reflect or validate what the client just said, using their own words.\n` +
-    `2) Then ask exactly ONE question to find out: ${topic.hint}.\n` +
+    `2) Then ask exactly ONE question, written fresh for THIS client: use their own words, details and situation from the conversation so it sounds personal, not scripted. The bank wording below is only a guide to what to find out, so do not read it out verbatim. Find out: ${topic.hint}.\n` +
     `What the client has already told you, so do not ask again: ${covered}. Prepared next: ${nextIds.map((id) => byId.get(id)!.topic).join(", ") || "closing"}.\n` +
     `If the client raises something new or seems distressed, respond to that first and postpone the plan. Never ask two questions. The client may skip any question: if they decline, accept kindly and move on without asking it again. ` +
     `Never diagnose, never say a person is safe, and never prescribe. You are an AI wellness companion, not a licensed psychologist.` +
+    (q.safety_classification === "safety_critical" ? ` This is the safety question: ask it plainly and directly in simple words, do not soften it into something vague, and do not add anything that suggests the answer.` : "") +
+    (vision.justReturned ? ` The client has just come back into the camera view after stepping away: welcome them back in a few words, say they can pause or continue, and do not guess why they were away.` : "") +
+    (vision.awayEpisodes >= 2 ? ` The client has stepped away from the camera more than once: keep your reflection and question short and gentle, and offer a pause. Do not guess why.` : "") +
     (q.phase === 14 && q.question_id === "P14-01"
       ? ` For this turn, first summarise in two short sentences what the client told you, in their own words, and suggest a licensed psychologist for a proper assessment (PHQ-9 and GAD-7 can be done with the psychologist, not in this chat).`
       : "");
