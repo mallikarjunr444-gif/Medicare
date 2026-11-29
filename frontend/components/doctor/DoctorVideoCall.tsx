@@ -50,6 +50,7 @@ import { useDoctorSpeech } from './useDoctorSpeech'
 import { useConsultationSpeechRecognition } from './useConsultationSpeechRecognition'
 import { api } from '@/lib/api'
 import { useDoctorBackendSession } from './useDoctorBackendSession'
+import { buildPsychReport } from '@/lib/psychReport'
 import { ConsultationSummaryModal } from './ConsultationSummaryModal'
 import { ReportUploadDrawer } from './ReportUploadDrawer'
 import { SpecialistBookingModal, type Specialist } from './SpecialistBookingModal'
@@ -117,6 +118,8 @@ export function DoctorVideoCall({
   const [cameraRetry, setCameraRetry] = useState(0)
   const [cameraReport, setCameraReport] = useState<CameraReport | null>(null)
   const [cameraHadBeenOk, setCameraHadBeenOk] = useState(false)
+  // Dr. Ananya's interview progress (phase x of 15), sent by the server after each reply.
+  const [interviewPhase, setInterviewPhase] = useState<{ n: number; of: number; label: { en: string; hi: string; kn: string } } | null>(null)
   const cameraOk = !!cameraReport && cameraReport.camera === 'live' && (cameraReport.human.state === 'human' || !cameraReport.human.available)
   const cameraOkRef = useRef(false)
   useEffect(() => { cameraOkRef.current = cameraOk; if (cameraOk) setCameraHadBeenOk(true) }, [cameraOk])
@@ -422,6 +425,9 @@ export function DoctorVideoCall({
         // consultation. Keep it out of the patient's way when TTS succeeded.
         if (!hasSeparateTtsAudio) toast.error(event.message, { id: 'consultation-video-warning' })
         break
+      case 'interview':
+        setInterviewPhase({ n: event.phase, of: event.of, label: event.label })
+        break
       case 'interrupted':
         clearDoctorAudio()
         doctorVideoQueueRef.current = []
@@ -472,8 +478,25 @@ export function DoctorVideoCall({
   const {
     sendText: sendTextToBackend,
     sendFrame: sendFrameToBackend,
+    sendPresence,
     interrupt: interruptBackend,
   } = doctorBackend
+
+  // Camera presence for Dr. Ananya. Computed on this device; only "away" or "back" is sent, never an image.
+  // Away must last 8 s before it counts, so a glance aside or a blink of the detector is ignored.
+  const awaySentRef = useRef(false)
+  useEffect(() => {
+    if (doctorId !== 'dr_ananya' || !cameraReport || cameraReport.camera !== 'live' || !cameraReport.human.available) return
+    const present = cameraReport.human.state === 'human'
+    if (present) {
+      if (awaySentRef.current) { awaySentRef.current = false; sendPresence('back') }
+      return
+    }
+    const timer = window.setTimeout(() => {
+      if (!awaySentRef.current && sendPresence('away')) awaySentRef.current = true
+    }, 8000)
+    return () => window.clearTimeout(timer)
+  }, [doctorId, cameraReport, sendPresence])
 
   const interruptDoctor = useCallback(() => {
     clearDoctorAudio()
@@ -818,6 +841,13 @@ export function DoctorVideoCall({
           : activeTriage === 3
             ? 'A clinician review may be appropriate based on the symptoms discussed.'
             : 'No referral was suggested based on the information shared in this conversation.',
+      psychReport: doctorId === 'dr_ananya'
+        ? buildPsychReport({
+            clientStatements: patientStatements.map((entry) => entry.text),
+            triageLevel: activeTriage,
+            recordedDuration: sessionMemoryRef.current.duration || undefined,
+          })
+        : undefined,
       disclaimer:
         'MediCare is an AI virtual medical assistant and is not an autonomous licensed doctor. No clinical diagnosis, prescription, or regulated medical service is provided. In emergencies, call 112 immediately.',
     }
@@ -1024,9 +1054,21 @@ export function DoctorVideoCall({
                 retryToken={cameraRetry}
                 onStatusChange={setCameraReport}
                 onToggleMic={toggleMicListening}
-                onFrame={sendFrameToBackend}
+                onFrame={doctorId === 'dr_ananya' ? undefined : sendFrameToBackend}
               />
             </div>
+
+            {/* Interview progress: shown for Dr. Ananya only */}
+            {doctorId === 'dr_ananya' && interviewPhase && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="absolute top-4 left-4 z-20 max-w-[60%] rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-clinic-ink shadow-sm backdrop-blur"
+              >
+                {interviewPhase.label[language === 'hi' || language === 'kn' ? language : 'en']}
+                <span className="ml-2 text-clinic-ink/60">{interviewPhase.n}/{interviewPhase.of}</span>
+              </div>
+            )}
 
             {/* Emergency banner (triage level 4) */}
             {activeTriage === 4 && (

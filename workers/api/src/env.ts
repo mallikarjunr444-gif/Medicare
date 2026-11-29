@@ -31,6 +31,8 @@ export interface Env {
   AI_FALLBACK_API_KEY?: string;
   AI_FALLBACK_BASE_URL?: string;
   AI_FALLBACK_MODEL?: string;
+  /** Model for the emergency provider (GEMINI_API_KEY via Google's OpenAI-compatible endpoint). Default gemini-2.5-flash. */
+  AI_EMERGENCY_MODEL?: string;
   AI_MODEL_EXTERNAL?: string;
   AI_MODEL_LARGE_EXTERNAL?: string;
   AI_MAX_ATTEMPTS?: string;
