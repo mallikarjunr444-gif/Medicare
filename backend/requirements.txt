@@ -51,9 +51,9 @@ python-socketio==5.16.2
 # and the cache_control parameter used in app/services/llm.py
 anthropic>=0.45.0
 openai>=1.50.0
-torch==2.2.0
-torchvision==0.17.0
-torchaudio==2.2.0
+torch==2.6.0
+torchvision==0.21.0
+torchaudio==2.6.0
 transformers==4.37.2
 PyMuPDF>=1.24,<2
 qdrant-client>=1.14,<2
@@ -68,7 +68,7 @@ opencv-python==4.9.0.80
 # touches Image.ANTIALIAS, the notable 10.0 removal). moviepy pins
 # pillow<12 but is not a dependency of this service — it backs MuseTalk's
 # standalone Gradio app.py, which we never invoke.
-Pillow==12.3.0
+Pillow==13.0.0
 librosa==0.10.1
 soundfile==0.12.1
 scipy==1.12.0

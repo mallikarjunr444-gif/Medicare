@@ -278,7 +278,7 @@ export function PhotorealisticDigitalHuman({
       // Breathing + head motion are CSS on the wrapper, so the lip-sync video moves with them.
       const stage = stageRef.current
       if (stage) {
-        stage.style.transform = `perspective(900px) translate3d(${(sim.head.yaw * 2.5).toFixed(2)}px, ${(sim.head.pitch * 2).toFixed(2)}px, 0) rotateY(${sim.head.yaw * 1.2}deg) rotateX(${-sim.head.pitch * 0.9}deg) rotate(${sim.head.roll}deg) scale(${sim.breathing})`
+        stage.style.transform = `perspective(900px) translate3d(${(sim.head.yaw * 2.5).toFixed(2)}px, ${(sim.head.pitch * 2).toFixed(2)}px, 0) rotateY(${sim.head.yaw * 1.2}deg) rotateX(${-sim.head.pitch * 0.9}deg) rotate(${sim.head.roll * (doctorId === 'dr_arjun' ? 0.4 : 1)}deg) scale(${sim.breathing})`
       }
 
       // A soft key light that slides across the face as the head turns and tilts, which sells the 3D depth.
@@ -310,12 +310,14 @@ export function PhotorealisticDigitalHuman({
       const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight)
       const drawWidth = img.naturalWidth * scale
       const drawHeight = img.naturalHeight * scale
-      // Bias the crop upward so the doctor's hair remains in frame in a wide viewport.
-      if (!overlayEyes) ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) * 0.25, drawWidth, drawHeight)
+      // Bias the crop upward so the doctor's hair remains in frame in a wide viewport. Dr. Smit's photo has little room
+      // above his hair, so his crop is anchored to the top of the picture (the coat is cropped instead of his hair).
+      const cropBias = doctorId === 'dr_arjun' ? 0 : 0.25
+      if (!overlayEyes) ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) * cropBias, drawWidth, drawHeight)
 
       // Animate the real photograph: eyelids, jaw/lips (driven by the voice that is playing), brows.
       const drawX = (width - drawWidth) / 2
-      const drawY = (height - drawHeight) * 0.25
+      const drawY = (height - drawHeight) * cropBias
       const forceVoice = process.env.NODE_ENV !== 'production' && typeof window !== 'undefined' && (window as unknown as { __portraitForceVoice?: boolean }).__portraitForceVoice
       const voice = doctorState === 'speaking' || forceVoice ? readVoiceDrive() : null
       let openTarget = 0
@@ -379,14 +381,14 @@ export function PhotorealisticDigitalHuman({
       <div className="absolute inset-0 bg-gradient-to-b from-slate-900/30 via-slate-950/10 to-slate-950/70 pointer-events-none z-10" />
 
       {/* When Doctor is speaking with neural generated video, show synchronized video stream */}
-      <div ref={stageRef} className="absolute inset-0 will-change-transform">
+      <div ref={stageRef} className="absolute inset-0 will-change-transform" style={{ transformOrigin: doctorId === 'dr_arjun' ? '50% 12%' : undefined }}>
       <canvas
         ref={canvasRef}
         width={1600}
         height={900}
         // Above the speaking video only while it supplies the eyelids; otherwise it is the base layer.
-        style={{ zIndex: doctorState === 'speaking' && videoReady ? 5 : 0 }}
-        className="absolute inset-0 h-full w-full object-cover object-[center_25%] filter contrast-[1.03] brightness-[1.01]"
+        style={{ zIndex: doctorState === 'speaking' && videoReady ? 5 : 0, objectPosition: doctorId === 'dr_arjun' ? 'center top' : 'center 25%' }}
+        className="absolute inset-0 h-full w-full object-cover filter contrast-[1.03] brightness-[1.01]"
       />
 
       <div
