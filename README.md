@@ -1,15 +1,58 @@
-# MediCare — AI Healthcare Companion
+<div align="center">
 
-> **Parent brand:** Medicus Labs™ (Founder: Mallikarjun R)
-> **Live site:** https://medicare-care.web.app
-> **API:** Cloudflare Worker (`medicare-api-prod`)
+<img src="frontend/public/medicare-logo.png" alt="MediCare logo" width="110">
 
-MediCare is a multilingual (English, Hindi, Kannada) AI health-consultation web app with two AI doctors you can **talk to by voice and camera**:
+# MediCare
 
-| Doctor | Role | What she or he does |
-|---|---|---|
-| **Dr. Smit** | AI general physician | Takes a symptom history (onset, severity, associated symptoms, triggers, history), gives general guidance and red-flag warnings, then produces a consultation summary |
-| **Dr. Ananya** | AI mental wellness companion | Starts the conversation herself, runs an adaptive, therapist-style interview, then produces a psychologist-style consultation report |
+### Your AI healthcare companion: talk to an AI doctor by voice and camera, in English, Hindi or Kannada
+
+[![Live site](https://img.shields.io/badge/live-medicare--care.web.app-0f766e?style=for-the-badge)](https://medicare-care.web.app)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![Tests](https://img.shields.io/badge/worker%20tests-203%20passing-2ea44f?style=flat-square)
+![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
+
+**Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
+
+</div>
+
+---
+
+## Meet the doctors
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="frontend/public/doctor/dr_arjun.jpg" alt="Dr. Smit, MediCare AI general physician" width="360"><br>
+      <h3>Dr. Smit</h3>
+      <b>AI General Physician</b><br>
+      Symptom history, general guidance, red-flag warnings and a consultation summary.
+    </td>
+    <td align="center" width="50%">
+      <img src="frontend/public/doctor/dr_ananya.jpg" alt="Dr. Ananya, MediCare AI mental wellness companion" width="360"><br>
+      <h3>Dr. Ananya</h3>
+      <b>AI Mental Wellness Companion</b><br>
+      Starts the conversation, runs an adaptive therapist-style interview and prepares a psychologist-style report.
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub>Reference portraits used in the consultation experience. Both doctors are AI assistants, not people.</sub></p>
+
+---
+
+## Contents
+
+1. [Overview](#overview) · 2. [What is running](#1-what-is-actually-running-production) · 3. [Architecture](#2-system-architecture) · 4. [Consultation turn](#3-one-consultation-turn-what-happens-when-the-patient-speaks) · 5. [Fallbacks](#4-reliability-model-and-voice-fallbacks) · 6. [Dr. Ananya interview](#5-dr-ananya-adaptive-interview) · 7. [Voice and camera](#6-voice-and-camera-on-device-vision) · 8. [Deployment](#7-deployment-pipeline) · 9. [Safety](#8-safety-design) · 10. [Psychology module](#9-psychology-module-for-human-psychologists) · 11. [Data model](#10-data-model-main-tables) · 12. [Repository map](#11-repository-map) · 13. [Quick start](#13-quick-start-local) · 14. [Limitations](#14-known-limitations-and-next-steps)
+
+---
+
+## Overview
+
+MediCare is a multilingual (English, Hindi, Kannada) AI health-consultation web app with two AI doctors (Dr. Smit and Dr. Ananya, above) you can **talk to by voice and camera**.
 
 > **Honest scope.** Both are AI assistants. They are **not licensed clinicians**. They never diagnose, prescribe, or decide that a person is safe. Emergencies go to human help (India: **112**, KIRAN **1800-599-0019**, Tele-MANAS **14416**). Everything here is a pre-screening and education tool, not a regulated medical service.
 
