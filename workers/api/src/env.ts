@@ -48,6 +48,11 @@ export interface Env {
   GEMINI_API_KEY?: string;
   TTS_MODEL?: string;
   TTS_VOICE_MALE?: string;
+  /** Optional self-hosted open-source voice (services/indic-tts). Used right after Gemini for Kannada and Hindi. */
+  /** Extra last-resort Workers AI model id (default @cf/google/gemma-4-26b-a4b-it). */
+  AI_MODEL_EXTRA?: string;
+  INDIC_TTS_URL?: string;
+  INDIC_TTS_API_KEY?: string;
   TTS_VOICE_FEMALE?: string;
   AI_USER_HOURLY_CAP?: string;
   AI_DAILY_CAP?: string;

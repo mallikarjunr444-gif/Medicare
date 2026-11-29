@@ -82,3 +82,17 @@ const REFUSALS: Record<string, { off_topic: string; prompt_injection: string }> 
 export function scopeRefusal(reason: "off_topic" | "prompt_injection", language: string): string {
   return (REFUSALS[language] ?? REFUSALS.en)[reason];
 }
+
+/**
+ * Output-side boundary, applied to EVERY model's reply (Llama, Gemma, Groq, Gemini...). The input guard stops off-topic
+ * questions before any model runs; this catches a model that drifts anyway. It also removes reasoning text some models
+ * stream (<think> blocks) so it is never shown or spoken. Health replies pass untouched.
+ */
+export function guardReply(reply: string, language: string): string {
+  const cleaned = reply
+    .replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "")
+    .replace(/<think(?:ing)?>[\s\S]*$/i, "")
+    .trim();
+  const verdict = checkScope(cleaned);
+  return verdict.allowed ? cleaned : scopeRefusal(verdict.reason, language);
+}

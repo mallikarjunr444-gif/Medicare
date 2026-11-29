@@ -43,3 +43,20 @@ describe("scope boundary", () => {
     for (const id of ["dr_arjun", "dr_ananya"]) expect(systemPrompt(id)).toContain(SCOPE_RULES);
   });
 });
+
+import { guardReply } from "../src/scope";
+describe("output boundary for every model", () => {
+  it("lets health replies through unchanged", () => {
+    const r = "I'm sorry you are feeling so stressed about exams. How has your sleep been over the last week?";
+    expect(guardReply(r, "en")).toBe(r);
+  });
+  it("replaces an off-topic reply with the scripted refusal in the client's language", () => {
+    const r = "The World Cup final was won by Argentina after a penalty shootout, and the world war history of the trophy is long.";
+    expect(guardReply(r, "en")).toMatch(/health/i);
+    expect(guardReply(r, "kn")).toMatch(/[ಀ-೿]/);
+  });
+  it("removes streamed reasoning so it is never shown or spoken", () => {
+    expect(guardReply("<think>the user wants sports</think>Tell me more about how you slept.", "en")).toBe("Tell me more about how you slept.");
+    expect(guardReply("<think>unfinished reasoning", "en")).toBe("");
+  });
+});

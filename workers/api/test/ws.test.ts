@@ -159,6 +159,8 @@ describe("retired model recovery (production outage: 5028 deprecated)", () => {
     expect(await streamAi({ AI: ai } as any, [], "en", () => {}, { aborted: false })).toBe("hello");
     expect(seen).toEqual([DEFAULT_MODEL, DEFAULT_MODEL_LARGE]);
     expect(modelChain({} as any, "kn")[0]).toBe(DEFAULT_MODEL_LARGE);
+    expect(modelChain({} as any, "en").at(-1)).toBe("@cf/google/gemma-4-26b-a4b-it");
+    expect(modelChain({ AI_MODEL_EXTRA: "@cf/qwen/qwen3.8-27b" } as any, "en").at(-1)).toBe("@cf/qwen/qwen3.8-27b");
     const seen2: string[] = [];
     const quota = { run: async (m: string) => { seen2.push(m); throw new Error("4006: daily allocation exceeded"); } };
     await expect(streamAi({ AI: quota, AI_RETRY_DELAY_MS: "0" } as any, [], "en", () => {}, { aborted: false })).rejects.toThrow("daily");

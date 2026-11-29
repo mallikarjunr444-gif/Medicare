@@ -93,7 +93,7 @@ MediCare is a multilingual (English, Hindi, Kannada) AI health-consultation web 
 | Knowledge retrieval | Postgres full-text search over `knowledge_chunks` (approved chunks only), 3 excerpts per turn | Separate `medical` and `mental_wellness` collections |
 | Chat models | Groq (main) → OpenRouter (backup) → Gemini (emergency) → **Cloudflare Workers AI** (Llama 4 Scout / Llama 3.3 70B) | See flow 3 |
 | Speech to text | Browser speech recognition, or Workers AI **Whisper large-v3-turbo** | |
-| Text to speech | Gemini TTS → Google Translate TTS (keyless) → MeloTTS (English) → device voice | See flow 4 |
+| Text to speech | Gemini TTS → **Indic Parler-TTS (optional self-hosted, Kannada and Hindi)** → Google Translate TTS (keyless) → MeloTTS (English) → device voice | See flow 4 |
 | Image description (Dr. Smit only) | Workers AI LLaVA 1.5 | Disabled for Dr. Ananya |
 | Rate limiting | Cloudflare rate limiter (60 req/min) plus per-user hourly and daily AI caps | |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
@@ -178,15 +178,17 @@ The emergency and safety branches run **before** any model, so they cannot be bl
 flowchart LR
   subgraph Chat["Chat model chain"]
     direction LR
-    M1["Main<br/>Groq (AI_API_KEY)"] --> M2["Backup<br/>OpenRouter (AI_FALLBACK_API_KEY)"] --> M3["Emergency<br/>Gemini (GEMINI_API_KEY)"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B"] --> M5["Scripted question<br/>(degraded reply)"]
+    M1["Main<br/>Groq (AI_API_KEY)"] --> M2["Backup<br/>OpenRouter (AI_FALLBACK_API_KEY)"] --> M3["Emergency<br/>Gemini (GEMINI_API_KEY)"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B / Gemma 4"] --> M5["Scripted question<br/>(degraded reply)"]
   end
   subgraph Voice["Voice chain (per sentence chunk)"]
     direction LR
-    V1["Gemini TTS"] --> V2["Google Translate TTS<br/>(keyless, unofficial)"] --> V3["MeloTTS<br/>(English only)"] --> V4["Device voice<br/>in the browser"]
+    V1["Gemini TTS"] --> VI["Indic Parler-TTS<br/>(self-hosted, optional)"] --> V2["Google Translate TTS<br/>(keyless, unofficial)"] --> V3["MeloTTS<br/>(English only)"] --> V4["Device voice<br/>in the browser"]
   end
 ```
 
 - A stalled model (no output for ~12 s) counts as failed and the next one takes over; one reply is capped at ~40 s overall.
+- **Connection renewal:** Cloudflare limits how many outbound calls (database, AI, voice) one connection can make. The Worker renews the WebSocket every 2 replies (close code 4000) and the browser reconnects instantly with the same session, voice and interview position. If the limit is hit mid-reply (code 4001) the browser resends the message. This avoids the "Something went wrong while preparing the reply" error after a few turns.
+- **One steady voice:** a reply is spoken by a single engine (Gemini gets the whole reply in one request). The engine that spoke last is reused for later replies and after reconnects, so the voice does not change from reply to reply. If it fails, the whole reply is redone by the next engine.
 - Kannada and Hindi get a larger token budget (700 vs 320) because those scripts use more tokens.
 - Hindi and Kannada voices are not available on MeloTTS, so they rely on Gemini, Google Translate TTS, or the device voice.
 
@@ -270,7 +272,7 @@ Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, 
 | Emergency triage | Rule-based levels 1–4 on every message; level 4 stops normal conversation and shows 112 / KIRAN / Tele-MANAS | No |
 | Safety question | Asked once; a "yes" (English, Hindi, Kannada) triggers a scripted escalation | No |
 | Scope guard | Refuses non-health topics and prompt injection before the model; a crisis is never refused | No |
-| Output validation | Blocks prescriptions and definitive diagnoses in replies | No |
+| Output boundary | Every model's reply (Llama, Gemma, Groq, Gemini) is checked again: off-topic replies are replaced by the scripted refusal, streamed reasoning is removed, and prescriptions or definitive diagnoses are blocked | No |
 | Permanent disclosure | AI status shown on the call and in reports | n/a |
 | Scoring | PHQ-9, GAD-7, ASRS-6 scored by code on the server, immutable and audited; PHQ-9 item 9 raises an alert | No (an LLM never computes a score) |
 | Reports | Built from the client's own statements; never a diagnosis; clearly AI-assisted | No |
@@ -305,7 +307,8 @@ workers/api/          Cloudflare Worker API (src/, migrations/, test/)
   src/psych*.ts       Psychology scoring and schema
 docs/                 ARCHITECTURE, VOICE_VISION_FLOW, LICENSE_AUDIT, TEST_REPORT, ANANYA_ENGINE_PLAN
 documentation/        Earlier reports and dataset audits
-backend/, ai-engine/, services/, avatar-engine/   Self-hosted Python/GPU stack (see below)
+services/indic-tts/   Optional open-source Kannada/Hindi backup voice (needs a GPU host)
+backend/, ai-engine/, services/avatar-engine/   Self-hosted Python/GPU stack (see below)
 .github/workflows/    CI, deploys, security, migrations, knowledge loader
 ```
 

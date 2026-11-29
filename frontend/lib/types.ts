@@ -37,6 +37,7 @@ export type WsMessageType =
   | 'message'
   | 'audio_chunk'
   | 'audio_stream_end'
+  | 'reconnect'
   | 'audio_error'
   | 'video_chunk_start'
   | 'video_chunk'
@@ -56,7 +57,8 @@ export type WsMessage =
   | { type: 'transcription'; text: string }
   | { type: 'message'; role: 'assistant'; content: string; triage?: 4; is_emergency?: boolean; sources?: { title: string; year: string; url: string }[]; presence_check?: boolean }
   | { type: 'audio_chunk'; chunk_index: number; mime_type: string; text: string; audio_data: string }
-  | { type: 'audio_stream_end' }
+  | { type: 'audio_stream_end'; engine?: string | null }
+  | { type: 'reconnect'; resend?: boolean }
   | { type: 'audio_error'; message: string }
   | { type: 'video_chunk_start'; total_chunks: number }
   | { type: 'video_chunk'; chunk_index: number; total_chunks: number; video_url: string; text: string }
