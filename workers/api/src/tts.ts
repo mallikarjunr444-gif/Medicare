@@ -147,31 +147,43 @@ function speakWith(engine: Engine, env: Env, text: string, language: string, doc
   return googleTranslateSpeak(text, language);
 }
 
+/** Remembers which engine spoke last, so the voice stays the same from one reply to the next. */
+export interface VoiceMemory { engine: Engine | null }
+export const isEngine = (v: unknown): v is Engine => v === "gemini" || v === "google_translate" || v === "melotts";
+
+const GEMINI_MAX = 900;
+
 /**
- * Synthesises a reply into ordered audio parts, trying each engine in the chain. An engine that fails once is skipped
- * for the rest of this reply. Throws only if every engine failed, so the caller can use the device voice.
+ * Synthesises a reply into ordered audio parts using ONE engine for the whole reply, so the voice never changes halfway.
+ * The engine that spoke last is tried first (and stays chosen), so consecutive replies sound the same. If it fails, the
+ * next engine redoes the whole reply. Gemini gets the whole reply in a single request (fewer requests per turn).
+ * Throws only if every engine failed, so the caller can use the device voice.
  */
-export async function synthesizeSpeech(env: Env, text: string, language: string, doctorId: string, timeoutMs = 9000): Promise<SpeechPart[]> {
-  const chain = ttsChain(env, language);
-  if (!chain.length) return [];
-  const chunks = splitForSpeech(text).slice(0, 6);
-  if (!chunks.length) return [];
-  const dead = new Set<Engine>();
-  const one = async (c: string): Promise<SpeechPart> => {
+export async function synthesizeSpeech(env: Env, text: string, language: string, doctorId: string, timeoutMs = 9000, memory: VoiceMemory = { engine: null }): Promise<SpeechPart[]> {
+  const base = ttsChain(env, language);
+  if (!base.length) return [];
+  const chain = memory.engine && base.includes(memory.engine) ? [memory.engine, ...base.filter((e) => e !== memory.engine)] : base;
+  const small = splitForSpeech(text).slice(0, 6);
+  if (!small.length) return [];
+  const whole = small.join(" ").slice(0, GEMINI_MAX);
+  const attempt = async (engine: Engine): Promise<SpeechPart[]> => {
+    if (engine === "gemini") return [await speakWith(engine, env, whole, language, doctorId)];
+    return Promise.all(small.map((c) => speakWith(engine, env, c, language, doctorId)));
+  };
+  const work = (async () => {
     let last: unknown = new Error("tts_no_engine");
     for (const engine of chain) {
-      if (dead.has(engine)) continue;
       try {
-        return await speakWith(engine, env, c, language, doctorId);
+        const parts = await attempt(engine);
+        memory.engine = engine;
+        return parts;
       } catch (e) {
         last = e;
-        dead.add(engine);
         console.error("tts_engine_failed", engine, String((e as Error)?.message).slice(0, 80));
       }
     }
     throw last;
-  };
-  const work = Promise.all(chunks.map(one));
+  })();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const limit = new Promise<never>((_, rej) => { timer = setTimeout(() => rej(new Error("tts_timeout")), timeoutMs); });
   try {

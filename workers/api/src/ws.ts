@@ -4,9 +4,9 @@ import { sha256Hex } from "./crypto";
 import { DOCTORS, systemPrompt } from "./doctors";
 import { evaluatePatientQuery, validateAiResponse } from "./safety";
 import { checkScope, scopeRefusal } from "./scope";
-import { OPENING_COVERS, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
+import { OPENING_COVERS, isSafetyQuestion, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
 import { answersSafetyYes, fallbackReply, isSafetyTopic, openingLine, planNext, safetyEscalation, topicsFor } from "./therapist";
-import { synthesizeSpeech } from "./tts";
+import { isEngine, synthesizeSpeech, type VoiceMemory } from "./tts";
 import type { Env, Query } from "./env";
 
 const LANGS: Record<string, string> = { kn: "Kannada (ಕನ್ನಡ script)", en: "English", hi: "Hindi (देवनागरी script)" };
@@ -358,12 +358,13 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
   };
 
   /** Sends the doctor's voice (if a server voice is available) before the final message, so the browser never speaks twice. */
+  const voice: VoiceMemory = { engine: null }; // keeps one voice from reply to reply
   async function sendVoice(content: string, mine: { aborted: boolean }) {
     try {
-      const parts = await synthesizeSpeech(env, content, language, doctorId);
+      const parts = await synthesizeSpeech(env, content, language, doctorId, 9000, voice);
       if (mine.aborted || !parts.length) return;
       parts.forEach((p, i) => send({ type: "audio_chunk", chunk_index: i, mime_type: p.mime, text: p.text, audio_data: p.data }));
-      send({ type: "audio_stream_end" });
+      send({ type: "audio_stream_end", engine: voice.engine });
     } catch (e) {
       console.error("tts_failed", String((e as Error).message).slice(0, 120)); // device voice speaks instead
       send({ type: "tts_fallback", engine: "device", voice_cloned: false, message: "The server voice is unavailable, so your device's voice is being used." });
@@ -415,6 +416,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
         return send({ type: "pong" });
       case "set_language":
         language = normaliseLanguage(data.language);
+        if (isEngine(data.voice_engine) && !voice.engine) voice.engine = data.voice_engine; // same voice after the connection is renewed
         if (!opened) { opened = true; void openConsultation(); } // the doctor speaks first, like a real clinician
         return;
       case "stop":
@@ -456,7 +458,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
   async function openConsultation() {
     const mine = { aborted: false };
     try {
-      const n = Number((await query(`SELECT count(*)::int AS n FROM messages WHERE session_id = $1`, [sessionId]))[0]?.n ?? 0);
+      const n = Number((await query(`SELECT count(*)::int AS n FROM messages WHERE session_id = $1 AND role = 'assistant'`, [sessionId]))[0]?.n ?? 0);
       seedAsked(n);
       if (n > 0) return;
       if (doctorId === "dr_ananya") OPENING_COVERS.forEach((k) => asked.add(k)); // the greeting already covers these
@@ -485,6 +487,19 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
     seeded = true;
     if (doctorId === "dr_ananya") replayAsked(assistantMessages, language).forEach((k) => asked.add(k));
     else topicsFor(doctorId).slice(0, Math.max(0, assistantMessages - 1)).forEach((t) => asked.add(t.key));
+    // If the last thing the doctor asked was the safety question, a "yes" must still be escalated after a renewal.
+    if (doctorId === "dr_ananya") awaitingSafety = isSafetyQuestion([...asked].pop());
+  }
+
+  // Cloudflare limits how many outbound calls (database, AI, voice) one connection may make. Each reply spends many,
+  // so the connection is renewed every few replies; the browser reconnects at once with the same session.
+  const RENEW_AFTER_TURNS = 2;
+  let turnsDone = 0;
+  function renewIfDue(mine: { aborted: boolean }) {
+    turnsDone += 1;
+    if (turnsDone < RENEW_AFTER_TURNS || mine.aborted) return;
+    send({ type: "reconnect", resend: false });
+    setTimeout(() => { try { server.close(4000, "renew"); } catch { /* already closed */ } }, 200);
   }
 
   // The doctor watches the patient's camera. A small frame is described by a free vision model; if something is
@@ -568,6 +583,11 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       await run(text, mine);
     } catch (e) {
       console.error("ws_stt_failed", String((e as Error).message).slice(0, 200));
+      if (/subrequest/i.test(String((e as Error)?.message ?? e))) {
+        send({ type: "reconnect", resend: false });
+        setTimeout(() => { try { server.close(4001, "renew"); } catch { /* already closed */ } }, 200);
+        return;
+      }
       send({ type: "error", message: "Could not transcribe audio" });
     }
   }
@@ -672,8 +692,15 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
         sessionId,
         content,
       ]);
+      renewIfDue(mine);
     } catch (e) {
       const kind = classifyAiError(e);
+      if (/too many subrequests|subrequest/i.test(String((e as Error)?.message ?? e))) {
+        // Hit the per-connection limit: renew the connection and let the browser resend the message. Nothing is lost.
+        send({ type: "reconnect", resend: true });
+        setTimeout(() => { try { server.close(4001, "renew"); } catch { /* already closed */ } }, 200);
+        return;
+      }
       // One structured line per failure: `wrangler tail` shows exactly why a reply failed.
       console.error("ws_turn_failed", JSON.stringify({ kind, status: (e as AiError).status ?? null, lang: language, doctor: doctorId, error: String((e as Error).message).slice(0, 200) }));
       // Every provider failed. The consultation must not dead-end: keep what was already said, or ask the planned question.
@@ -686,9 +713,15 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
           await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [crypto.randomUUID(), sessionId, content]);
           await sendVoice(content, mine);
           send({ type: "message", role: "assistant", content, degraded: true });
+          renewIfDue(mine);
           return;
         } catch (e2) {
           console.error("ws_fallback_failed", String((e2 as Error).message).slice(0, 160));
+          if (/subrequest/i.test(String((e2 as Error)?.message ?? e2))) {
+            send({ type: "reconnect", resend: true });
+            setTimeout(() => { try { server.close(4001, "renew"); } catch { /* already closed */ } }, 200);
+            return;
+          }
         }
       }
       send({

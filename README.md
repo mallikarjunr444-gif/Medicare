@@ -187,6 +187,8 @@ flowchart LR
 ```
 
 - A stalled model (no output for ~12 s) counts as failed and the next one takes over; one reply is capped at ~40 s overall.
+- **Connection renewal:** Cloudflare limits how many outbound calls (database, AI, voice) one connection can make. The Worker renews the WebSocket every 2 replies (close code 4000) and the browser reconnects instantly with the same session, voice and interview position. If the limit is hit mid-reply (code 4001) the browser resends the message. This avoids the "Something went wrong while preparing the reply" error after a few turns.
+- **One steady voice:** a reply is spoken by a single engine (Gemini gets the whole reply in one request). The engine that spoke last is reused for later replies and after reconnects, so the voice does not change from reply to reply. If it fails, the whole reply is redone by the next engine.
 - Kannada and Hindi get a larger token budget (700 vs 320) because those scripts use more tokens.
 - Hindi and Kannada voices are not available on MeloTTS, so they rely on Gemini, Google Translate TTS, or the device voice.
 
