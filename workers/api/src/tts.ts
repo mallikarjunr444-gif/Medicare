@@ -84,7 +84,20 @@ export function ttsProvider(env: Pick<Env, "TTS_PROVIDER" | "GEMINI_API_KEY">): 
 }
 
 async function geminiSpeak(env: Env, text: string, doctorId: string): Promise<SpeechPart> {
-  const model = env.TTS_MODEL || "gemini-2.5-flash-preview-tts";
+  const models = [...new Set([env.TTS_MODEL || "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"])];
+  let lastErr: unknown = new Error("tts_gemini_failed");
+  // A second Gemini speech model has its own quota, so the doctor keeps the right (male/female) voice when the first is limited.
+  for (const model of models) {
+    try {
+      return await geminiSpeakWith(env, text, doctorId, model);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+async function geminiSpeakWith(env: Env, text: string, doctorId: string, model: string): Promise<SpeechPart> {
   const voice = doctorId === "dr_ananya" ? env.TTS_VOICE_FEMALE || "Kore" : env.TTS_VOICE_MALE || "Charon";
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
