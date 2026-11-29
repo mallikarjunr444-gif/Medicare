@@ -217,7 +217,7 @@ async function streamWorkersAi(
   throw lastErr;
 }
 
-type OpenAiCfg = { base: string; key: string; model: string; maxTokens?: number };
+type OpenAiCfg = { base: string; key: string; model: string; maxTokens?: number; extra?: Record<string, unknown> };
 
 /** Any OpenAI-compatible streaming endpoint (Groq, Gemini, OpenRouter…). */
 async function streamOpenAiCompatible(
@@ -232,7 +232,7 @@ async function streamOpenAiCompatible(
     res = await fetch(`${cfg.base.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${cfg.key}` },
-      body: JSON.stringify({ model: cfg.model, messages, stream: true, max_tokens: cfg.maxTokens ?? 320, temperature: 0.6 }),
+      body: JSON.stringify({ model: cfg.model, messages, stream: true, max_tokens: cfg.maxTokens ?? 320, temperature: 0.6, ...cfg.extra }),
       signal: AbortSignal.timeout(stallMs), // time to the first response headers
     });
   } catch (e) {
@@ -260,6 +260,18 @@ async function streamBackup(env: Env, messages: Chat[], language: string, onToke
   }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
 }
 
+/**
+ * Emergency provider: the Gemini key already used for the doctor's voice, through Google's OpenAI-compatible endpoint.
+ * Only reached after the main and backup providers failed. Gemini is strong in Kannada and Hindi.
+ * "reasoning_effort: none" stops Gemini 2.5 from spending the small token budget on hidden thinking.
+ */
+async function streamEmergency(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
+  return streamOpenAiCompatible({
+    base: "https://generativelanguage.googleapis.com/v1beta/openai", key: env.GEMINI_API_KEY!,
+    model: env.AI_EMERGENCY_MODEL || "gemini-2.5-flash", maxTokens: maxTokensFor(language), extra: { reasoning_effort: "none" },
+  }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
+}
+
 /** Uses the external provider when configured (much larger free limits), with Workers AI as fallback. */
 export async function streamAi(
   env: Env,
@@ -271,10 +283,12 @@ export async function streamAi(
   const order: Array<typeof streamWorkersAi> = [];
   if (env.AI_API_KEY) order.push(streamExternal);
   if (env.AI_FALLBACK_API_KEY) order.push(streamBackup);
+  if (env.GEMINI_API_KEY) order.push(streamEmergency); // emergency: tried only after the providers above failed
   if (env.AI) order.push(streamWorkersAi);
   if (!order.length) throw new Error("ai_not_configured");
   // With a fallback provider available, fail over after 2 tries instead of burning the whole budget on one.
-  const attempts = Math.max(1, Number(env.AI_MAX_ATTEMPTS) || (order.length > 1 ? 2 : 3));
+  // With several providers, move on after ONE failed try each so the emergency provider is reached inside the time budget.
+  const attempts = Math.max(1, Number(env.AI_MAX_ATTEMPTS) || (order.length > 2 ? 1 : order.length > 1 ? 2 : 3));
   const deadline = Date.now() + (Number(env.AI_TURN_MS) || TURN_MS);
   let lastErr: unknown;
   for (const provider of order) {
@@ -285,7 +299,7 @@ export async function streamAi(
         return await provider(env, messages, language, (t) => ((emitted = true), onToken(t)), signal);
       } catch (e) {
         lastErr = e;
-        console.error("ai_provider_failed", provider === streamExternal ? "external" : provider === streamBackup ? "backup" : "workers_ai", attempt, String((e as Error).message).slice(0, 160));
+        console.error("ai_provider_failed", provider === streamExternal ? "external" : provider === streamBackup ? "backup" : provider === streamEmergency ? "emergency_gemini" : "workers_ai", attempt, String((e as Error).message).slice(0, 160));
         if (emitted || signal.aborted) throw e; // never retry/switch providers mid-reply
         if (classifyAiError(e) !== "transient" || attempt === attempts) break;
         const base = Math.min(4000, 400 * 2 ** (attempt - 1));

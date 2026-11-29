@@ -89,3 +89,24 @@ describe("AI backup model", () => {
     expect(maxTokensFor("kn")).toBeGreaterThan(maxTokensFor("en"));
   });
 });
+
+describe("emergency provider", () => {
+  const orig = globalThis.fetch;
+  afterEach(() => { globalThis.fetch = orig; });
+  it("uses the Gemini key as a last resort after the main and backup providers fail", async () => {
+    const hosts: string[] = [];
+    const ok = () => new Response('data: {"choices":[{"delta":{"content":"hello"}}]}\n\ndata: [DONE]\n\n');
+    globalThis.fetch = (async (u: any, init: any) => {
+      hosts.push(new URL(String(u)).host);
+      if (String(u).includes("generativelanguage")) {
+        expect(JSON.parse(init.body).reasoning_effort).toBe("none");
+        return ok();
+      }
+      return new Response("bad request", { status: 400 });
+    }) as any;
+    const env: any = { AI_API_KEY: "a", AI_FALLBACK_API_KEY: "b", GEMINI_API_KEY: "g", AI_RETRY_DELAY_MS: "0" };
+    const out = await streamAi(env, [{ role: "user", content: "hi" }], "kn", () => {}, { aborted: false });
+    expect(out).toBe("hello");
+    expect(hosts).toEqual(["api.groq.com", "openrouter.ai", "generativelanguage.googleapis.com"]);
+  });
+});
