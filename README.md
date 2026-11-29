@@ -44,6 +44,27 @@
 
 ---
 
+## Built with
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,threejs,cloudflare,postgres,firebase,githubactions,py,sentry&perline=11" alt="Next.js, React, TypeScript, Tailwind, three.js, Cloudflare, PostgreSQL, Firebase, GitHub Actions, Python, Sentry">
+</p>
+
+<p align="center">
+  <img alt="Groq" src="https://img.shields.io/badge/Groq-LLM-F55036?style=for-the-badge">
+  <img alt="OpenRouter" src="https://img.shields.io/badge/OpenRouter-backup%20LLM-6467F2?style=for-the-badge">
+  <img alt="Gemini" src="https://img.shields.io/badge/Google%20Gemini-emergency%20LLM%20%2B%20TTS-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white">
+  <img alt="Workers AI" src="https://img.shields.io/badge/Cloudflare%20Workers%20AI-Llama%20%C2%B7%20Whisper-F38020?style=for-the-badge&logo=cloudflare&logoColor=white">
+  <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-on--device%20vision-0097A7?style=for-the-badge&logo=google&logoColor=white">
+  <img alt="Hono" src="https://img.shields.io/badge/Hono-API-E36002?style=for-the-badge&logo=hono&logoColor=white">
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white">
+  <img alt="Neon" src="https://img.shields.io/badge/Neon-serverless%20Postgres-00E599?style=for-the-badge">
+</p>
+
+<p align="center"><sub>Brand and product names belong to their owners. Used only to show which services MediCare integrates.</sub></p>
+
+---
+
 ## Contents
 
 1. [Overview](#overview) · 2. [What is running](#1-what-is-actually-running-production) · 3. [Architecture](#2-system-architecture) · 4. [Consultation turn](#3-one-consultation-turn-what-happens-when-the-patient-speaks) · 5. [Fallbacks](#4-reliability-model-and-voice-fallbacks) · 6. [Dr. Ananya interview](#5-dr-ananya-adaptive-interview) · 7. [Voice and camera](#6-voice-and-camera-on-device-vision) · 8. [Deployment](#7-deployment-pipeline) · 9. [Safety](#8-safety-design) · 10. [Psychology module](#9-psychology-module-for-human-psychologists) · 11. [Data model](#10-data-model-main-tables) · 12. [Repository map](#11-repository-map) · 13. [Quick start](#13-quick-start-local) · 14. [Limitations](#14-known-limitations-and-next-steps)
@@ -325,6 +346,15 @@ Firebase Google sign-in setup: [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUT
 
 ---
 
-## 15. Licence
+## 15. Company
+
+<p align="center">
+  <img src="frontend/public/logo.png" alt="Medicus Labs" width="140"><br>
+  <b>Medicus Labs™</b><br>
+  Founder and CEO: Mallikarjun R · Bengaluru, India<br>
+  <a href="https://medicare-care.web.app">medicare-care.web.app</a>
+</p>
+
+## 16. Licence
 
 Proprietary — Medicus Labs™ © 2026. All rights reserved. Third-party components keep their own licences (see [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md)).
