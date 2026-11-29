@@ -12,7 +12,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-203%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/worker%20tests-210%20passing-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
@@ -100,7 +100,7 @@ MediCare is a multilingual (English, Hindi, Kannada) AI health-consultation web 
 | Email | Resend-compatible API for verification and reset mails | Off until `EMAIL_API_KEY` is set |
 | CI/CD | GitHub Actions: CI, Worker deploy, Firebase Hosting deploy, DB migrate, knowledge loader, security scans | See flow 7 |
 | Security scans | Gitleaks, Semgrep CE, Trivy | Weekly and on push |
-| Tests | **Vitest** with PGlite (in-memory Postgres): **203 worker tests** | Frontend is type-checked (`tsc`) and built in CI |
+| Tests | **Vitest** with PGlite (in-memory Postgres): **210 worker tests** | Frontend is type-checked (`tsc`) and built in CI |
 
 ---
 
@@ -253,7 +253,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  DEV["Push / pull request"] --> CI["GitHub Actions CI<br/>Worker: typecheck + 203 tests<br/>Website: typecheck + build"]
+  DEV["Push / pull request"] --> CI["GitHub Actions CI<br/>Worker: typecheck + 210 tests<br/>Website: typecheck + build"]
   CI --> SEC["Security: Gitleaks, Semgrep, Trivy"]
   CI -- "merge to main" --> DW["Deploy Worker<br/>(wrangler)"]
   CI -- "manual" --> DF["Deploy website<br/>(Firebase Hosting)"]
@@ -279,6 +279,19 @@ Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, 
 
 ---
 
+## 8b. In-call self-check (PHQ-9, GAD-7, ASRS-6)
+
+During a Dr. Ananya call the patient can tap **Self-check** and complete a short questionnaire one question at a time.
+
+- Official English wording and response options are served from `psychScoring.ts`. Validated Hindi and Kannada versions are not available yet, so the screen is localized but the questions stay in English and say so.
+- `POST /api/v1/self-check` validates the answers and **scores them in code on the server** (never by a model), then stores them in `self_check_results` (migration `005`).
+- The patient is **not shown a score**. A PHQ-9 item 9 above zero returns a fixed support message (112, KIRAN 1800-599-0019) in English, Hindi or Kannada.
+- Dr. Ananya offers the self-check at wrap-up but never reads, scores or interprets the answers. The consultation report lists which questionnaires were completed.
+- `GET /api/v1/self-check/mine` returns the person's own history (names and dates only).
+- Not yet built: a psychologist view of these results, DASS-21, WHO-5 and PCL-5 in the call, and a patient history chart.
+
+---
+
 ## 9. Psychology module (for human psychologists)
 
 Psychologist role (by `PSYCHOLOGIST_EMAILS` or `users.is_psychologist`): dashboard, assignments, consent records, intake, interview, assigned PHQ-9 / GAD-7 / ASRS-6, licensed-test entry, notes, observer invites (Jitsi video), report with approval, audit log. Tables: `psych_*` (see `workers/api/migrations`). Access control is enforced in the Worker and covered by tests.
@@ -287,7 +300,7 @@ Psychologist role (by `PSYCHOLOGIST_EMAILS` or `users.is_psychologist`): dashboa
 
 ## 10. Data model (main tables)
 
-`users`, `auth_tokens`, `revoked_tokens`, `login_attempts`, `mfa_recovery_codes`, `audit_log`, `health_records`, `reports`, sessions and `messages`, `knowledge_chunks`, `psych_assignments`, `psych_consents`, `psych_intake`, `psych_interview`, `psych_forms`, `psych_responses`, `psych_response_corrections`, `psych_external_results`, `psych_notes`, `psych_reports`, `psych_alerts`, `psych_observer_invites`, `psych_consultations`, `psych_task_runs`, `psych_audit_log`, `clinical_question_bank`, `question_categories`, `question_followup_rules`.
+`users`, `auth_tokens`, `revoked_tokens`, `login_attempts`, `mfa_recovery_codes`, `audit_log`, `health_records`, `reports`, sessions and `messages`, `knowledge_chunks`, `psych_assignments`, `psych_consents`, `psych_intake`, `psych_interview`, `psych_forms`, `psych_responses`, `psych_response_corrections`, `psych_external_results`, `psych_notes`, `psych_reports`, `psych_alerts`, `psych_observer_invites`, `psych_consultations`, `psych_task_runs`, `psych_audit_log`, `clinical_question_bank`, `question_categories`, `question_followup_rules`, `self_check_results`.
 
 ---
 
@@ -341,7 +354,7 @@ Firebase Google sign-in setup: [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUT
 
 - Hindi and Kannada interview text is machine-drafted; needs clinical and translator review.
 - The question bank is `pending_review`; a psychologist must approve wording before a hardened deployment.
-- Interview sessions and responses are not yet stored as structured records; assessment center (DASS-21, WHO-5, PCL-5, PHQ-2), mood history and psychologist review buttons are planned. ISI and PSS need publisher permission; the C-SSRS is not automated.
+- Interview sessions and responses are not yet stored as structured records. PHQ-9, GAD-7 and ASRS-6 can be taken in the call; DASS-21, WHO-5, PCL-5 and PHQ-2, mood history and a psychologist view of self-check results are planned. ISI and PSS need publisher permission; the C-SSRS is not automated.
 - Session memory matches English text; earlier Hindi or Kannada answers may be asked about again.
 - Google Translate TTS is an unofficial endpoint and may be rate-limited; Gemini TTS is the primary voice.
 - Free-tier limits (Workers AI, Gemini, Groq) cap daily traffic; the app degrades to scripted questions rather than failing.

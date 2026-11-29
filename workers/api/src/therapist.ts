@@ -124,7 +124,7 @@ export const PSYCH_TOPICS: Topic[] = [
   {
     key: "wrapup",
     hint:
-      "wrapping up: in two short sentences summarise what you heard in their own words, normalise their experience, suggest booking a licensed psychologist for a proper assessment, and offer as optional that standard well-being questionnaires such as PHQ-9 and GAD-7 can be done with that psychologist (do not give or score them in this chat), mention they can press End call to get their consultation report, then ask if there is anything else they want to share",
+      "wrapping up: in two short sentences summarise what you heard in their own words, normalise their experience, suggest booking a licensed psychologist for a proper assessment, and offer as optional that standard well-being questionnaires such as PHQ-9 and GAD-7 are available on the call's Self-check button (never read, score or interpret them yourself or tell them a result), mention they can press End call to get their consultation report, then ask if there is anything else they want to share",
     q: {
       en: "Thank you for sharing all this. Is there anything else you would like to tell me?",
       hi: "यह सब साझा करने के लिए धन्यवाद। क्या कुछ और है जो आप बताना चाहेंगे?",

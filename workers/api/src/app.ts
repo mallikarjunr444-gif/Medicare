@@ -19,6 +19,7 @@ import { users } from "./routes/users";
 import { account } from "./routes/account";
 import { authRoutes, healthRecords, profile, reportsRoutes } from "./routes/profile";
 import { psychology } from "./routes/psychology";
+import { selfCheck } from "./routes/selfCheck";
 import { psychClinical, psychObserver } from "./routes/psychClinical";
 
 const HEALTH_TIMEOUT_MS = 3000;
@@ -124,6 +125,7 @@ export function createApp(makeQuery: (env: Env) => Query, opts: AppOptions = {})
   app.route("/api/v1/reports", reportsRoutes);
   app.route("/api/v1/sessions", sessions);
   app.route("/api/v1/messages", messages);
+  app.route("/api/v1/self-check", selfCheck);
   app.route("/api/v1/psych", psychology);
   app.route("/api/v1/psych", psychClinical);
   app.route("/api/v1/psych-observer", psychObserver);

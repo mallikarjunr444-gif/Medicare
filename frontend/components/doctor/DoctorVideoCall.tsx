@@ -39,6 +39,7 @@ import {
   Share2,
   Download,
   AlertOctagon,
+  ClipboardList,
 } from 'lucide-react'
 import { PhotorealisticDigitalHuman } from './PhotorealisticDigitalHuman'
 import { expressionFor } from '@/lib/doctorExpression'
@@ -51,6 +52,7 @@ import { useConsultationSpeechRecognition } from './useConsultationSpeechRecogni
 import { api } from '@/lib/api'
 import { useDoctorBackendSession } from './useDoctorBackendSession'
 import { buildPsychReport } from '@/lib/psychReport'
+import { SelfCheckPanel } from './SelfCheckPanel'
 import { ConsultationSummaryModal } from './ConsultationSummaryModal'
 import { ReportUploadDrawer } from './ReportUploadDrawer'
 import { SpecialistBookingModal, type Specialist } from './SpecialistBookingModal'
@@ -119,6 +121,8 @@ export function DoctorVideoCall({
   const [cameraReport, setCameraReport] = useState<CameraReport | null>(null)
   const [cameraHadBeenOk, setCameraHadBeenOk] = useState(false)
   // Dr. Ananya's interview progress (phase x of 15), sent by the server after each reply.
+  const [isSelfCheckOpen, setIsSelfCheckOpen] = useState(false)
+  const [screeningsDone, setScreeningsDone] = useState<string[]>([])
   const [interviewPhase, setInterviewPhase] = useState<{ n: number; of: number; label: { en: string; hi: string; kn: string } } | null>(null)
   const cameraOk = !!cameraReport && cameraReport.camera === 'live' && (cameraReport.human.state === 'human' || !cameraReport.human.available)
   const cameraOkRef = useRef(false)
@@ -846,6 +850,7 @@ export function DoctorVideoCall({
             clientStatements: patientStatements.map((entry) => entry.text),
             triageLevel: activeTriage,
             recordedDuration: sessionMemoryRef.current.duration || undefined,
+            screeningsCompleted: screeningsDone,
           })
         : undefined,
       disclaimer:
@@ -1070,6 +1075,15 @@ export function DoctorVideoCall({
               </div>
             )}
 
+            {isSelfCheckOpen && (
+              <SelfCheckPanel
+                language={language}
+                sessionId={doctorBackend.getSessionId()}
+                onClose={() => setIsSelfCheckOpen(false)}
+                onCompleted={(name) => setScreeningsDone((d) => (d.includes(name) ? d : [...d, name]))}
+              />
+            )}
+
             {/* Emergency banner (triage level 4) */}
             {activeTriage === 4 && (
               <div role="alert" className="absolute top-16 left-4 right-4 z-30 mx-auto max-w-xl rounded-2xl bg-clinic-brick p-4 text-white shadow-[0_8px_24px_rgba(15,47,54,.35)]">
@@ -1161,6 +1175,17 @@ export function DoctorVideoCall({
                 <Hand size={17} className="text-clinic-teal" aria-hidden="true" />
                 <span className="hidden lg:inline">Interrupt</span>
               </button>
+
+              {doctorId === 'dr_ananya' && (
+                <button
+                  onClick={() => setIsSelfCheckOpen(true)}
+                  aria-label="Take a quick self-check questionnaire"
+                  className="ml-1 inline-flex h-11 items-center gap-2 rounded-xl border border-clinic-hairline bg-white px-3.5 text-[13px] font-bold text-clinic-ink transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-teal/30"
+                >
+                  <ClipboardList size={17} className="text-clinic-teal" aria-hidden="true" />
+                  <span className="hidden sm:inline">Self-check</span>
+                </button>
+              )}
 
               <button
                 onClick={handleEndCall}

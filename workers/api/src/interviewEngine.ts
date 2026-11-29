@@ -167,7 +167,7 @@ export function planInterview(state: InterviewState, clientStatements: string[],
     (vision.justReturned ? ` The client has just come back into the camera view after stepping away: welcome them back in a few words, say they can pause or continue, and do not guess why they were away.` : "") +
     (vision.awayEpisodes >= 2 ? ` The client has stepped away from the camera more than once: keep your reflection and question short and gentle, and offer a pause. Do not guess why.` : "") +
     (q.phase === 14 && q.question_id === "P14-01"
-      ? ` For this turn, first summarise in two short sentences what the client told you, in their own words, and suggest a licensed psychologist for a proper assessment (PHQ-9 and GAD-7 can be done with the psychologist, not in this chat).`
+      ? ` For this turn, first summarise in two short sentences what the client told you, in their own words, and suggest a licensed psychologist for a proper assessment and offer, as optional, the short PHQ-9 and GAD-7 questionnaires: the client can tap the Self-check button on the call (you never read, score or interpret them yourself, and you never tell them a result).`
       : "");
   void l;
   return { topic, directive, upcoming: nextIds, questionId: q.question_id, phase: { n: ph.n, of: PHASES.length, label: ph.label as Record<Lang, string> }, nextIds };
