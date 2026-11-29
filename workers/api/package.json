@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@sentry/cloudflare": "^11.17.0",
-    "hono": "^4.13.17"
+    "hono": "^4.13.22"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261124.1",
