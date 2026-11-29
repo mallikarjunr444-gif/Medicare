@@ -79,8 +79,16 @@ interface ActionCardData {
   payload: any
 }
 
+/** One-word replies such as "no" or "what" carry no clinical content, so they are kept out of reports. */
+function isTrivialUtterance(text: string): boolean {
+  const t = text.trim().toLowerCase().replace(/[.,!?;:'"।]/g, '')
+  return t.length < 4 || /^(yes|yeah|yep|no|nope|nah|ok|okay|hmm+|what|huh|hello|hi|hey|thanks|thank you)$/.test(t)
+}
+
 interface ChatEntry {
   id: string
+  /** Set when the server refused this patient message as off-topic; kept out of reports. */
+  offTopic?: boolean
   role: 'patient' | 'doctor'
   speakerName: string
   text: string
@@ -122,6 +130,7 @@ export function DoctorVideoCall({
   const [cameraHadBeenOk, setCameraHadBeenOk] = useState(false)
   // Dr. Ananya's interview progress (phase x of 15), sent by the server after each reply.
   const [isSelfCheckOpen, setIsSelfCheckOpen] = useState(false)
+  const selfCheckOfferedRef = useRef(false)
   const [screeningsDone, setScreeningsDone] = useState<string[]>([])
   const [interviewPhase, setInterviewPhase] = useState<{ n: number; of: number; label: { en: string; hi: string; kn: string } } | null>(null)
   const cameraOk = !!cameraReport && cameraReport.camera === 'live' && (cameraReport.human.state === 'human' || !cameraReport.human.available)
@@ -287,7 +296,7 @@ export function DoctorVideoCall({
 
   // Chat conversation history (Only ONE message added per interaction turn)
   const [chatHistory, setChatHistory] = useState<ChatEntry[]>([])
-  const patientStatements = chatHistory.filter((entry) => entry.role === 'patient')
+  const patientStatements = chatHistory.filter((entry) => entry.role === 'patient' && !entry.offTopic && !isTrivialUtterance(entry.text))
 
   const handleDoctorBackendEvent = useCallback((event: WsMessage) => {
     switch (event.type) {
@@ -319,6 +328,15 @@ export function DoctorVideoCall({
         break
       case 'message':
         if (event.role === 'assistant') {
+          if (event.out_of_scope) {
+            // Flag the patient message this refusal answered so it never reaches the report.
+            setChatHistory((previous) => {
+              const idx = [...previous].reverse().findIndex((entry) => entry.role === 'patient')
+              if (idx < 0) return previous
+              const at = previous.length - 1 - idx
+              return previous.map((entry, i) => (i === at ? { ...entry, offTopic: true } : entry))
+            })
+          }
           setAiNotice(null) // the doctor answered, so any earlier "unavailable" notice is stale
           const pendingClinicalMeta = pendingClinicalMetaRef.current
           const triage = event.triage || pendingClinicalMeta?.triage
@@ -431,6 +449,11 @@ export function DoctorVideoCall({
         break
       case 'interview':
         setInterviewPhase({ n: event.phase, of: event.of, label: event.label })
+        // Near the end of the interview, offer the self-check questionnaires once (the patient can dismiss it).
+        if (event.phase >= 13 && !selfCheckOfferedRef.current) {
+          selfCheckOfferedRef.current = true
+          setIsSelfCheckOpen(true)
+        }
         break
       case 'interrupted':
         clearDoctorAudio()
@@ -744,6 +767,7 @@ export function DoctorVideoCall({
     setSessionMemorySnapshot(newSessionMemory)
 
     setChatHistory([])
+    selfCheckOfferedRef.current = false
     const langConfig = SUPPORTED_LANGUAGES.find((l) => l.code === selectedLang) || SUPPORTED_LANGUAGES[0]
     toast.success(`Consultation language set: ${langConfig.label} (${langConfig.nativeName})`, {
       icon: '🌐',
