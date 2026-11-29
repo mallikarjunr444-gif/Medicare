@@ -58,6 +58,8 @@ export function buildPsychReport(input: {
   clientStatements: string[]
   triageLevel: number
   recordedDuration?: string
+  /** Names of screening questionnaires the client completed in this session (scores are not shown to the client). */
+  screeningsCompleted?: string[]
 }): PsychReport {
   const statements = input.clientStatements.map((s) => s.trim()).filter(Boolean)
   const all = statements.join(' \n ')
@@ -103,6 +105,7 @@ export function buildPsychReport(input: {
           : 'A structured assessment would help to understand how much these affect daily life.')
 
   const plan: string[] = []
+  if (input.screeningsCompleted?.length) plan.push(`You completed ${listJoin(input.screeningsCompleted)} during this session. The answers were scored by validated rules and saved for a psychologist to review with you; scores are not shown here and are not a diagnosis.`)
   if (riskStated) plan.push('Contact a qualified mental-health professional or emergency services today (112 / KIRAN 1800-599-0019), and do not stay alone.')
   if (reported.length > 0) plan.push('Book a consultation with a licensed psychologist for a structured assessment (for example the PHQ-9 and GAD-7 questionnaires in MediCare’s psychologist consultation).')
   if (domains.find((d) => d.key === 'sleep')?.reported) plan.push('Keep a regular sleep and wake time, avoid screens and caffeine late in the evening, and note sleep patterns for the next session.')
