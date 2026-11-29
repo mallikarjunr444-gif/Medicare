@@ -86,6 +86,8 @@ function tokenOf(chunk: any): string {
  */
 export const DEFAULT_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 export const DEFAULT_MODEL_LARGE = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+/** Last-resort Workers AI model: multilingual Gemma 4 (256K context). Only used when the two defaults above have failed. */
+export const DEFAULT_MODEL_EXTRA = "@cf/google/gemma-4-26b-a4b-it";
 
 export function modelFor(env: Env, language: string): string {
   return language === "kn" || language === "hi"
@@ -96,7 +98,7 @@ export function modelFor(env: Env, language: string): string {
 /** Primary model, then the other default as a same-provider fallback if Cloudflare retires the first. */
 export function modelChain(env: Env, language: string): string[] {
   const primary = modelFor(env, language);
-  return [...new Set([primary, DEFAULT_MODEL_LARGE, DEFAULT_MODEL])];
+  return [...new Set([primary, DEFAULT_MODEL_LARGE, DEFAULT_MODEL, env.AI_MODEL_EXTRA || DEFAULT_MODEL_EXTRA])];
 }
 
 const ABORTED = Symbol("aborted");

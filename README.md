@@ -178,7 +178,7 @@ The emergency and safety branches run **before** any model, so they cannot be bl
 flowchart LR
   subgraph Chat["Chat model chain"]
     direction LR
-    M1["Main<br/>Groq (AI_API_KEY)"] --> M2["Backup<br/>OpenRouter (AI_FALLBACK_API_KEY)"] --> M3["Emergency<br/>Gemini (GEMINI_API_KEY)"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B"] --> M5["Scripted question<br/>(degraded reply)"]
+    M1["Main<br/>Groq (AI_API_KEY)"] --> M2["Backup<br/>OpenRouter (AI_FALLBACK_API_KEY)"] --> M3["Emergency<br/>Gemini (GEMINI_API_KEY)"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B / Gemma 4"] --> M5["Scripted question<br/>(degraded reply)"]
   end
   subgraph Voice["Voice chain (per sentence chunk)"]
     direction LR
