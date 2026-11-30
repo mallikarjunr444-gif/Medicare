@@ -1,0 +1,5 @@
+# Unused AWS Terraform (the live site runs on Cloudflare Workers + Firebase Hosting).
+# Egress to the internet is needed for ECS tasks to pull images and call model APIs.
+AWS-0104
+# The ALB listener is HTTP only until a certificate is attached; not deployed.
+AWS-0054
