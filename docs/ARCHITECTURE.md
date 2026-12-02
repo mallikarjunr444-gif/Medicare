@@ -6,8 +6,8 @@ Dr. Ananya is an AI mental wellness assistant, not a licensed psychologist. She 
 1. Client text or speech arrives over WebSocket (speech goes through STT first).
 2. **Emergency triage** (`safety.ts`, rules) and **safety-answer check** (`therapist.ts`, rules): a crisis gets a scripted, localized reply with 112 and KIRAN 1800-599-0019. No model is involved.
 3. **Scope guard** (`scope.ts`): non-health topics and prompt injection are refused.
-4. **Interview engine** (`interviewEngine.ts`): picks the next question from the bank and prepares the next three.
-5. The model only phrases that question warmly (reflect in one sentence, ask one question). Provider chain: main, backup, Gemini emergency, Workers AI, then the scripted question itself.
+4. **Interview engine** (`interviewEngine.ts`): treats the bank as a coverage guide. It tracks what the patient already said and which topics remain, orders them by what this patient raised, and offers up to three optional bank questions. The safety check, human-only exclusion, skip handling and length cap stay in code.
+5. The model frames ONE question from the patient's own words (reflect in one sentence, ask one question), using a bank question only if it genuinely fits. Provider chain: main, backup, Gemini emergency, Workers AI, then the scripted question itself.
 6. Reply is spoken (TTS chain) and sent with an `interview` progress message (phase x of 15).
 
 ## Question bank (`questionBank.ts`, migration `004`)
