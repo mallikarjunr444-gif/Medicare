@@ -79,7 +79,7 @@
 |---|---|---|
 | 🎙️ | **Live voice consultation** | Speak or type; the doctor answers in a natural voice with lip-synced portrait animation, blinking and breathing. Interrupt any time. |
 | 🌐 | **Three languages** | English, Hindi (हिन्दी) and Kannada (ಕನ್ನಡ) for speech in, speech out, safety scripts and the interview. |
-| 🧠 | **Adaptive interview (Dr. Ananya)** | A 107-question, 15-phase bank with answer-driven follow-ups, skip-anytime and session memory. The model only phrases the next question warmly. |
+| 🧠 | **Adaptive interview (Dr. Ananya)** | She does not read out a 107-question script. Each question is framed fresh from what *this* patient just said; the 107-question, 15-phase bank is a coverage guide and wording source, used only when a bank question genuinely fits. Skip-anytime, session memory and rule-based safety checks. |
 | 📋 | **Self-check screening** | PHQ-9, GAD-7 and ASRS-6, scored by server code (never by an AI), with fixed support text and psychologist review. |
 | 🧾 | **Consultation reports** | A readable summary after every call; a psychologist-style report for Dr. Ananya. Print, copy or download. |
 | 🚨 | **Deterministic safety layer** | Emergency triage, a safety-question check and a topic guard run in plain code **before** any model sees a message. |
@@ -223,22 +223,21 @@ flowchart LR
 ```mermaid
 flowchart TD
   S["Session opens, language chosen"] --> G["Dr. Ananya greets first:<br/>AI disclosure, skip anytime,<br/>one open question"]
-  G --> A["Client answers"]
+  G --> A["Patient answers in their own words"]
   A --> SK{"Said skip or<br/>rather not?"}
-  SK -- yes --> NX["Do not repeat,<br/>no follow-up"] --> P
-  SK -- no --> FU{"Answer matches a<br/>follow-up rule?"}
-  FU -- yes --> Q1["Follow-up question<br/>e.g. lonely, then when,<br/>then what goes through your mind"] --> OUT
-  FU -- no --> P{"Safety check due?<br/>by about the 6th question"}
-  P -- yes --> SAF["Direct safety question,<br/>asked once, plainly"] --> OUT
-  P -- no --> CORE["Next core question by phase<br/>and priority, skipping what<br/>the client already said"]
-  CORE --> OUT["Model writes the question fresh<br/>using the client's own words"]
-  OUT --> PREP["Engine also prepares<br/>the next 3 questions"]
-  PREP --> A
-  CORE -- "core questions done" --> CL["Goals, summary,<br/>anything I missed?,<br/>offer human psychologist review"]
+  SK -- yes --> NX["Accept kindly, never repeat,<br/>no follow-up"] --> P
+  SK -- no --> MEM["Code notes what they said<br/>and which life area it points to<br/>sleep, work, family, mood..."] --> P
+  P{"Safety check due?<br/>by about the 6th question"}
+  P -- yes --> SAF["Direct safety question,<br/>asked once, plainly,<br/>a yes is escalated by rule"] --> OUT
+  P -- no --> GUIDE["Coverage guide: topics still<br/>uncovered, ordered by what this<br/>patient raised, plus up to 3<br/>optional bank questions"]
+  GUIDE --> OUT["Model frames ONE question<br/>from this patient's words.<br/>Uses a bank question only if it fits,<br/>otherwise writes its own"]
+  OUT --> A
+  GUIDE -- "enough covered or cap reached" --> CL["Goals, summary,<br/>anything I missed?,<br/>offer human psychologist review"]
   CL --> END["End call:<br/>psychologist-style report"]
 ```
 
-- **Question bank:** 107 original questions, 15 phases, 21 categories, each in English, Hindi and Kannada with purpose, type, follow-up rules, skip rule, priority, safety class, source and licence. Phases run from welcome and consent through rapport, main concern, emotions, thoughts, sleep and body, routine, history, relationships, studies and work, coping, safety, goals and closing, to returning-session follow-ups.
+- **Questions differ for every patient.** Two people never get the same script: the next question follows the patient's own answer. Code decides only what must be reliable (what is still uncovered, what they already told us, when the safety check is due, the length cap); the model decides how to ask. The quality of the model's own questions has not been clinically validated.
+- **Question bank (a guide, not a script):** 107 original questions, 15 phases, 21 categories, each in English, Hindi and Kannada with purpose, type, follow-up rules, skip rule, priority, safety class, source and licence. Phases run from welcome and consent through rapport, main concern, emotions, thoughts, sleep and body, routine, history, relationships, studies and work, coping, safety, goals and closing, to returning-session follow-ups.
 - **Session memory** stores only what the client said, in their words. Nothing is inferred by the AI.
 - **Human-only questions** (self-harm plan, means nearby) are never asked by the AI.
 - **Length:** about 16 questions at most, fewer if the client steps away repeatedly.
@@ -500,7 +499,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **221 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
+- **Worker:** `cd workers/api && npm test` runs **225 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
 - **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
 - **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
