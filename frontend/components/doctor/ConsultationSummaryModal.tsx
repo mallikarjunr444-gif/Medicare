@@ -21,11 +21,15 @@ import {
 } from 'lucide-react'
 import type { ConsultationSummaryData } from '@/lib/doctorTypes'
 import { psychReportText, type PsychReport } from '@/lib/psychReport'
+import { reportDocumentHtml } from '@/lib/reportDocument'
 
 interface ConsultationSummaryModalProps {
   summary: ConsultationSummaryData | null
   isOpen: boolean
   onClose: () => void
+  clientName?: string
+  /** What happened to the emailed copy, from the API. */
+  emailStatus?: string
 }
 
 /* ── plain-text / print builders ───────────────────────────── */
@@ -77,27 +81,19 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
-function buildPsychPrintBody(r: PsychReport): string {
-  const e = escapeHtml
-  const list = (items: string[]) => `<ul>${items.map((x) => `<li>${e(x)}</li>`).join('')}</ul>`
-  return `
-  <h2>Presenting concern</h2><p>${e(r.presentingConcern)}</p>
-  <h2>Client’s own words</h2>${list(r.clientWords.map((w) => `“${w}”`))}
-  <h2>Onset and duration</h2><p>${e(r.onsetAndDuration)}</p>
-  <h2>Areas reviewed</h2>
-  <table><tr><th>Area</th><th>Status</th><th>Client’s words</th></tr>${r.domains
-    .map((d) => `<tr><td>${e(d.label)}</td><td>${d.reported ? 'Reported' : 'Not discussed'}</td><td>${e(d.evidence.map((x) => `“${x}”`).join(' · '))}</td></tr>`)
-    .join('')}</table>
-  <h2>Strengths and coping</h2>${list(r.strengths.length ? r.strengths : ['None mentioned'])}
-  <h2>Risk screening</h2><p class="${r.risk.level === 'concern_stated' ? 'alert' : ''}">${e(r.risk.note)}</p>
-  <h2>Impression (not a diagnosis)</h2><p>${e(r.impression)}</p>
-  <h2>Recommendations</h2><ol>${r.plan.map((x) => `<li>${e(x)}</li>`).join('')}</ol>
-  <h2>Not yet explored</h2>${list(r.notExplored)}
-  <h2>Limitations</h2><p>${e(r.limitations)}</p>
-  <div class="sign">Reviewed by: ______________________ &nbsp; Qualification / Reg. no.: ______________ &nbsp; Date: __________</div>`
-}
-
-function buildPrintHtml(s: ConsultationSummaryData): string {
+function buildPrintHtml(s: ConsultationSummaryData, clientName?: string): string {
+  if (s.psychReport) {
+    return reportDocumentHtml({
+      reference: `MC-${s.id.slice(-8).toUpperCase()}`,
+      date: s.consultationDate,
+      clientName: clientName || 'Guest',
+      consultant: `${s.doctorName.split(',')[0]} (AI wellness assistant)`,
+      language: s.languageLabel,
+      duration: s.durationFormatted,
+      report: s.psychReport,
+      disclaimer: s.disclaimer,
+    })
+  }
   const e = escapeHtml
   const symptoms = s.patientReportedSymptoms
     .map((x) => `<span class="chip">${e(x)}</span>`)
@@ -130,7 +126,7 @@ function buildPrintHtml(s: ConsultationSummaryData): string {
 </style></head>
 <body>
   <div class="head">
-    <h1>${s.psychReport ? 'Psychological Consultation Report' : 'Clinical Consultation Summary'}</h1>
+    <h1>Clinical Consultation Summary</h1>
     <div class="meta">MediCare · Record #${e(s.id.slice(0, 8).toUpperCase())} · ${e(s.consultationDate)}</div>
   </div>
   <div class="grid">
@@ -139,7 +135,7 @@ function buildPrintHtml(s: ConsultationSummaryData): string {
     <div><b>Duration</b>${e(s.durationFormatted)}</div>
     <div><b>Clinical assessment</b>Level ${s.triageLevel} — ${e(s.triageTitle)}</div>
   </div>
-  ${s.psychReport ? buildPsychPrintBody(s.psychReport) : `  <h2>Patient-reported symptoms</h2>
+  <h2>Patient-reported symptoms</h2>
   <div>${symptoms || '<span class="chip">None reported</span>'}</div>
   <p><b>Duration:</b> ${e(s.symptomDuration)} &nbsp;·&nbsp; <b>Relevant history:</b> ${e(s.relevantHistory)}</p>
   ${warnings}
@@ -147,7 +143,6 @@ function buildPrintHtml(s: ConsultationSummaryData): string {
   <ul>${s.recommendedNextSteps.map((x) => `<li>${e(x)}</li>`).join('')}</ul>
   <h2>Human doctor referral</h2>
   <p>${e(s.referralRecommendation)}</p>
-  `}
   <div class="disclaimer"><b>Medical AI disclaimer:</b> ${e(s.disclaimer)}</div>
 </body></html>`
 }
@@ -180,12 +175,20 @@ function triageTheme(level: number) {
   }
 }
 
+const EMAIL_NOTE: Record<string, string> = {
+  sent: 'A copy of this report has been emailed to your account address.',
+  unverified: 'No email was sent. Sign in with Google or verify your email to receive reports.',
+  failed: 'The report could not be emailed. Use Download or Print to keep a copy.',
+}
+
 /* ── component ────────────────────────────────────────────── */
 
 export function ConsultationSummaryModal({
   summary,
   isOpen,
   onClose,
+  clientName,
+  emailStatus,
 }: ConsultationSummaryModalProps) {
   const [copied, setCopied] = useState(false)
   const onCloseRef = useRef(onClose)
@@ -228,18 +231,19 @@ export function ConsultationSummaryModal({
       return
     }
     printWindow.document.open()
-    printWindow.document.write(buildPrintHtml(summary))
+    printWindow.document.write(buildPrintHtml(summary, clientName))
     printWindow.document.close()
     printWindow.focus()
     window.setTimeout(() => printWindow.print(), 200)
   }
 
   const handleDownload = () => {
-    const blob = new Blob([buildSummaryText(summary)], { type: 'text/plain;charset=utf-8' })
+    const html = Boolean(summary.psychReport)
+    const blob = new Blob([html ? buildPrintHtml(summary, clientName) : buildSummaryText(summary)], { type: `${html ? 'text/html' : 'text/plain'};charset=utf-8` })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = `MedicusCare_Summary_${summary.id.slice(0, 8)}.txt`
+    anchor.download = `MedicusCare_Summary_${summary.id.slice(-8)}.${html ? 'html' : 'txt'}`
     document.body.appendChild(anchor)
     anchor.click()
     document.body.removeChild(anchor)
@@ -306,7 +310,7 @@ export function ConsultationSummaryModal({
               <HeaderAction onClick={handlePrint} label="Print summary">
                 <Printer size={17} />
               </HeaderAction>
-              <HeaderAction onClick={handleDownload} label="Download text file">
+              <HeaderAction onClick={handleDownload} label="Download report">
                 <Download size={17} />
               </HeaderAction>
               <HeaderAction onClick={handleCopy} label={copied ? 'Copied to clipboard' : 'Copy summary'}>
@@ -339,8 +343,12 @@ export function ConsultationSummaryModal({
             ))}
           </div>
 
+          {summary.psychReport && emailStatus && EMAIL_NOTE[emailStatus] && (
+            <p role="status" className="rounded-xl border border-clinic-hairline bg-clinic-mist/60 px-4 py-3 text-xs text-clinic-ink">{EMAIL_NOTE[emailStatus]}</p>
+          )}
+
           {/* Triage assessment */}
-          <div className={`rounded-xl border ${theme.card} px-4 py-3.5`}>
+          {!summary.psychReport && <div className={`rounded-xl border ${theme.card} px-4 py-3.5`}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <span
@@ -366,7 +374,7 @@ export function ConsultationSummaryModal({
                 ))}
               </div>
             </div>
-          </div>
+          </div>}
 
           {summary.psychReport ? (
             <PsychBody report={summary.psychReport} />

@@ -7,11 +7,13 @@ name: Deploy API Worker
 #   DATABASE_URL           Neon connection string (pooled, sslmode=require)
 #   JWT_SECRET_KEY         long random string (openssl rand -base64 48)
 #   SENTRY_DSN             optional
+#   EMAIL_API_KEY          optional: Resend API key, needed to email consultation reports
+#   EMAIL_FROM             optional: sender on a domain verified in Resend
 
 on:
   push:
     branches: [main]
-    paths: ["workers/api/**", ".github/workflows/deploy-worker.yml"]
+    paths: ["workers/api/**", "frontend/lib/reportDocument.ts", "frontend/lib/psychReport.ts", ".github/workflows/deploy-worker.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -23,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      EMAIL_API_KEY: ${{ secrets.EMAIL_API_KEY }}
     defaults:
       run:
         working-directory: workers/api
@@ -65,3 +68,20 @@ jobs:
             AI_API_KEY
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      # Optional: email delivery of consultation reports. Only set when both GitHub secrets exist.
+      - name: Set optional email secrets
+        if: ${{ env.EMAIL_API_KEY != '' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/api
+          wranglerVersion: "4.160.0"
+          environment: production
+          command: versions list
+          secrets: |
+            EMAIL_API_KEY
+            EMAIL_FROM
+        env:
+          EMAIL_API_KEY: ${{ secrets.EMAIL_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}

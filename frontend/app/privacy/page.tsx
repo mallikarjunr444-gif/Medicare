@@ -28,6 +28,7 @@ const sections: LegalSection[] = [
         <li><strong>What you say and type:</strong> your messages. When you speak, your browser&apos;s speech recognition turns your voice into text and we receive that transcript, not a recording.</li>
         <li><strong>Reports you upload:</strong> lab reports and similar files, and the text read from them.</li>
         <li><strong>Consultation records:</strong> conversation history, notes and summaries so you can return to them.</li>
+        <li><strong>Emailed reports:</strong> if you are signed in with a verified email address, your psychology consultation report is also emailed to that address through our email provider.</li>
         <li><strong>Settings:</strong> your chosen language and doctor.</li>
         <li><strong>Account details,</strong> only if you sign up, such as name and email.</li>
         <li><strong>Technical data:</strong> basic logs such as time, errors and device type, used to keep the service working.</li>

@@ -52,6 +52,7 @@ import { useConsultationSpeechRecognition } from './useConsultationSpeechRecogni
 import { api } from '@/lib/api'
 import { useDoctorBackendSession } from './useDoctorBackendSession'
 import { buildPsychReport } from '@/lib/psychReport'
+import { useAuth } from '@/lib/auth/AuthProvider'
 import { SelfCheckPanel } from './SelfCheckPanel'
 import { ConsultationSummaryModal } from './ConsultationSummaryModal'
 import { ReportUploadDrawer } from './ReportUploadDrawer'
@@ -143,6 +144,8 @@ export function DoctorVideoCall({
   const [isReportDrawerOpen, setIsReportDrawerOpen] = useState(false)
   const [isSpecialistModalOpen, setIsSpecialistModalOpen] = useState(false)
   const [summaryData, setSummaryData] = useState<ConsultationSummaryData | null>(null)
+  const { profile } = useAuth()
+  const [reportEmailStatus, setReportEmailStatus] = useState<string | undefined>()
   const [reports, setReports] = useState<MedicalReportItem[]>([])
   const [doctorVideoSrc, setDoctorVideoSrc] = useState<string | null>(null)
   const [speakingVideoStartAt, setSpeakingVideoStartAt] = useState(0)
@@ -887,6 +890,7 @@ export function DoctorVideoCall({
     }
 
     setSummaryData(summary)
+    setReportEmailStatus(undefined)
     setIsSummaryModalOpen(true)
 
     // Persist the report to the database (best effort; the on-screen summary never depends on it).
@@ -899,6 +903,7 @@ export function DoctorVideoCall({
           duration_seconds: consultationSeconds,
           report: { ...summary },
         })
+        .then((saved) => setReportEmailStatus(saved?.email_status))
         .catch((err) => console.warn('Could not save consultation report', err))
     }
   }
@@ -985,6 +990,8 @@ export function DoctorVideoCall({
       {/* ── Consultation Summary Modal ── */}
       {summaryData && (
         <ConsultationSummaryModal
+          clientName={profile?.full_name || undefined}
+          emailStatus={reportEmailStatus}
           isOpen={isSummaryModalOpen}
           onClose={() => {
             setIsSummaryModalOpen(false)

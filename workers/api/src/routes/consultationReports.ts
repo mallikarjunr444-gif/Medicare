@@ -2,6 +2,7 @@ import { Hono } from "hono/tiny";
 import { requireUser } from "../auth";
 import type { AppVars, Env } from "../env";
 import { fail, iso } from "../http";
+import { emailPsychReport } from "../reportMail";
 import { readJson } from "../validate";
 
 export const consultationReports = new Hono<{ Bindings: Env; Variables: AppVars }>();
@@ -33,11 +34,13 @@ consultationReports.put("/:session_id", async (c) => {
      ON CONFLICT (session_id) DO UPDATE SET doctor_id = EXCLUDED.doctor_id, language = EXCLUDED.language,
        triage_level = EXCLUDED.triage_level, duration_seconds = EXCLUDED.duration_seconds,
        report = EXCLUDED.report, updated_at = now()
-     RETURNING *`,
+     RETURNING *, (xmax = 0) AS inserted`,
     [crypto.randomUUID(), sid, c.var.user!.id, String(b.doctor_id ?? "").slice(0, 64) || null,
      String(b.language ?? "").slice(0, 16) || null, tri, dur, JSON.stringify(b.report)],
   );
-  return c.json(out(rows[0]));
+  // Emailed once, when the report is first saved; later updates of the same session do not send again.
+  const email_status = rows[0].inserted && b.doctor_id === "dr_ananya" ? await emailPsychReport(c, sid, b.report) : "skipped";
+  return c.json({ ...out(rows[0]), email_status });
 });
 
 consultationReports.get("/:session_id", async (c) => {
