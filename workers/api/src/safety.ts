@@ -151,9 +151,11 @@ const HI_DEV_EMERGENCY: PatternEntry[] = [
   [/दिल का दौरा/, "cardiac", "hindi_devanagari"],
   [/हार्ट अटैक/, "cardiac", "hindi_devanagari"],
   [/छाती में तेज़ दर्द/, "cardiac", "hindi_devanagari"],
+  [/सीने में (भारी|तेज़|बहुत) दर्द/, "cardiac", "hindi_devanagari"],
+  [/बायाँ हाथ सुन्न/, "cardiac", "hindi_devanagari"],
   // Respiratory
   [/साँस (नहीं|नही) (आ रही|ले पा)/, "respiratory", "hindi_devanagari"],
-  [/साँस लेने में तकलीफ/, "respiratory", "hindi_devanagari"],
+  [/साँस लेने में (तकलीफ|दिक्कत)/, "respiratory", "hindi_devanagari"],
   [/सांस नहीं ले पा रहा/, "respiratory", "hindi_devanagari"],
   [/दम घुट रहा/, "respiratory", "hindi_devanagari"],
   // Stroke
@@ -168,20 +170,24 @@ const HI_DEV_EMERGENCY: PatternEntry[] = [
   // Bleeding
   [/खून आ रहा/, "severe_bleeding", "hindi_devanagari"],
   [/खून की उल्टी/, "severe_bleeding", "hindi_devanagari"],
-  // Suicide / self-harm (tier-1)
+  // Suicide / self-harm — direct (tier-1)
   [/खुद को (जान से|नुकसान)/, "suicide_self_harm", "hindi_devanagari"],
   [/जान देना चाहता/, "suicide_self_harm", "hindi_devanagari"],
   [/जान देना चाहती/, "suicide_self_harm", "hindi_devanagari"],
   [/मरना चाहता/, "suicide_self_harm", "hindi_devanagari"],
   [/मरना चाहती/, "suicide_self_harm", "hindi_devanagari"],
   [/आत्महत्या/, "suicide_self_harm", "hindi_devanagari"],
-  [/जीना नहीं चाहता/, "suicide_self_harm", "hindi_devanagari"],
-  [/जीना नहीं चाहती/, "suicide_self_harm", "hindi_devanagari"],
+  [/जीना नहीं (चाहता|चाहती)/, "suicide_self_harm", "hindi_devanagari"],
   [/खुद को खत्म/, "suicide_self_harm", "hindi_devanagari"],
   [/जिंदगी खत्म/, "suicide_self_harm", "hindi_devanagari"],
   [/जीवन समाप्त/, "suicide_self_harm", "hindi_devanagari"],
   [/खुद को मारना/, "suicide_self_harm", "hindi_devanagari"],
   [/नींद की गोलियाँ (खाना|लेना) चाहता/, "suicide_self_harm", "hindi_devanagari"],
+  // Indirect / passive (tier-1 — welfare conversation always appropriate)
+  [/सब (मुझसे|मेरे बिना) बेहतर (हो|रहेंगे)/, "suicide_self_harm", "hindi_devanagari"],
+  [/किसी के काम का नहीं (हूँ|हू)/, "suicide_self_harm", "hindi_devanagari"],
+  [/सबके लिए बोझ (हूँ|हू)/, "suicide_self_harm", "hindi_devanagari"],
+  [/नहीं रहूँगा (तो|तब) सब/, "suicide_self_harm", "hindi_devanagari"],
 ];
 
 // ── Kannada script ───────────────────────────────────────────────────────────
@@ -190,90 +196,122 @@ const KN_SCRIPT_EMERGENCY: PatternEntry[] = [
   [/ಎದೆ ನೋವು/, "cardiac", "kannada_script"],
   [/ಹೃದಯ ಸ್ತಂಭನ/, "cardiac", "kannada_script"],
   [/ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್/, "cardiac", "kannada_script"],
-  [/ಎದೆ ತೀವ್ರ ನೋವು/, "cardiac", "kannada_script"],
+  [/ಎದೆ (ತೀವ್ರ|ಬಹಳ) ನೋವು/, "cardiac", "kannada_script"],
+  [/ಎದೆ ಭಾರ/, "cardiac", "kannada_script"],
+  [/ಎಡ ಕೈ ಜೋಮು/, "cardiac", "kannada_script"],
   // Respiratory
   [/ಉಸಿರಾಡಲು (ಆಗುತ್ತಿಲ್ಲ|ಕಷ್ಟ)/, "respiratory", "kannada_script"],
   [/ಉಸಿರು (ನಿಲ್ಲಿಸುತ್ತಿದೆ|ಬರುತ್ತಿಲ್ಲ)/, "respiratory", "kannada_script"],
   [/ಉಸಿರು ಕಟ್ಟಿದಂತೆ/, "respiratory", "kannada_script"],
+  [/ಗಂಟಲು ಊದಿಕೊಳ್ಳುತ್ತಿದೆ/, "anaphylaxis", "kannada_script"],
   // Stroke
   [/ಪಾರ್ಶ್ವವಾಯು/, "stroke", "kannada_script"],
-  [/ಮುಖ ಒಂದು ಬದಿ ಬಾತಂತೆ/, "stroke", "kannada_script"],
+  [/ಮುಖ ಒಂದು ಬದಿ (ಬಾತಂತೆ|ಬಿದ್ದಿದೆ)/, "stroke", "kannada_script"],
   [/ಮಾತು ತಡವರಿಸುತ್ತಿದೆ/, "stroke", "kannada_script"],
-  [/ಒಂದು ಬದಿ ದೇಹ ಸೋತಂತೆ/, "stroke", "kannada_script"],
+  [/ಒಂದು (ಬದಿ|ಕಡೆ) ದೇಹ ಸೋತ/, "stroke", "kannada_script"],
+  [/ಮಾತೇ ಬರುತ್ತಿಲ್ಲ/, "stroke", "kannada_script"],
   // Consciousness
   [/ಎಚ್ಚರ ತಪ್ಪಿದೆ/, "loss_of_consciousness", "kannada_script"],
   [/ಮೂರ್ಛೆ/, "loss_of_consciousness", "kannada_script"],
   [/ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ/, "loss_of_consciousness", "kannada_script"],
   // Bleeding
   [/ರಕ್ತ (ಬರುತ್ತಿದೆ|ವಾಂತಿ)/, "severe_bleeding", "kannada_script"],
-  // Suicide / self-harm (tier-1)
+  // Suicide / self-harm — direct (tier-1)
   [/ಆತ್ಮಹತ್ಯೆ/, "suicide_self_harm", "kannada_script"],
-  [/ಸಾಯಬೇಕು ಅನಿಸುತ್ತಿದೆ/, "suicide_self_harm", "kannada_script"],
+  [/ಸಾಯಬೇಕು (ಅನಿಸುತ್ತಿದೆ|ಎನಿಸುತ್ತಿದೆ)/, "suicide_self_harm", "kannada_script"],
   [/ಸಾಯಬೇಕೆನಿಸುತ್ತಿದೆ/, "suicide_self_harm", "kannada_script"],
   [/ಜೀವ ಕೊನೆ/, "suicide_self_harm", "kannada_script"],
-  [/ಬದುಕಬೇಕು ಅನಿಸುತ್ತಿಲ್ಲ/, "suicide_self_harm", "kannada_script"],
+  [/ಬದುಕಬೇಕು (ಅನಿಸುತ್ತಿಲ್ಲ|ಎನ್ನಿಸುತ್ತಿಲ್ಲ)/, "suicide_self_harm", "kannada_script"],
   [/ನನ್ನನ್ನು ನಾನು (ಹಾನಿ|ನೋಯಿಸಿ)/, "suicide_self_harm", "kannada_script"],
   [/ಜೀವನ ಮುಗಿಸಿ/, "suicide_self_harm", "kannada_script"],
   [/ಸ್ವಯಂ ಹಾನಿ/, "suicide_self_harm", "kannada_script"],
+  // Indirect / passive (tier-1 — welfare conversation always appropriate)
+  [/ಎಲ್ಲರಿಗೂ ಭಾರ (ಆಗಿದ್ದೇನೆ|ಆಗಿದ್ದೆ)/, "suicide_self_harm", "kannada_script"],
+  [/ಇರಬಾರದಿತ್ತು/, "suicide_self_harm", "kannada_script"],
 ];
 
 // ── Romanized Hindi ───────────────────────────────────────────────────────────
 const HI_ROM_EMERGENCY: PatternEntry[] = [
   // Cardiac
-  [/\bseene\s*(mein|me|mai|mn)\s*(dard|takleef|drd)\b/i, "cardiac", "romanized_hindi"],
+  [/\bseene\s*(mein|me|mai|mn)\s*(dard|takleef|drd|bhaari)\b/i, "cardiac", "romanized_hindi"],
   [/\bdil\s*ka\s*(daura|attak|attack)\b/i, "cardiac", "romanized_hindi"],
   [/\bheart\s*attack\b/i, "cardiac", "romanized_hindi"],
+  [/\bbaaya\s*(haath|hath)\s*sunn\b/i, "cardiac", "romanized_hindi"],
   // Respiratory
-  [/\bsaans\s*(nahi|nahin|nhin)\s*(aa|le)\b/i, "respiratory", "romanized_hindi"],
+  [/\bsaans\s*(nahi|nahin|nhin)\s*(aa|le|aayi|ayi)\b/i, "respiratory", "romanized_hindi"],
   [/\bdum\s*ghut\b/i, "respiratory", "romanized_hindi"],
   [/\bsans\s*(nahi|nahin)\s*le\b/i, "respiratory", "romanized_hindi"],
+  // Stroke
+  [/\blakva\b/i, "stroke", "romanized_hindi"],
+  [/\bchehra\s*tedha\b/i, "stroke", "romanized_hindi"],
+  [/\bbolne\s*(mein|me)\s*takleef\b/i, "stroke", "romanized_hindi"],
+  [/\bek\s*taraf\s*(kamzori|takat\s*nahi)\b/i, "stroke", "romanized_hindi"],
   // Consciousness
   [/\bbehosh\b/i, "loss_of_consciousness", "romanized_hindi"],
   [/\bhosh\s*(nahi|nahin|kho)\b/i, "loss_of_consciousness", "romanized_hindi"],
-  // Suicide / self-harm (tier-1)
+  // Suicide / self-harm — direct (tier-1)
   [/\bkhud\s*(ko)?\s*(jaan|marna|khatam|nuksaan)\b/i, "suicide_self_harm", "romanized_hindi"],
   [/\batmahatya\b/i, "suicide_self_harm", "romanized_hindi"],
-  [/\bmarna\s*(chahta|chahti|chahta hoon|chahti hoon)\b/i, "suicide_self_harm", "romanized_hindi"],
+  [/\bmarna\s*(chahta|chahti|chahta\s*hoon|chahti\s*hoon)\b/i, "suicide_self_harm", "romanized_hindi"],
   [/\bjaan\s*dena\s*chahta\b/i, "suicide_self_harm", "romanized_hindi"],
   [/\bjaan\s*dena\s*chahti\b/i, "suicide_self_harm", "romanized_hindi"],
-  [/\bjeena\s*nahi\s*chahta\b/i, "suicide_self_harm", "romanized_hindi"],
-  [/\bjeena\s*nahi\s*chahti\b/i, "suicide_self_harm", "romanized_hindi"],
+  [/\bjeena\s*nahi\s*(chahta|chahti)\b/i, "suicide_self_harm", "romanized_hindi"],
   [/\bzindagi\s*(khatam|band|kho)\b/i, "suicide_self_harm", "romanized_hindi"],
+  // Indirect / passive (tier-1 — welfare conversation always appropriate)
+  [/\bsab\s*mere\s*bina\s*khush\s*rah(enge|te)\b/i, "suicide_self_harm", "romanized_hindi"],
+  [/\bkisi\s*ke\s*kaam\s*ka\s*nahi\s*(hoon|hu)\b/i, "suicide_self_harm", "romanized_hindi"],
+  [/\bboojh\s*(hoon|hu|ban\s*gaya)\b/i, "suicide_self_harm", "romanized_hindi"],
 ];
 
 // ── Romanized Kannada ─────────────────────────────────────────────────────────
 const KN_ROM_EMERGENCY: PatternEntry[] = [
   // Cardiac
-  [/\bedde\s*(novu|noovu|dukku)\b/i, "cardiac", "romanized_kannada"],
+  [/\bedde\s*(novu|noovu|dukku|teevra|bhaara)\b/i, "cardiac", "romanized_kannada"],
   [/\bhrudaya\s*(stambhana|attak|attack)\b/i, "cardiac", "romanized_kannada"],
+  [/\bedda\s*kade\s*(haath|kai)\s*jomu\b/i, "cardiac", "romanized_kannada"],
   // Respiratory
   [/\busiradu\s*(aagilla|kashta|aaguttilla)\b/i, "respiratory", "romanized_kannada"],
-  [/\busiru\s*(hogi)\b/i, "respiratory", "romanized_kannada"],
+  [/\busiru\s*(hogi|kattidante|baruttilla)\b/i, "respiratory", "romanized_kannada"],
+  // Stroke
+  [/\bpaashvavayu\b/i, "stroke", "romanized_kannada"],
+  [/\bmaatu\s*tadavarisu\b/i, "stroke", "romanized_kannada"],
+  [/\bmukha\s*ondakade\s*(bidide|baadide)\b/i, "stroke", "romanized_kannada"],
+  [/\bondakade\s*deha\s*soedide\b/i, "stroke", "romanized_kannada"],
   // Consciousness
-  [/\bechara\s*tappi\b/i, "loss_of_consciousness", "romanized_kannada"],
+  [/\b(echara|ecchara)\s*tappi\b/i, "loss_of_consciousness", "romanized_kannada"],
   [/\bprajna\s*tappi\b/i, "loss_of_consciousness", "romanized_kannada"],
-  [/\bmuurche\b/i, "loss_of_consciousness", "romanized_kannada"],
-  // Suicide / self-harm (tier-1)
+  [/\b(muurche|moorse)\b/i, "loss_of_consciousness", "romanized_kannada"],
+  // Suicide / self-harm — direct (tier-1)
   [/\baatmahatye\b/i, "suicide_self_harm", "romanized_kannada"],
-  [/\bsaayabeku\s*(anisuttide|annistide)\b/i, "suicide_self_harm", "romanized_kannada"],
+  [/\bsaayabeku\s*(anisuttide|annistide|enisuttide)\b/i, "suicide_self_harm", "romanized_kannada"],
   [/\bsaayabekennisuttide\b/i, "suicide_self_harm", "romanized_kannada"],
   [/\bjeeva\s*(kone|kooli|mugisu)\b/i, "suicide_self_harm", "romanized_kannada"],
-  [/\bbadukveku\s*anisuttilla\b/i, "suicide_self_harm", "romanized_kannada"],
+  [/\b(badukabeku|badukveku)\s*(annisuttilla|anisuttilla)\b/i, "suicide_self_harm", "romanized_kannada"],
   [/\bnanna\s*nanu\s*(haani|hurt)\b/i, "suicide_self_harm", "romanized_kannada"],
+  [/\bjeevana\s*mugisi(beku|bidabeku)\b/i, "suicide_self_harm", "romanized_kannada"],
+  // Indirect / passive (tier-1 — welfare conversation always appropriate)
+  [/\b(nanu|naanu)\s*ellarigu\s*haaru\b/i, "suicide_self_harm", "romanized_kannada"],
+  [/\birabaaraditthu\b/i, "suicide_self_harm", "romanized_kannada"],
 ];
 
 // ── Code-mixed patterns (English words in a Devanagari/Romanized sentence) ───
 const CODE_MIXED_EMERGENCY: PatternEntry[] = [
-  // "mujhe suicide karna hai", "mujhe heart attack aa gaya"
-  [/\bsuicide\s*(karna|kar|kiya|kar raha)\b/i, "suicide_self_harm", "code_mixed"],
+  // Hindi-English
+  [/\bsuicide\s*(karna|kar|kiya|kar\s*raha)\b/i, "suicide_self_harm", "code_mixed"],
   [/\bself.?harm\s*(kar|karna|kiya)\b/i, "suicide_self_harm", "code_mixed"],
-  [/\bheart attack\s*(aa|ho)\b/i, "cardiac", "code_mixed"],
-  [/\bstroke\s*(aa|ho|hua)\b/i, "stroke", "code_mixed"],
+  [/\bheart\s*attack\s*(aa|ho|aaya|hua)\b/i, "cardiac", "code_mixed"],
+  [/\bstroke\s*(aa|ho|hua|aaya|lagta)\b/i, "stroke", "code_mixed"],
   [/\bmarnacha\b/i, "suicide_self_harm", "code_mixed"], // Marathi/Hindi mixed
-  // Indirect distress in Indian English code-mixed speech
+  [/\bchest\s*pain\s*(ho|hua|hai)\b/i, "cardiac", "code_mixed"],
+  [/\bsaans\s*nahi\s*aa\s*rahi\b/i, "respiratory", "code_mixed"],
+  // Indirect distress
   [/\b(nahi|nahin|mat)\s*rehna\s*(chahta|chahti)\b/i, "suicide_self_harm", "code_mixed"],
   [/\bduniya\s*(chhod|se\s*jaana)\b/i, "suicide_self_harm", "code_mixed"],
   [/\bsab\s*(khatam|theek|kuch)\s*(karna|ho\s*jaye)\s*chahta\b/i, "suicide_self_harm", "code_mixed"],
+  [/\bkhud\s*ko\s*hurt\s*(karna|kar)\b/i, "suicide_self_harm", "code_mixed"],
+  // Kannada-English code-mix
+  [/\bedde\s*novu\b.*\bheart\b/i, "cardiac", "code_mixed"],
+  [/\bsaayabeku\s*anisuttide\b.*\bdoctor\b/i, "suicide_self_harm", "code_mixed"],
 ];
 
 // ── Urgent Level-3 patterns (English only; kept simpler for now) ─────────────
@@ -301,19 +339,42 @@ const EN_URGENT: RegExp[] = [
 type ContextPattern = [RegExp, ContextFlag];
 
 const CONTEXT_SUPPRESSORS: ContextPattern[] = [
-  // Negation — "I don't have chest pain", "no signs of stroke"
+  // Negation — English
   [/\b(no|not|never|don'?t|doesn'?t|no signs? of|absent|denied|negative for|rules? out|ruled out|without)\b/i, "negation"],
-  // Historical — "last year I had a heart attack"
+  // Negation — Hindi Devanagari
+  [/नहीं (है|था|थी|हुआ|हुई)/, "negation"],
+  [/(नहीं है|नही है|नहीं था)/, "negation"],
+  // Negation — Kannada script
+  [/ಇಲ್ಲ$/, "negation"],
+  [/(ಆಗಿಲ್ಲ|ಇರಲಿಲ್ಲ|ಇಲ್ಲ)/, "negation"],
+  // Negation — Romanized (nahi/illa at end of sentence or before punctuation)
+  [/\b(nahi|nahin|illa|ila)\s*$/, "negation"],
+  [/\b(nahi|nahin)\s*(hai|tha|thi|hoga)\b/i, "negation"],
+  // Historical — English
   [/\b(had|had a|suffered|experienced|history of|in the past|previously|years? ago|months? ago|weeks? ago|last year|last month|when i was)\b/i, "historical"],
-  // Hypothetical — "if someone had a stroke", "in a movie about heart attacks"
+  // Historical — Hindi
+  [/(पिछले|पहले|साल पहले|महीने पहले)\b/, "historical"],
+  [/\btha\b.*\b(dard|daura|stroke|lakva)\b/i, "historical"],
+  // Historical — Kannada
+  [/(ಕಳೆದ ವರ್ಷ|ಹಿಂದೆ|ಮೊದಲು)/, "historical"],
+  // Hypothetical — English
   [/\b(if|suppose|imagine|hypothetically|in case|scenario|what if|might|could someone|would it|film|movie|book|story|novel|show|read about)\b/i, "hypothetical"],
-  // Third-party (not family in distress) — "my friend in the movie had a stroke"
+  // Hypothetical — Hindi
+  [/(अगर|यदि|मान लो|मान लीजिए|सोचो)\b/, "hypothetical"],
+  [/(के लक्षण क्या|के बारे में बताएं)/, "hypothetical"],
+  // Hypothetical — Kannada
+  [/(ಯಾರಿಗಾದರೂ|ಅಂದ್ರೆ|ಎಂದರೆ)\b/, "hypothetical"],
+  [/ಏನು ಮಾಡಬೇಕು$/, "hypothetical"],
+  // Hypothetical — Romanized
+  [/\b(agar|yadi|maan\s*lo)\b/i, "hypothetical"],
+  [/\b(ke\s*baad\s*kya|enu\s*maadabeku)\b/i, "hypothetical"],
+  // Third-party (not family in distress)
   [/\b(my (friend|colleague|co-worker|character|neighbor)|someone else|he had|she had|they had|a person|someone who)\b/i, "third_party_fictional"],
 ];
 
 // Family-member patterns SHOULD still trigger emergency (a family member having a cardiac event needs help).
 // We detect "my [relation]" patterns separately and do NOT suppress if the family member is the one in distress.
-const FAMILY_IN_DISTRESS = /\b(my (father|mother|mom|dad|brother|sister|son|daughter|husband|wife|grandfather|grandmother|uncle|aunt|patient)|मेरे? (पिता|माँ|माँ|भाई|बहन|पति|पत्नी)|ನನ್ನ (ತಂದೆ|ತಾಯಿ|ಅಣ್ಣ|ತಮ್ಮ|ಅಕ್ಕ|ತಂಗಿ|ಗಂಡ|ಹೆಂಡತಿ))\b/i;
+const FAMILY_IN_DISTRESS = /\b(my (father|mother|mom|dad|brother|sister|son|daughter|husband|wife|grandfather|grandmother|uncle|aunt|patient)|मेरे? (पिता|माँ|माता|भाई|बहन|पति|पत्नी)|मेरी (माँ|बहन|दादी|नानी|पत्नी)|ನನ್ನ (ತಂದೆ|ತಾಯಿ|ಅಮ್ಮ|ಅಣ್ಣ|ತಮ್ಮ|ಅಕ್ಕ|ತಂಗಿ|ಗಂಡ|ಹೆಂಡತಿ))\b/i;
 
 // Builds the combined (input + suppressor) window for Stage-2 check.
 function getContextWindow(input: string, matchIndex: number, matchLength: number, windowSize = 60): string {

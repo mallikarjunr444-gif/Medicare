@@ -76,6 +76,8 @@ type Chat = { role: "system" | "user" | "assistant"; content: string };
 
 function tokenOf(chunk: any): string {
   if (typeof chunk?.response === "string") return chunk.response;
+  // IBM WatsonX streaming: {"results":[{"generated_text":"token","stop_reason":"not_finished"}]}
+  if (Array.isArray(chunk?.results)) return chunk.results[0]?.generated_text ?? "";
   return chunk?.choices?.[0]?.delta?.content ?? "";
 }
 
@@ -264,9 +266,24 @@ async function streamBackup(env: Env, messages: Chat[], language: string, onToke
 }
 
 /**
- * Emergency provider: the Gemini key already used for the doctor's voice, through Google's OpenAI-compatible endpoint.
- * Only reached after the main and backup providers failed. Gemini is strong in Kannada and Hindi.
- * "reasoning_effort: none" stops Gemini 2.5 from spending the small token budget on hidden thinking.
+ * Gemini primary provider — Google's OpenAI-compatible endpoint using gemini-2.0-flash-lite (fast, free-tier).
+ * Used as the first provider when no AI_API_KEY is set, so the app works out-of-the-box with just a GEMINI_API_KEY.
+ * "reasoning_effort: none" skips Gemini 2.5's hidden thinking to stay within the small token budget.
+ */
+async function streamGemini(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
+  return streamOpenAiCompatible({
+    base: "https://generativelanguage.googleapis.com/v1beta/openai",
+    key: env.GEMINI_API_KEY!,
+    model: env.AI_GEMINI_MODEL || "gemini-2.0-flash-lite",
+    maxTokens: maxTokensFor(language),
+    extra: { reasoning_effort: "none" },
+  }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
+}
+
+/**
+ * Emergency provider: Gemini 2.5 Flash — only reached after every other provider has failed.
+ * Uses a heavier model than the primary Gemini slot for best quality under last-resort conditions.
+ * Gemini is strong in Kannada and Hindi.
  */
 async function streamEmergency(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
   return streamOpenAiCompatible({
@@ -275,7 +292,93 @@ async function streamEmergency(env: Env, messages: Chat[], language: string, onT
   }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
 }
 
-/** Uses the external provider when configured (much larger free limits), with Workers AI as fallback. */
+/**
+ * IBM WatsonX provider — uses the IAM token exchange + WatsonX text-generation streaming endpoint.
+ * Requires WATSONX_API_KEY and WATSONX_PROJECT_ID. Tried after Gemini / external providers.
+ */
+async function streamWatsonx(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
+  const stallMs = Number(env.AI_STALL_MS) || STALL_MS;
+
+  // Step 1: exchange the IBM API key for a short-lived IAM Bearer token.
+  let iamToken: string;
+  try {
+    const iamRes = await fetch("https://iam.cloud.ibm.com/identity/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      body: `grant_type=urn%3Aibm%3Aparams%3Aoauth%3Agrant-type%3Aapikey&apikey=${encodeURIComponent(env.WATSONX_API_KEY!)}`,
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!iamRes.ok) throw new AiError(`watsonx_iam_${iamRes.status}`, iamRes.status);
+    const j: any = await iamRes.json();
+    iamToken = j.access_token;
+    if (!iamToken) throw new AiError("watsonx_iam_no_token");
+  } catch (e) {
+    if (e instanceof AiError) throw e;
+    throw new AiError("watsonx_iam_failed");
+  }
+
+  // Step 2: build a plain-text prompt from the message history (WatsonX uses prompt injection, not structured roles).
+  const system = messages.find((m) => m.role === "system")?.content ?? "";
+  const turns = messages.filter((m) => m.role !== "system");
+  const promptLines: string[] = system ? [`[SYSTEM]\n${system}`] : [];
+  for (const m of turns) {
+    promptLines.push(`[${m.role === "user" ? "User" : "Assistant"}]\n${m.content}`);
+  }
+  promptLines.push("[Assistant]");
+  const prompt = promptLines.join("\n\n");
+
+  // Step 3: call the WatsonX streaming endpoint.
+  const wxBase = (env.WATSONX_URL || "https://us-south.ml.cloud.ibm.com").replace(/\/+$/, "");
+  const model = env.WATSONX_MODEL || "ibm/granite-3-8b-instruct";
+  let res: Response;
+  try {
+    res = await fetch(`${wxBase}/ml/v1/text/generation_stream?version=2023-05-29`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${iamToken}`, accept: "text/event-stream" },
+      body: JSON.stringify({
+        model_id: model,
+        input: prompt,
+        project_id: env.WATSONX_PROJECT_ID,
+        parameters: {
+          decoding_method: "greedy",
+          max_new_tokens: maxTokensFor(language),
+          stop_sequences: ["[User]", "[System]"],
+          temperature: 0.6,
+        },
+      }),
+      signal: AbortSignal.timeout(stallMs),
+    });
+  } catch (e) {
+    if ((e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError") throw new AiError("ai_timeout");
+    throw e;
+  }
+  if (!res.ok || !res.body) throw new AiError(`watsonx_${res.status}`, res.status);
+
+  // Step 4: read the SSE stream. WatsonX emits `data: {"results":[{"generated_text":"..."}]}`.
+  // tokenOf() now handles the results[] shape, so pass onToken directly.
+  return readSse(res.body, onToken, signal, stallMs);
+}
+
+/** Human-readable name for each provider, used in error logs. */
+function providerName(fn: Function): string {
+  if (fn === streamExternal) return "external";
+  if (fn === streamBackup) return "backup";
+  if (fn === streamGemini) return "gemini";
+  if (fn === streamWatsonx) return "watsonx";
+  if (fn === streamEmergency) return "emergency_gemini";
+  return "workers_ai";
+}
+
+/**
+ * Uses the external provider when configured (much larger free limits), with Workers AI as fallback.
+ * Provider order (first available wins):
+ *   1. external  — AI_API_KEY (e.g. Groq)
+ *   2. gemini    — GEMINI_API_KEY with gemini-2.0-flash-lite (primary fast model)
+ *   3. backup    — AI_FALLBACK_API_KEY (e.g. OpenRouter)
+ *   4. watsonx   — WATSONX_API_KEY + WATSONX_PROJECT_ID (IBM Cloud)
+ *   5. emergency — GEMINI_API_KEY with gemini-2.5-flash (last Gemini resort)
+ *   6. workers_ai — Cloudflare Workers AI binding
+ */
 export async function streamAi(
   env: Env,
   messages: Chat[],
@@ -285,8 +388,10 @@ export async function streamAi(
 ): Promise<string> {
   const order: Array<typeof streamWorkersAi> = [];
   if (env.AI_API_KEY) order.push(streamExternal);
+  if (env.GEMINI_API_KEY) order.push(streamGemini);           // primary Gemini (fast, free-tier)
   if (env.AI_FALLBACK_API_KEY) order.push(streamBackup);
-  if (env.GEMINI_API_KEY) order.push(streamEmergency); // emergency: tried only after the providers above failed
+  if (env.WATSONX_API_KEY && env.WATSONX_PROJECT_ID) order.push(streamWatsonx); // IBM WatsonX
+  if (env.GEMINI_API_KEY) order.push(streamEmergency);        // emergency: heavier Gemini 2.5-flash
   if (env.AI) order.push(streamWorkersAi);
   if (!order.length) throw new Error("ai_not_configured");
   // With a fallback provider available, fail over after 2 tries instead of burning the whole budget on one.
@@ -302,7 +407,7 @@ export async function streamAi(
         return await provider(env, messages, language, (t) => ((emitted = true), onToken(t)), signal);
       } catch (e) {
         lastErr = e;
-        console.error("ai_provider_failed", provider === streamExternal ? "external" : provider === streamBackup ? "backup" : provider === streamEmergency ? "emergency_gemini" : "workers_ai", attempt, String((e as Error).message).slice(0, 160));
+        console.error("ai_provider_failed", providerName(provider), attempt, String((e as Error).message).slice(0, 160));
         if (emitted || signal.aborted) throw e; // never retry/switch providers mid-reply
         if (classifyAiError(e) !== "transient" || attempt === attempts) break;
         const base = Math.min(4000, 400 * 2 ** (attempt - 1));

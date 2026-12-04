@@ -31,8 +31,17 @@ export interface Env {
   AI_FALLBACK_API_KEY?: string;
   AI_FALLBACK_BASE_URL?: string;
   AI_FALLBACK_MODEL?: string;
+  /** Model for the Gemini primary provider (GEMINI_API_KEY). Default gemini-2.0-flash-lite. */
+  AI_GEMINI_MODEL?: string;
   /** Model for the emergency provider (GEMINI_API_KEY via Google's OpenAI-compatible endpoint). Default gemini-2.5-flash. */
   AI_EMERGENCY_MODEL?: string;
+  /** IBM WatsonX credentials (https://cloud.ibm.com → WatsonX.ai → Manage → API keys + Project ID). */
+  WATSONX_API_KEY?: string;
+  WATSONX_PROJECT_ID?: string;
+  /** WatsonX datacenter URL, e.g. https://us-south.ml.cloud.ibm.com */
+  WATSONX_URL?: string;
+  /** WatsonX foundation model id. Default ibm/granite-3-8b-instruct. */
+  WATSONX_MODEL?: string;
   AI_MODEL_EXTERNAL?: string;
   AI_MODEL_LARGE_EXTERNAL?: string;
   AI_MAX_ATTEMPTS?: string;

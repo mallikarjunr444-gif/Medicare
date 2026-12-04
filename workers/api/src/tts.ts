@@ -84,7 +84,10 @@ export function ttsProvider(env: Pick<Env, "TTS_PROVIDER" | "GEMINI_API_KEY">): 
 }
 
 async function geminiSpeak(env: Env, text: string, doctorId: string): Promise<SpeechPart> {
-  const models = [...new Set([env.TTS_MODEL || "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"])];
+  // gemini-2.0-flash-lite-tts: fast free-tier TTS model (env.TTS_MODEL overrides).
+  // Falls back to 2.5-flash then 2.5-pro — each has its own quota so the doctor keeps
+  // the right voice when the lighter model's daily limit is exhausted.
+  const models = [...new Set([env.TTS_MODEL || "gemini-2.0-flash-lite", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"])];
   let lastErr: unknown = new Error("tts_gemini_failed");
   // A second Gemini speech model has its own quota, so the doctor keeps the right (male/female) voice when the first is limited.
   for (const model of models) {
