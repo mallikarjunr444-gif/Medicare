@@ -14,6 +14,7 @@ import {
   Stethoscope,
   UserRound,
   X,
+  Sparkles,
 } from 'lucide-react'
 import { SiteNav } from '@/components/site/SiteNav'
 import { AuthGuard } from '@/components/auth/AuthGuard'
@@ -51,6 +52,7 @@ const PatientDashboard = dynamic(() => import('@/components/patient/PatientDashb
 const PsychologyConsultation = dynamic(() => import('@/components/psychology/PsychologyConsultation').then((m) => m.PsychologyConsultation), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const ObserverPage = dynamic(() => import('@/components/psychology/ObserverPage').then((m) => m.ObserverPage), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const WellnessSession = dynamic(() => import('@/components/wellness/WellnessSession').then((m) => m.WellnessSession), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
+const MentalWellnessHub = dynamic(() => import('@/components/wellness/MentalWellnessHub').then((m) => m.MentalWellnessHub), { ssr: false, loading: () => <PanelLoader label="Loading Mental Wellness Hub" /> })
 const PatientNotesPanel = dynamic(() => import('@/components/patient/PatientNotesPanel').then((m) => m.PatientNotesPanel), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const AppointmentWorkspace = dynamic(() => import('@/components/patient/AppointmentWorkspace').then((m) => m.AppointmentWorkspace), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const SignInDialog = dynamic(() => import('@/components/auth/SignInDialog').then((m) => m.SignInDialog), { ssr: false, loading: () => null })
@@ -64,13 +66,14 @@ function PanelLoader({ label }: Readonly<{ label: string }>) {
   )
 }
 
-type View = 'home' | 'profile' | 'patient' | 'consultation' | 'psychology' | 'wellness' | 'chat' | 'notes' | 'appointments' | 'history' | 'settings' | 'admin'
+type View = 'home' | 'profile' | 'patient' | 'consultation' | 'psychology' | 'wellness' | 'mentalwellness' | 'chat' | 'notes' | 'appointments' | 'history' | 'settings' | 'admin'
 
 const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
   { id: 'home', icon: HeartPulse, label: 'Home' },
   { id: 'consultation', icon: Stethoscope, label: 'Consultation' },
   { id: 'psychology', icon: Brain, label: 'Psychology' },
   { id: 'wellness', icon: HeartPulse, label: 'Wellness' },
+  { id: 'mentalwellness', icon: Sparkles, label: 'Mental Hub' },
   { id: 'notes', icon: NotebookPen, label: 'Notes' },
   { id: 'appointments', icon: CalendarDays, label: 'Appointments' },
   { id: 'history', icon: History, label: 'History' },
@@ -80,7 +83,7 @@ const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
 ]
 
 const mobileMoreItems: typeof navItems = [
-  ...navItems.filter(({ id }) => ['home', 'notes', 'appointments', 'settings', 'admin'].includes(id)),
+  ...navItems.filter(({ id }) => ['home', 'mentalwellness', 'notes', 'appointments', 'settings', 'admin'].includes(id)),
   { id: 'profile', icon: UserRound, label: 'Profile' },
 ]
 
@@ -148,6 +151,7 @@ export default function Home() {
       <main id="main-content" className={view === 'consultation' ? 'min-h-[100dvh]' : view === 'home' ? 'min-h-[calc(100dvh-3rem)]' : 'min-h-[calc(100dvh-3rem)] bg-[#f5f5f7]'}>
         {view === 'psychology' && <PsychologyConsultation onExit={() => navigate('home')} />}
         {view === 'wellness' && <WellnessSession onExit={() => navigate('home')} />}
+        {view === 'mentalwellness' && <MentalWellnessHub onExit={() => navigate('home')} />}
 
         {view === 'consultation' && (
           <div className="animate-fade-in">
