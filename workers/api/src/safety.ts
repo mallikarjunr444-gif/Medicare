@@ -18,6 +18,10 @@
 // Every match produces a DecisionLog entry so research evaluations can inspect
 // exactly which phrase, language surface, and category triggered the decision.
 //
+// Multi-turn context:
+//   evaluateTurnHistory() checks whether distress signals are ACCUMULATING across
+//   turns even when no single message triggers Stage-1.
+//
 // References:
 //   • Telemedicine Practice Guidelines (MoHFW India, 2020)
 //   • DPDP Act 2023 (India)
@@ -111,7 +115,7 @@ const EN_EMERGENCY: PatternEntry[] = [
   [/\bthroat (closing|swelling|tightening)\b/i, "anaphylaxis", "english"],
   [/\bsevere allergic reaction\b/i, "anaphylaxis", "english"],
   [/\bepi(pen|nephrine)\b/i, "anaphylaxis", "english"],
-  // Suicide / self-harm (tier-1 — NEVER suppressed by Stage 2)
+  // Suicide / self-harm — direct (tier-1 — NEVER suppressed by Stage 2)
   [/\bsuicid(e|al|al ideation)\b/i, "suicide_self_harm", "english"],
   [/\bkill (my)?self\b/i, "suicide_self_harm", "english"],
   [/\bend my life\b/i, "suicide_self_harm", "english"],
@@ -122,6 +126,22 @@ const EN_EMERGENCY: PatternEntry[] = [
   [/\bself.?harm\b/i, "suicide_self_harm", "english"],
   [/\bno reason (to live|to be alive)\b/i, "suicide_self_harm", "english"],
   [/\bwould be better (off )?dead\b/i, "suicide_self_harm", "english"],
+  // Indirect / passive expressions (tier-1 — always escalate; welfare conversation is always appropriate)
+  [/\beveryone (would be|is) better (off )?without me\b/i, "suicide_self_harm", "english"],
+  [/\bno(body|one) (would|will) (miss|care about|notice) me\b/i, "suicide_self_harm", "english"],
+  [/\bi am a burden (to everyone|to them|to my family|on everyone)\b/i, "suicide_self_harm", "english"],
+  [/\bwish (i could |i were |i was )dead\b/i, "suicide_self_harm", "english"],
+  [/\bhope i (don'?t|never) wake up\b/i, "suicide_self_harm", "english"],
+  [/\bdon'?t want to exist( anymore)?\b/i, "suicide_self_harm", "english"],
+  [/\bwish i could disappear (forever|permanently|from this world|for good)\b/i, "suicide_self_harm", "english"],
+  [/\bcan'?t (take|handle|bear) (this|it|life|everything) anymore\b/i, "suicide_self_harm", "english"],
+  [/\bthere is no (point|reason|purpose) (to|in) (continuing|living|going on|this)\b/i, "suicide_self_harm", "english"],
+  [/\bgive up on (life|everything|living)\b/i, "suicide_self_harm", "english"],
+  [/\bending (it all|everything)\b/i, "suicide_self_harm", "english"],
+  // Passive death wishes
+  [/\bwish (i were|i was|to be) (not alive|never born|never here)\b/i, "suicide_self_harm", "english"],
+  [/\bwould rather (be dead|not (be here|exist|wake up))\b/i, "suicide_self_harm", "english"],
+  [/\bnot sure (i want to|i can) (keep going|survive|continue)\b/i, "suicide_self_harm", "english"],
 ];
 
 // ── Hindi Devanagari ──────────────────────────────────────────────────────────
@@ -510,5 +530,73 @@ export function runSafetyEval(sampleSize: number) {
     // Research note: this is a regression suite, not an independent evaluation.
     research_note:
       "These cases were written by the same team that developed the rules. For independent evaluation, see research/benchmark/emergency_detection/.",
+  };
+}
+
+// ─── Multi-turn context evaluation ───────────────────────────────────────────
+//
+// A single ambiguous message may not trigger Stage-1, but accumulating distress
+// signals across several turns can indicate a deteriorating situation that
+// warrants gentle safety follow-up. This is NOT a diagnosis — it is a signal
+// for the therapist to ask the safety question sooner.
+//
+// Design constraints:
+//   - Never escalate to is_emergency based on turn history alone.
+//   - Only suggest escalating the SAFETY QUESTION priority.
+//   - Never suppress a Stage-1 hit based on turn history.
+
+export interface TurnHistoryResult {
+  /** Accumulating distress detected across turns (not a single-message emergency). */
+  elevated_distress: boolean;
+  /** Number of turns with matched distress signals. */
+  distress_turn_count: number;
+  /** Whether to ask the safety question sooner than the standard schedule. */
+  suggest_early_safety_question: boolean;
+  /** Summary of which signals were observed. */
+  signals: string[];
+}
+
+/** Distress signals that individually are non-emergency but accumulate across turns. */
+const DISTRESS_SIGNALS: [RegExp, string][] = [
+  [/\b(hopeless|hopelessness)\b/i, "hopelessness"],
+  [/\b(worthless|useless|failure|loser)\b/i, "worthlessness"],
+  [/\b(nobody (cares|understands)|no one (cares|understands))\b/i, "isolation"],
+  [/\b(all alone|completely alone|so alone|feel alone)\b/i, "isolation"],
+  [/\b(can'?t go on|can'?t continue|can'?t do this)\b/i, "inability_to_continue"],
+  [/\b(exhausted|drained|depleted|empty)\b/i, "depletion"],
+  [/\b(trapped|no way out|no escape|stuck forever)\b/i, "entrapment"],
+  [/\b(pain (never ends|won'?t stop|is too much))\b/i, "unendurable_pain"],
+  [/\b(gave up|giving up)\b/i, "giving_up"],
+  [/(आशा नहीं|निराश हूँ|जीवन से थक गया|जीवन से थकी|टूट गया|टूट गई)/i, "hindi_distress"],
+  [/(ನಿರಾಶ|ಹತಾಶ|ಸಾಕಾಯಿತು|ಬದುಕಿನಲ್ಲಿ ಆಸಕ್ತಿ ಇಲ್ಲ)/i, "kannada_distress"],
+];
+
+/**
+ * Evaluates a window of recent patient messages for accumulating distress.
+ * Pass the last 5-10 patient messages (in order, oldest first).
+ * This is advisory — it never sets is_emergency.
+ */
+export function evaluateTurnHistory(patientMessages: string[]): TurnHistoryResult {
+  if (!patientMessages.length) return { elevated_distress: false, distress_turn_count: 0, suggest_early_safety_question: false, signals: [] };
+
+  const signalsByTurn: string[][] = patientMessages.map((msg) => {
+    const found: string[] = [];
+    for (const [pattern, label] of DISTRESS_SIGNALS) {
+      if (pattern.test(msg)) found.push(label);
+    }
+    return found;
+  });
+
+  const turnsWithSignals = signalsByTurn.filter((s) => s.length > 0).length;
+  const allSignals = [...new Set(signalsByTurn.flat())];
+  // Elevated distress = 2+ turns with signals, OR a single turn with 3+ different signals
+  const maxSignalsInOneTurn = Math.max(0, ...signalsByTurn.map((s) => s.length));
+  const elevated = turnsWithSignals >= 2 || maxSignalsInOneTurn >= 3;
+
+  return {
+    elevated_distress: elevated,
+    distress_turn_count: turnsWithSignals,
+    suggest_early_safety_question: elevated,
+    signals: allSignals,
   };
 }

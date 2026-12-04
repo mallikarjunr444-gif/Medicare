@@ -2,7 +2,7 @@ import { userIdFromToken } from "./auth";
 import { wsOriginAllowed } from "./security";
 import { sha256Hex } from "./crypto";
 import { DOCTORS, systemPrompt } from "./doctors";
-import { evaluatePatientQuery, validateAiResponse } from "./safety";
+import { evaluatePatientQuery, evaluateTurnHistory, validateAiResponse } from "./safety";
 import { checkScope, guardReply, scopeRefusal } from "./scope";
 import { OPENING_COVERS, isSafetyQuestion, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
 import { answersSafetyYes, fallbackReply, isSafetyTopic, openingLine, planNext, safetyEscalation, topicsFor } from "./therapist";
@@ -479,9 +479,22 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
 
   /** Dr. Ananya uses the adaptive question-bank engine; Dr. Smit keeps the fixed history-taking plan. */
   function planFor(statements: string[], clientText: string) {
-    return doctorId === "dr_ananya"
-      ? planInterview({ asked }, statements, language, asked.size + 1, { awayEpisodes, justReturned })
-      : planNext(doctorId, asked, clientText, asked.size + 1);
+    if (doctorId === "dr_ananya") {
+      const plan = planInterview({ asked }, statements, language, asked.size + 1, { awayEpisodes, justReturned });
+      // If multi-turn distress is accumulating and the safety question hasn't been asked yet, inject it into the
+      // directive as a nudge. The engine still decides the actual question; this is advisory only.
+      if (!asked.has("P12-01") && statements.length >= 2) {
+        const history = evaluateTurnHistory(statements.slice(-8));
+        if (history.suggest_early_safety_question) {
+          plan.directive =
+            `[Safety context: patient has shown accumulating distress signals across turns (${history.signals.join(", ")}). ` +
+            `Consider asking the safety check question soon if it fits naturally. Never force it; follow the client's lead.]\n` +
+            plan.directive;
+        }
+      }
+      return plan;
+    }
+    return planNext(doctorId, asked, clientText, asked.size + 1);
   }
 
   /** After a reconnect, assume the earlier assistant turns walked through the plan in order. */

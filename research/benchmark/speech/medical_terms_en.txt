@@ -1,0 +1,55 @@
+# MediCare Speech Benchmark — Medical Terms (English)
+# 50 terms for ASR medical-term accuracy measurement.
+# Format: one term per line. No line numbers.
+# Status: REVIEWED — standard English medical vocabulary.
+
+chest pain
+shortness of breath
+difficulty breathing
+heart attack
+stroke
+unconscious
+severe bleeding
+suicide
+self harm
+panic attack
+anxiety disorder
+depression
+blood pressure
+fever
+headache
+dizziness
+nausea
+vomiting
+abdominal pain
+diarrhea
+constipation
+fatigue
+insomnia
+palpitations
+breathlessness
+chest tightness
+oxygen saturation
+pulse rate
+blood glucose
+haemoglobin
+complete blood count
+urinary tract infection
+respiratory infection
+pulmonary
+bronchitis
+pneumonia
+asthma
+diabetes mellitus
+hypertension
+hypothyroidism
+hyperthyroidism
+appendicitis
+gastroenteritis
+migraine
+epilepsy
+jaundice
+dengue fever
+malaria
+typhoid fever
+anemia

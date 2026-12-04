@@ -1113,29 +1113,67 @@ export function DoctorVideoCall({
               />
             )}
 
-            {/* Emergency banner (triage level 4) */}
-            {activeTriage === 4 && (
-              <div role="alert" className="absolute top-16 left-4 right-4 z-30 mx-auto max-w-xl rounded-2xl bg-clinic-brick p-4 text-white shadow-[0_8px_24px_rgba(15,47,54,.35)]">
-                <div className="flex items-center justify-between gap-4">
+            {/* Emergency banner (triage level 4)
+                Shows language-aware crisis message with:
+                  - 112 / 108 (medical emergency)
+                  - KIRAN 1800-599-0019 (mental health helpline, Ministry of Health, GoI)
+                  - trusted-person prompt
+                Text is determined by the active consultation language. */}
+            {activeTriage === 4 && (() => {
+              const bannerText = {
+                kn: {
+                  heading: 'ತುರ್ತು ಎಚ್ಚರಿಕೆ',
+                  body: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹತ್ತಿರದ ವ್ಯಕ್ತಿಯ ಜೊತೆ ಇರಿ. ವೈದ್ಯಕೀಯ ತುರ್ತಿಗೆ: 112 ಅಥವಾ 108. ಮಾನಸಿಕ ಆರೋಗ್ಯ ಬೆಂಬಲಕ್ಕೆ KIRAN: 1800-599-0019 (ಉಚಿತ, 24×7).',
+                  trust: 'ನಿಮ್ಮ ನಂಬಿಕೆಯ ವ್ಯಕ್ತಿಗೆ ಈಗ ತಿಳಿಸಿ.',
+                },
+                hi: {
+                  heading: 'आपातकालीन चेतावनी',
+                  body: 'कृपया किसी विश्वसनीय व्यक्ति के पास रहें। चिकित्सा आपातकाल: 112 या 108। मानसिक स्वास्थ्य सहायता के लिए KIRAN: 1800-599-0019 (निःशुल्क, 24×7)।',
+                  trust: 'अभी किसी विश्वसनीय व्यक्ति को बताएं।',
+                },
+                en: {
+                  heading: 'Emergency Warning',
+                  body: 'Please stay with someone you trust. Medical emergency: call 112 or 108 (Arogya Kavacha). Mental health support: KIRAN helpline 1800-599-0019 (free, 24×7).',
+                  trust: 'Tell a trusted person right now.',
+                },
+              }
+              const t = bannerText[language === 'hi' || language === 'kn' ? language : 'en']
+              return (
+                <div role="alert" aria-live="assertive" className="absolute top-16 left-4 right-4 z-30 mx-auto max-w-xl rounded-2xl bg-clinic-brick p-4 text-white shadow-[0_8px_24px_rgba(15,47,54,.35)]">
                   <div className="flex items-start gap-3">
                     <ShieldAlert size={24} className="mt-0.5 shrink-0" aria-hidden="true" />
-                    <div>
-                      <p className="text-[15px] font-bold">Possible emergency warning signs</p>
-                      <p className="mt-0.5 text-[13px] text-white/90">
-                        Call 112 (national emergency) or 108 (Arogya Kavacha, Karnataka) now.
-                      </p>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-bold">{t.heading}</p>
+                      <p className="mt-0.5 text-[13px] text-white/90">{t.body}</p>
+                      <p className="mt-1 text-[12px] font-semibold text-white/80">{t.trust}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <a
+                          href="tel:112"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-bold text-clinic-brick-deep hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                        >
+                          <PhoneCall size={14} aria-hidden="true" />
+                          112
+                        </a>
+                        <a
+                          href="tel:108"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-bold text-clinic-brick-deep hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                        >
+                          <PhoneCall size={14} aria-hidden="true" />
+                          108
+                        </a>
+                        <a
+                          href="tel:18005990019"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/20 px-3 text-[13px] font-semibold text-white hover:bg-white/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                        >
+                          <PhoneCall size={14} aria-hidden="true" />
+                          KIRAN 1800-599-0019
+                        </a>
+                      </div>
                     </div>
                   </div>
-                  <a
-                    href="tel:112"
-                    className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 text-[14px] font-bold text-clinic-brick-deep hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-                  >
-                    <PhoneCall size={16} aria-hidden="true" />
-                    Dial 112
-                  </a>
                 </div>
-              </div>
-            )}
+              )
+            })()}
           </div>
 
           {/* ── DOCK: whose turn it is, then the controls ── */}

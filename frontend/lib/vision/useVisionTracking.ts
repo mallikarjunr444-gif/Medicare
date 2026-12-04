@@ -1,5 +1,33 @@
 'use client'
 
+/**
+ * useVisionTracking — MediaPipe Face Landmarker + Pose tracking for the MediCare Wellness Session.
+ *
+ * PURPOSE AND PERMITTED USES
+ * ───────────────────────────
+ * This hook tracks face presence (is the user still at the screen?) and gross postural
+ * engagement signals (upright / leaning forward) for the WellnessSession and VisionDashboard UI.
+ * It is NOT connected to DoctorVideoCall, the main consultation, or crisis detection.
+ *
+ * CLINICAL RESTRICTION — MUST NOT BE VIOLATED
+ * ─────────────────────────────────────────────
+ * Blendshape values, facial expression scores, eye-openness, brow position, mouth curvature,
+ * and any derived affect/emotion estimates produced by this hook MUST NEVER be used to:
+ *   • Infer depression, anxiety, suicidal ideation, or any psychiatric state.
+ *   • Trigger or influence crisis escalation, safety alerts, or triage levels.
+ *   • Make or contribute to any clinical decision.
+ *   • Be disclosed to healthcare providers as clinical observations.
+ *
+ * The backend safety engine (workers/api/src/safety.ts) is the sole crisis detection authority.
+ * No vision signal may ever influence that engine or any triage pathway.
+ *
+ * RATIONALE
+ * ──────────
+ * Passive facial video analysis does not meet the evidentiary standard required for clinical
+ * mental health assessment. Claiming otherwise would constitute an unsupported clinical claim.
+ * See research/benchmark/vision/CLINICAL_RESTRICTION.md for the research justification.
+ */
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FaceLandmarker, PoseLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { SessionAggregator, describeSummary, type LiveReadout, type VisionSummary } from './metrics'
