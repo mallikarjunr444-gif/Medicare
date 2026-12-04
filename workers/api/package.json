@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sentry/cloudflare": "^11.17.0",
+    "@sentry/cloudflare": "^11.21.0",
     "hono": "^4.13.23"
   },
   "devDependencies": {
