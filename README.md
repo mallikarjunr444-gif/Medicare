@@ -13,7 +13,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-221%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/worker%20tests-246%20passing-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
@@ -329,7 +329,7 @@ Reports: [`docs/security/`](docs/security/) (audit, implementation, test report,
 
 | Layer | How it works | Uses an AI model? |
 |---|---|---|
-| Emergency triage | Rule-based levels 1 to 4 on every message; level 4 stops normal conversation and shows 112 / KIRAN / Tele-MANAS | No |
+| Emergency triage | Rule-based levels 1 to 4 on every message; level 4 stops normal conversation and shows 112 / KIRAN / Tele-MANAS. A context-aware engine (`workers/api/src/safetyEngine.ts`) checks the **original** English, Hindi, Kannada, romanized and code-mixed text *before* any translation or model call; it handles negation, history, informational and family context, keeps an explainable decision log, and a model can never lower a rule-triggered emergency | No |
 | Safety question | Asked once; a "yes" in English, Hindi or Kannada triggers a scripted escalation | No |
 | Scope guard | Refuses non-health topics and prompt injection before the model; a crisis is never refused | No |
 | Output validation | Blocks prescriptions and definitive diagnoses in replies | No |
@@ -404,7 +404,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | Image description | Workers AI LLaVA 1.5 | Dr. Smit only; disabled for Dr. Ananya |
 | Email | Resend-compatible HTTP API | Verification and reset mail; off until `EMAIL_API_KEY` is set |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
-| Tests | **Vitest** + PGlite (in-memory Postgres) | **221 worker tests** in 18 files |
+| Tests | **Vitest** + PGlite (in-memory Postgres) | **246 worker tests** in 20 files |
 
 ---
 
@@ -463,7 +463,7 @@ backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU st
 # API Worker
 cd workers/api
 npm ci
-npm run typecheck && npm test       # 221 tests, no database needed
+npm run typecheck && npm test       # 246 tests, no database needed
 npx wrangler dev                    # needs DATABASE_URL and JWT_SECRET_KEY (see wrangler.jsonc)
 
 # Website
@@ -499,7 +499,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **225 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
+- **Worker:** `cd workers/api && npm test` runs **246 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
 - **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
 - **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
@@ -522,6 +522,12 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ---
 
+## Research and evaluation
+
+`research/` holds a reproducible emergency-detection benchmark (four approaches, accuracy / precision / recall / specificity / FPR / F1 with Wilson 95% CIs and confusion matrices), voice (WER, CER, latency) and RAG (Recall@k, MRR) scripts, and the protocol. **The benchmark labels are author-written and not yet reviewed by a clinician or native speakers, and the rules were developed against them, so results are development results, not evidence of clinical safety.** See [`research/README.md`](research/README.md).
+
+---
+
 ## Limitations and roadmap
 
 - Hindi and Kannada interview text is machine-drafted and needs clinical and translator review; the whole question bank is `pending_review` until a psychologist approves it.
@@ -530,6 +536,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 - Google Translate TTS is an unofficial endpoint and may be rate-limited; Gemini TTS is the primary voice.
 - Free-tier limits (Workers AI, Gemini, Groq) cap daily traffic; the app degrades to scripted questions rather than failing.
 - Patient-facing doctor access to records, consent management and FHIR export are not on `main` yet.
+- Emergency lexicons for Hindi, Kannada and romanized text are author-written and need native-speaker and clinician review; the benchmark needs independent relabelling and unseen cases.
 - Not a medical device, not clinically validated, not a substitute for a licensed professional.
 
 ---

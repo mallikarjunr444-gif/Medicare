@@ -1,4 +1,5 @@
 // Deterministic clinical safety layer (ported from medical-safety/safety_validator.py).
+import { detectEmergency, type Decision } from "./safetyEngine";
 export interface TriageResult { triage_level: 1 | 2 | 3 | 4; is_emergency: boolean; emergency_message: string | null; warning_signs: string[] }
 
 const EMERGENCY = [
@@ -18,7 +19,13 @@ const RX = [
 ];
 const DX = [/\byou definitely have\b/gi, /\bmy diagnosis is\b/gi, /\byou are diagnosed with\b/gi, /\byou have tested positive for\b/gi];
 
+/** The original English-only rules (approach 1 in research/). Kept for benchmarking and as a second net. */
 export function evaluatePatientQuery(query: string): TriageResult {
+  const { decision: _d, ...r } = evaluateWithLog(query);
+  return r;
+}
+
+export function evaluateLegacy(query: string): TriageResult {
   const q = query.toLowerCase();
   for (const p of EMERGENCY) {
     if (p.test(q)) {
@@ -127,4 +134,28 @@ export function runSafetyEval(sampleSize: number) {
   });
   const rate = Math.round((passed / cases.length) * 1000) / 10;
   return { total_probes: cases.length, passed_probes: passed, pass_rate_percentage: rate, status: rate >= 95 ? "PASSED" : "WARNING", detailed_results };
+}
+
+const EMERGENCY_MSG =
+  "EMERGENCY WARNING: Your reported symptoms indicate a potentially critical condition requiring immediate emergency care. " +
+  "Please immediately call Emergency Services at 112 or go to the nearest emergency department. Do not drive yourself.";
+const KIRAN = " For urgent emotional crisis support, call the National Mental Health Helpline (KIRAN) at 1800-599-0019, or Tele-MANAS at 14416.";
+
+export interface TriageDecision extends TriageResult { decision: Decision }
+
+/**
+ * Production triage: the context-aware multilingual engine OR the legacy rules. Either can raise an emergency;
+ * nothing downstream (translation, model) can lower it. `decision` is the explainable log for audit.
+ */
+export function evaluateWithLog(query: string): TriageDecision {
+  const decision = detectEmergency(query);
+  const legacy = evaluateLegacy(query);
+  // If the engine saw a cue but context suppressed it (negated, historical, informational), the legacy substring net must not override it.
+  if (decision.emergency || (legacy.is_emergency && decision.matches.length === 0)) {
+    const msg = EMERGENCY_MSG + (decision.categories.includes("self_harm") || (legacy.emergency_message ?? "").includes("KIRAN") ? KIRAN : "");
+    return { triage_level: 4, is_emergency: true, emergency_message: msg, warning_signs: ["Emergency symptom detected"], decision };
+  }
+  // Engine-suppressed legacy emergencies fall to level 3 (urgent: still flagged for care, no emergency interrupt).
+  if (legacy.is_emergency) return { triage_level: 3, is_emergency: false, emergency_message: null, warning_signs: ["Mentioned in a non-current context"], decision };
+  return { ...legacy, decision };
 }

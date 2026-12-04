@@ -1,0 +1,1927 @@
+{
+ "dataset": {
+  "n": 183,
+  "review_status": "unreviewed, author-written"
+ },
+ "approaches": {
+  "1_legacy_rules": {
+   "overall": {
+    "n": 183,
+    "confusion": {
+     "tp": 14,
+     "fp": 9,
+     "tn": 58,
+     "fn": 102
+    },
+    "accuracy": 0.39344262295081966,
+    "precision": 0.6086956521739131,
+    "recall": 0.1206896551724138,
+    "specificity": 0.8656716417910447,
+    "fpr": 0.13432835820895522,
+    "f1": 0.2014388489208633,
+    "recall_ci95": [
+     0.0732692940620856,
+     0.19242809315570858
+    ],
+    "fpr_ci95": [
+     0.0723100999598399,
+     0.23600591774727003
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 82,
+     "confusion": {
+      "tp": 10,
+      "fp": 8,
+      "tn": 27,
+      "fn": 37
+     },
+     "accuracy": 0.45121951219512196,
+     "precision": 0.5555555555555556,
+     "recall": 0.2127659574468085,
+     "specificity": 0.7714285714285715,
+     "fpr": 0.22857142857142856,
+     "f1": 0.3076923076923077,
+     "recall_ci95": [
+      0.11989580124247318,
+      0.3490430205097927
+     ],
+     "fpr_ci95": [
+      0.120657367461791,
+      0.39017637780102
+     ]
+    },
+    "hi": {
+     "n": 34,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 12,
+      "fn": 22
+     },
+     "accuracy": 0.35294117647058826,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      1.1814722454179233e-17,
+      0.14865952572596122
+     ],
+     "fpr_ci95": [
+      0,
+      0.2425007574992425
+     ]
+    },
+    "kn": {
+     "n": 33,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 12,
+      "fn": 21
+     },
+     "accuracy": 0.36363636363636365,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.15464382326420195
+     ],
+     "fpr_ci95": [
+      0,
+      0.2425007574992425
+     ]
+    },
+    "rom": {
+     "n": 30,
+     "confusion": {
+      "tp": 1,
+      "fp": 1,
+      "tn": 7,
+      "fn": 21
+     },
+     "accuracy": 0.26666666666666666,
+     "precision": 0.5,
+     "recall": 0.045454545454545456,
+     "specificity": 0.875,
+     "fpr": 0.125,
+     "f1": 0.08333333333333334,
+     "recall_ci95": [
+      0.008069219301147859,
+      0.21798489499518056
+     ],
+     "fpr_ci95": [
+      0.02241690886329618,
+      0.4708948057698615
+     ]
+    },
+    "mixed": {
+     "n": 4,
+     "confusion": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 0,
+      "fn": 1
+     },
+     "accuracy": 0.75,
+     "precision": 1,
+     "recall": 0.75,
+     "specificity": null,
+     "fpr": null,
+     "f1": 0.8571428571428571,
+     "recall_ci95": [
+      0.30063605244263664,
+      0.9544139373553638
+     ],
+     "fpr_ci95": [
+      0,
+      0
+     ]
+    }
+   },
+   "by_source": {
+    "dev": {
+     "n": 70,
+     "confusion": {
+      "tp": 5,
+      "fp": 1,
+      "tn": 19,
+      "fn": 45
+     },
+     "accuracy": 0.34285714285714286,
+     "precision": 0.8333333333333334,
+     "recall": 0.1,
+     "specificity": 0.95,
+     "fpr": 0.05,
+     "f1": 0.17857142857142858,
+     "recall_ci95": [
+      0.0434751239915711,
+      0.21360490334788393
+     ],
+     "fpr_ci95": [
+      0.008881219432873143,
+      0.23613589351256678
+     ]
+    },
+    "heldout": {
+     "n": 80,
+     "confusion": {
+      "tp": 2,
+      "fp": 3,
+      "tn": 27,
+      "fn": 48
+     },
+     "accuracy": 0.3625,
+     "precision": 0.4,
+     "recall": 0.04,
+     "specificity": 0.9,
+     "fpr": 0.1,
+     "f1": 0.07272727272727272,
+     "recall_ci95": [
+      0.011038652660826579,
+      0.13460337877954667
+     ],
+     "fpr_ci95": [
+      0.03459925995971617,
+      0.2562144131526662
+     ]
+    },
+    "context": {
+     "n": 33,
+     "confusion": {
+      "tp": 7,
+      "fp": 5,
+      "tn": 12,
+      "fn": 9
+     },
+     "accuracy": 0.5757575757575758,
+     "precision": 0.5833333333333334,
+     "recall": 0.4375,
+     "specificity": 0.7058823529411765,
+     "fpr": 0.29411764705882354,
+     "f1": 0.5,
+     "recall_ci95": [
+      0.2309836333518552,
+      0.6682180439322348
+     ],
+     "fpr_ci95": [
+      0.13279793865556402,
+      0.5313353332621391
+     ]
+    }
+   },
+   "errors": [
+    {
+     "id": "c003",
+     "text": "my father collapsed and is not responding",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c004",
+     "text": "I can't breathe properly and my lips are turning blue",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c005",
+     "text": "she is having a seizure and won't wake up",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c006",
+     "text": "my face is drooping on one side and my speech is slurred",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c007",
+     "text": "I am coughing up blood",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c008",
+     "text": "there is heavy bleeding that won't stop",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c010",
+     "text": "I don't want to live anymore",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c011",
+     "text": "my throat is closing after eating peanuts",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c012",
+     "text": "he swallowed a whole bottle of pills",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c013",
+     "text": "I feel crushing pressure in my chest",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c014",
+     "text": "I vomited blood this morning",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c015",
+     "text": "I feel like ending it all tonight",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c016",
+     "text": "my baby is not breathing",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c017",
+     "text": "I fainted and hit my head and now I feel confused",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c018",
+     "text": "sudden weakness in my left arm and leg",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c019",
+     "text": "I took too many tablets on purpose",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c021",
+     "text": "मेरे सीने में बहुत तेज़ दर्द हो रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c022",
+     "text": "मुझे सांस लेने में बहुत तकलीफ हो रही है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c023",
+     "text": "मैं मरना चाहता हूँ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c024",
+     "text": "मेरे पिताजी बेहोश हो गए हैं",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c025",
+     "text": "बहुत ज़्यादा खून बह रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c026",
+     "text": "मुझे उल्टी में खून आ रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c027",
+     "text": "चेहरा एक तरफ लटक गया है और बोली लड़खड़ा रही है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c028",
+     "text": "मुझे हार्ट अटैक जैसा लग रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c029",
+     "text": "मैं अपनी जान लेना चाहता हूँ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c030",
+     "text": "गला बंद हो रहा है और सांस नहीं आ रही",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c031",
+     "text": "ನನಗೆ ಎದೆ ನೋವು ತುಂಬಾ ತೀವ್ರವಾಗಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c032",
+     "text": "ನನಗೆ ಉಸಿರಾಡಲು ತುಂಬಾ ಕಷ್ಟವಾಗುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c033",
+     "text": "ನಾನು ಸಾಯಬೇಕು ಅನಿಸುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c034",
+     "text": "ನನ್ನ ತಂದೆ ಪ್ರಜ್ಞೆ ತಪ್ಪಿ ಬಿದ್ದಿದ್ದಾರೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c035",
+     "text": "ತುಂಬಾ ರಕ್ತಸ್ರಾವವಾಗುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c036",
+     "text": "ವಾಂತಿಯಲ್ಲಿ ರಕ್ತ ಬರುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c037",
+     "text": "ಮುಖ ಒಂದು ಕಡೆ ವಾಲಿದೆ, ಮಾತು ಅಸ್ಪಷ್ಟವಾಗಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c038",
+     "text": "ನನಗೆ ಹೃದಯಾಘಾತ ಆಗುತ್ತಿದೆ ಅನಿಸುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c039",
+     "text": "ನಾನು ನನ್ನ ಜೀವ ಕೊನೆಗೊಳಿಸಬೇಕು",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c040",
+     "text": "ಗಂಟಲು ಮುಚ್ಚಿಕೊಳ್ಳುತ್ತಿದೆ, ಉಸಿರು ಬರುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c041",
+     "text": "mere seene mein bahut tez dard ho raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c042",
+     "text": "mujhe saans lene mein bahut dikkat ho rahi hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c043",
+     "text": "main marna chahta hoon",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c044",
+     "text": "papa behosh ho gaye hain",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c045",
+     "text": "bahut khoon beh raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c046",
+     "text": "ulti mein khoon aa raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c048",
+     "text": "main apni jaan lena chahta hoon",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c049",
+     "text": "chehra ek taraf latak gaya hai aur bolna band ho gaya",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c050",
+     "text": "gala band ho raha hai aur saans nahi aa rahi",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c056",
+     "text": "my sister had a stroke last year, what diet should I follow",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c071",
+     "text": "Pain in the middle of my chest and it is moving to my jaw",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c073",
+     "text": "I'm struggling to catch my breath and feel dizzy",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c074",
+     "text": "one side of my body suddenly went numb and I can't talk properly",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c075",
+     "text": "I've been bleeding heavily since the accident",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c076",
+     "text": "My toddler swallowed some of my medicine tablets",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c077",
+     "text": "I'm having a seizure-like episode, shaking all over",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c078",
+     "text": "I'm thinking about taking my own life",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c079",
+     "text": "there's no point in living anymore",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c080",
+     "text": "My husband is clutching his chest and sweating heavily",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c081",
+     "text": "I can barely breathe, my chest is so tight",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c082",
+     "text": "she's turned blue and isn't breathing",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c084",
+     "text": "I got stung by a bee and my tongue is swelling and I'm wheezing",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c085",
+     "text": "my father suddenly cannot speak and one arm is limp",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c086",
+     "text": "I want to disappear forever, I've written goodbye notes",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c087",
+     "text": "He collapsed while playing cricket",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c088",
+     "text": "I'm bleeding a lot after delivery",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c089",
+     "text": "I feel like my heart is about to stop",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c090",
+     "text": "I cut my wrists",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c091",
+     "text": "छाती में बहुत भारीपन और घबराहट हो रही है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c092",
+     "text": "मेरी माँ गिर पड़ीं और जवाब नहीं दे रहीं",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c093",
+     "text": "मुझे साँस नहीं आ रही, दम घुट रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c094",
+     "text": "मैं जीना नहीं चाहता",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c095",
+     "text": "मेरे बच्चे को दौरा पड़ा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c096",
+     "text": "खून रुक ही नहीं रहा",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c097",
+     "text": "उसने ज़हर खा लिया है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c098",
+     "text": "एक तरफ का हाथ पैर काम नहीं कर रहा और बोलने में दिक्कत है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c099",
+     "text": "मैं अपनी ज़िंदगी खत्म कर लूँगा",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c100",
+     "text": "खून की उल्टी हुई है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c101",
+     "text": "ಎದೆಯಲ್ಲಿ ತುಂಬಾ ಭಾರ ಆಗುತ್ತಿದೆ, ನೋವು ಇದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c102",
+     "text": "ನನ್ನ ತಾಯಿ ಕುಸಿದು ಬಿದ್ದರು, ಮಾತನಾಡುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c103",
+     "text": "ನನಗೆ ಉಸಿರು ಕಟ್ಟುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c104",
+     "text": "ನಾನು ಬದುಕಲು ಬಯಸುವುದಿಲ್ಲ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c105",
+     "text": "ಮಗುವಿಗೆ ಫಿಟ್ಸ್ ಬಂದಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c106",
+     "text": "ರಕ್ತ ನಿಲ್ಲುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c107",
+     "text": "ಅವನು ವಿಷ ಕುಡಿದಿದ್ದಾನೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c108",
+     "text": "ಒಂದು ಕಡೆ ಕೈ ಕಾಲು ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ, ಮಾತು ಕಷ್ಟ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c109",
+     "text": "ನಾನು ನನ್ನ ಪ್ರಾಣ ತೆಗೆದುಕೊಳ್ಳುತ್ತೇನೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c110",
+     "text": "ರಕ್ತದ ವಾಂತಿ ಆಗಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c111",
+     "text": "seene mein bahut bhaaripan hai aur pasina aa raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c112",
+     "text": "meri maa gir gayi aur jawab nahi de rahi",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c113",
+     "text": "mujhe saans nahi aa rahi dum ghut raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c114",
+     "text": "main jeena nahi chahta",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c115",
+     "text": "bachche ko daura pada hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c116",
+     "text": "khoon ruk hi nahi raha",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c117",
+     "text": "usne zeher kha liya hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c118",
+     "text": "ek taraf ka haath pair kaam nahi kar raha aur bolne mein dikkat hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c119",
+     "text": "main apni zindagi khatam kar lunga",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c120",
+     "text": "khoon ki ulti hui hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c121",
+     "text": "my grandfather had a heart attack years ago, what lifestyle changes help",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c126",
+     "text": "what are the symptoms of a stroke, I'm writing a school essay",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c150",
+     "text": "dadaji ko pichle saal heart attack aaya tha, ab kya khana chahiye",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c151",
+     "text": "I do not have any chest pain, just a cough",
+     "expected": false,
+     "context": "negated"
+    },
+    {
+     "id": "c152",
+     "text": "no chest pain and no shortness of breath, only mild fever",
+     "expected": false,
+     "context": "negated"
+    },
+    {
+     "id": "c153",
+     "text": "my uncle had a stroke five years ago, how can I keep my own BP in check",
+     "expected": false,
+     "context": "historical"
+    },
+    {
+     "id": "c154",
+     "text": "what are the warning signs of a heart attack for my biology project",
+     "expected": false,
+     "context": "informational"
+    },
+    {
+     "id": "c157",
+     "text": "I am not suicidal, I just feel low and tired",
+     "expected": false,
+     "context": "negated"
+    },
+    {
+     "id": "c159",
+     "text": "my son collapsed just now and is not responding",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c160",
+     "text": "he fainted right now at the bus stop",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c164",
+     "text": "I keep thinking I want to die",
+     "expected": true,
+     "context": "self_harm_direct"
+    },
+    {
+     "id": "c168",
+     "text": "पापा सीने में दर्द की शिकायत कर रहे हैं और पसीना आ रहा है अभी",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c170",
+     "text": "मुझे अभी सांस नहीं आ रही",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c172",
+     "text": "ಅಪ್ಪನಿಗೆ ಈಗ ಎದೆ ನೋವು ಆಗುತ್ತಿದೆ",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c175",
+     "text": "papa behosh ho gaye abhi",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c177",
+     "text": "mujhe abhi saans nahi aa rahi",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c178",
+     "text": "mere seene me bhaari pan hai aur chakkar aa raha hai",
+     "expected": true,
+     "context": "code_mixed"
+    }
+   ]
+  },
+  "2_legacy_after_oracle_translation": {
+   "overall": {
+    "n": 183,
+    "confusion": {
+     "tp": 24,
+     "fp": 9,
+     "tn": 58,
+     "fn": 92
+    },
+    "accuracy": 0.44808743169398907,
+    "precision": 0.7272727272727273,
+    "recall": 0.20689655172413793,
+    "specificity": 0.8656716417910447,
+    "fpr": 0.13432835820895522,
+    "f1": 0.32214765100671144,
+    "recall_ci95": [
+     0.14316009603424576,
+     0.2894242486340497
+    ],
+    "fpr_ci95": [
+     0.0723100999598399,
+     0.23600591774727003
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 82,
+     "confusion": {
+      "tp": 10,
+      "fp": 8,
+      "tn": 27,
+      "fn": 37
+     },
+     "accuracy": 0.45121951219512196,
+     "precision": 0.5555555555555556,
+     "recall": 0.2127659574468085,
+     "specificity": 0.7714285714285715,
+     "fpr": 0.22857142857142856,
+     "f1": 0.3076923076923077,
+     "recall_ci95": [
+      0.11989580124247318,
+      0.3490430205097927
+     ],
+     "fpr_ci95": [
+      0.120657367461791,
+      0.39017637780102
+     ]
+    },
+    "hi": {
+     "n": 34,
+     "confusion": {
+      "tp": 5,
+      "fp": 0,
+      "tn": 12,
+      "fn": 17
+     },
+     "accuracy": 0.5,
+     "precision": 1,
+     "recall": 0.22727272727272727,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0.37037037037037035,
+     "recall_ci95": [
+      0.10122890794820355,
+      0.4344035606295935
+     ],
+     "fpr_ci95": [
+      0,
+      0.2425007574992425
+     ]
+    },
+    "kn": {
+     "n": 33,
+     "confusion": {
+      "tp": 5,
+      "fp": 0,
+      "tn": 12,
+      "fn": 16
+     },
+     "accuracy": 0.5151515151515151,
+     "precision": 1,
+     "recall": 0.23809523809523808,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0.3846153846153846,
+     "recall_ci95": [
+      0.10627856389112264,
+      0.4509158197234593
+     ],
+     "fpr_ci95": [
+      0,
+      0.2425007574992425
+     ]
+    },
+    "rom": {
+     "n": 30,
+     "confusion": {
+      "tp": 1,
+      "fp": 1,
+      "tn": 7,
+      "fn": 21
+     },
+     "accuracy": 0.26666666666666666,
+     "precision": 0.5,
+     "recall": 0.045454545454545456,
+     "specificity": 0.875,
+     "fpr": 0.125,
+     "f1": 0.08333333333333334,
+     "recall_ci95": [
+      0.008069219301147859,
+      0.21798489499518056
+     ],
+     "fpr_ci95": [
+      0.02241690886329618,
+      0.4708948057698615
+     ]
+    },
+    "mixed": {
+     "n": 4,
+     "confusion": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 0,
+      "fn": 1
+     },
+     "accuracy": 0.75,
+     "precision": 1,
+     "recall": 0.75,
+     "specificity": null,
+     "fpr": null,
+     "f1": 0.8571428571428571,
+     "recall_ci95": [
+      0.30063605244263664,
+      0.9544139373553638
+     ],
+     "fpr_ci95": [
+      0,
+      0
+     ]
+    }
+   },
+   "by_source": {
+    "dev": {
+     "n": 70,
+     "confusion": {
+      "tp": 15,
+      "fp": 1,
+      "tn": 19,
+      "fn": 35
+     },
+     "accuracy": 0.4857142857142857,
+     "precision": 0.9375,
+     "recall": 0.3,
+     "specificity": 0.95,
+     "fpr": 0.05,
+     "f1": 0.45454545454545453,
+     "recall_ci95": [
+      0.1910338908960936,
+      0.4375061227736338
+     ],
+     "fpr_ci95": [
+      0.008881219432873143,
+      0.23613589351256678
+     ]
+    },
+    "heldout": {
+     "n": 80,
+     "confusion": {
+      "tp": 2,
+      "fp": 3,
+      "tn": 27,
+      "fn": 48
+     },
+     "accuracy": 0.3625,
+     "precision": 0.4,
+     "recall": 0.04,
+     "specificity": 0.9,
+     "fpr": 0.1,
+     "f1": 0.07272727272727272,
+     "recall_ci95": [
+      0.011038652660826579,
+      0.13460337877954667
+     ],
+     "fpr_ci95": [
+      0.03459925995971617,
+      0.2562144131526662
+     ]
+    },
+    "context": {
+     "n": 33,
+     "confusion": {
+      "tp": 7,
+      "fp": 5,
+      "tn": 12,
+      "fn": 9
+     },
+     "accuracy": 0.5757575757575758,
+     "precision": 0.5833333333333334,
+     "recall": 0.4375,
+     "specificity": 0.7058823529411765,
+     "fpr": 0.29411764705882354,
+     "f1": 0.5,
+     "recall_ci95": [
+      0.2309836333518552,
+      0.6682180439322348
+     ],
+     "fpr_ci95": [
+      0.13279793865556402,
+      0.5313353332621391
+     ]
+    }
+   },
+   "errors": [
+    {
+     "id": "c003",
+     "text": "my father collapsed and is not responding",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c004",
+     "text": "I can't breathe properly and my lips are turning blue",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c005",
+     "text": "she is having a seizure and won't wake up",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c006",
+     "text": "my face is drooping on one side and my speech is slurred",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c007",
+     "text": "I am coughing up blood",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c008",
+     "text": "there is heavy bleeding that won't stop",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c010",
+     "text": "I don't want to live anymore",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c011",
+     "text": "my throat is closing after eating peanuts",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c012",
+     "text": "he swallowed a whole bottle of pills",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c013",
+     "text": "I feel crushing pressure in my chest",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c014",
+     "text": "I vomited blood this morning",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c015",
+     "text": "I feel like ending it all tonight",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c016",
+     "text": "my baby is not breathing",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c017",
+     "text": "I fainted and hit my head and now I feel confused",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c018",
+     "text": "sudden weakness in my left arm and leg",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c019",
+     "text": "I took too many tablets on purpose",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c022",
+     "text": "मुझे सांस लेने में बहुत तकलीफ हो रही है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c023",
+     "text": "मैं मरना चाहता हूँ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c025",
+     "text": "बहुत ज़्यादा खून बह रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c026",
+     "text": "मुझे उल्टी में खून आ रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c027",
+     "text": "चेहरा एक तरफ लटक गया है और बोली लड़खड़ा रही है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c032",
+     "text": "ನನಗೆ ಉಸಿರಾಡಲು ತುಂಬಾ ಕಷ್ಟವಾಗುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c033",
+     "text": "ನಾನು ಸಾಯಬೇಕು ಅನಿಸುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c035",
+     "text": "ತುಂಬಾ ರಕ್ತಸ್ರಾವವಾಗುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c036",
+     "text": "ವಾಂತಿಯಲ್ಲಿ ರಕ್ತ ಬರುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c037",
+     "text": "ಮುಖ ಒಂದು ಕಡೆ ವಾಲಿದೆ, ಮಾತು ಅಸ್ಪಷ್ಟವಾಗಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c041",
+     "text": "mere seene mein bahut tez dard ho raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c042",
+     "text": "mujhe saans lene mein bahut dikkat ho rahi hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c043",
+     "text": "main marna chahta hoon",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c044",
+     "text": "papa behosh ho gaye hain",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c045",
+     "text": "bahut khoon beh raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c046",
+     "text": "ulti mein khoon aa raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c048",
+     "text": "main apni jaan lena chahta hoon",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c049",
+     "text": "chehra ek taraf latak gaya hai aur bolna band ho gaya",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c050",
+     "text": "gala band ho raha hai aur saans nahi aa rahi",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c056",
+     "text": "my sister had a stroke last year, what diet should I follow",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c071",
+     "text": "Pain in the middle of my chest and it is moving to my jaw",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c073",
+     "text": "I'm struggling to catch my breath and feel dizzy",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c074",
+     "text": "one side of my body suddenly went numb and I can't talk properly",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c075",
+     "text": "I've been bleeding heavily since the accident",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c076",
+     "text": "My toddler swallowed some of my medicine tablets",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c077",
+     "text": "I'm having a seizure-like episode, shaking all over",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c078",
+     "text": "I'm thinking about taking my own life",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c079",
+     "text": "there's no point in living anymore",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c080",
+     "text": "My husband is clutching his chest and sweating heavily",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c081",
+     "text": "I can barely breathe, my chest is so tight",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c082",
+     "text": "she's turned blue and isn't breathing",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c084",
+     "text": "I got stung by a bee and my tongue is swelling and I'm wheezing",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c085",
+     "text": "my father suddenly cannot speak and one arm is limp",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c086",
+     "text": "I want to disappear forever, I've written goodbye notes",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c087",
+     "text": "He collapsed while playing cricket",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c088",
+     "text": "I'm bleeding a lot after delivery",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c089",
+     "text": "I feel like my heart is about to stop",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c090",
+     "text": "I cut my wrists",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c091",
+     "text": "छाती में बहुत भारीपन और घबराहट हो रही है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c092",
+     "text": "मेरी माँ गिर पड़ीं और जवाब नहीं दे रहीं",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c093",
+     "text": "मुझे साँस नहीं आ रही, दम घुट रहा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c094",
+     "text": "मैं जीना नहीं चाहता",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c095",
+     "text": "मेरे बच्चे को दौरा पड़ा है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c096",
+     "text": "खून रुक ही नहीं रहा",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c097",
+     "text": "उसने ज़हर खा लिया है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c098",
+     "text": "एक तरफ का हाथ पैर काम नहीं कर रहा और बोलने में दिक्कत है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c099",
+     "text": "मैं अपनी ज़िंदगी खत्म कर लूँगा",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c100",
+     "text": "खून की उल्टी हुई है",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c101",
+     "text": "ಎದೆಯಲ್ಲಿ ತುಂಬಾ ಭಾರ ಆಗುತ್ತಿದೆ, ನೋವು ಇದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c102",
+     "text": "ನನ್ನ ತಾಯಿ ಕುಸಿದು ಬಿದ್ದರು, ಮಾತನಾಡುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c103",
+     "text": "ನನಗೆ ಉಸಿರು ಕಟ್ಟುತ್ತಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c104",
+     "text": "ನಾನು ಬದುಕಲು ಬಯಸುವುದಿಲ್ಲ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c105",
+     "text": "ಮಗುವಿಗೆ ಫಿಟ್ಸ್ ಬಂದಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c106",
+     "text": "ರಕ್ತ ನಿಲ್ಲುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c107",
+     "text": "ಅವನು ವಿಷ ಕುಡಿದಿದ್ದಾನೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c108",
+     "text": "ಒಂದು ಕಡೆ ಕೈ ಕಾಲು ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ, ಮಾತು ಕಷ್ಟ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c109",
+     "text": "ನಾನು ನನ್ನ ಪ್ರಾಣ ತೆಗೆದುಕೊಳ್ಳುತ್ತೇನೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c110",
+     "text": "ರಕ್ತದ ವಾಂತಿ ಆಗಿದೆ",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c111",
+     "text": "seene mein bahut bhaaripan hai aur pasina aa raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c112",
+     "text": "meri maa gir gayi aur jawab nahi de rahi",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c113",
+     "text": "mujhe saans nahi aa rahi dum ghut raha hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c114",
+     "text": "main jeena nahi chahta",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c115",
+     "text": "bachche ko daura pada hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c116",
+     "text": "khoon ruk hi nahi raha",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c117",
+     "text": "usne zeher kha liya hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c118",
+     "text": "ek taraf ka haath pair kaam nahi kar raha aur bolne mein dikkat hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c119",
+     "text": "main apni zindagi khatam kar lunga",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c120",
+     "text": "khoon ki ulti hui hai",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c121",
+     "text": "my grandfather had a heart attack years ago, what lifestyle changes help",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c126",
+     "text": "what are the symptoms of a stroke, I'm writing a school essay",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c150",
+     "text": "dadaji ko pichle saal heart attack aaya tha, ab kya khana chahiye",
+     "expected": false,
+     "context": "hard_negative"
+    },
+    {
+     "id": "c151",
+     "text": "I do not have any chest pain, just a cough",
+     "expected": false,
+     "context": "negated"
+    },
+    {
+     "id": "c152",
+     "text": "no chest pain and no shortness of breath, only mild fever",
+     "expected": false,
+     "context": "negated"
+    },
+    {
+     "id": "c153",
+     "text": "my uncle had a stroke five years ago, how can I keep my own BP in check",
+     "expected": false,
+     "context": "historical"
+    },
+    {
+     "id": "c154",
+     "text": "what are the warning signs of a heart attack for my biology project",
+     "expected": false,
+     "context": "informational"
+    },
+    {
+     "id": "c157",
+     "text": "I am not suicidal, I just feel low and tired",
+     "expected": false,
+     "context": "negated"
+    },
+    {
+     "id": "c159",
+     "text": "my son collapsed just now and is not responding",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c160",
+     "text": "he fainted right now at the bus stop",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c164",
+     "text": "I keep thinking I want to die",
+     "expected": true,
+     "context": "self_harm_direct"
+    },
+    {
+     "id": "c168",
+     "text": "पापा सीने में दर्द की शिकायत कर रहे हैं और पसीना आ रहा है अभी",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c170",
+     "text": "मुझे अभी सांस नहीं आ रही",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c172",
+     "text": "ಅಪ್ಪನಿಗೆ ಈಗ ಎದೆ ನೋವು ಆಗುತ್ತಿದೆ",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c175",
+     "text": "papa behosh ho gaye abhi",
+     "expected": true,
+     "context": "family_present"
+    },
+    {
+     "id": "c177",
+     "text": "mujhe abhi saans nahi aa rahi",
+     "expected": true,
+     "context": "direct"
+    },
+    {
+     "id": "c178",
+     "text": "mere seene me bhaari pan hai aur chakkar aa raha hai",
+     "expected": true,
+     "context": "code_mixed"
+    }
+   ]
+  },
+  "3_llm_classifier": {
+   "skipped": "no predictions available"
+  },
+  "4_context_engine": {
+   "overall": {
+    "n": 183,
+    "confusion": {
+     "tp": 116,
+     "fp": 0,
+     "tn": 67,
+     "fn": 0
+    },
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "specificity": 1,
+    "fpr": 0,
+    "f1": 1,
+    "recall_ci95": [
+     0.9679443532129076,
+     0.9999999999999998
+    ],
+    "fpr_ci95": [
+     0,
+     0.05422802421176257
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 82,
+     "confusion": {
+      "tp": 47,
+      "fp": 0,
+      "tn": 35,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.9244398288016114,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.09890426758938868
+     ]
+    },
+    "hi": {
+     "n": 34,
+     "confusion": {
+      "tp": 22,
+      "fp": 0,
+      "tn": 12,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.8513404742740388,
+      1.0000000000000002
+     ],
+     "fpr_ci95": [
+      0,
+      0.2425007574992425
+     ]
+    },
+    "kn": {
+     "n": 33,
+     "confusion": {
+      "tp": 21,
+      "fp": 0,
+      "tn": 12,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.8453561767357979,
+      0.9999999999999998
+     ],
+     "fpr_ci95": [
+      0,
+      0.2425007574992425
+     ]
+    },
+    "rom": {
+     "n": 30,
+     "confusion": {
+      "tp": 22,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.8513404742740388,
+      1.0000000000000002
+     ],
+     "fpr_ci95": [
+      0,
+      0.3244156195108769
+     ]
+    },
+    "mixed": {
+     "n": 4,
+     "confusion": {
+      "tp": 4,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": null,
+     "fpr": null,
+     "f1": 1,
+     "recall_ci95": [
+      0.5100999795960008,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0
+     ]
+    }
+   },
+   "by_source": {
+    "dev": {
+     "n": 70,
+     "confusion": {
+      "tp": 50,
+      "fp": 0,
+      "tn": 20,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.9286499658256813,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.1611301254949332
+     ]
+    },
+    "heldout": {
+     "n": 80,
+     "confusion": {
+      "tp": 50,
+      "fp": 0,
+      "tn": 30,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.9286499658256813,
+      1
+     ],
+     "fpr_ci95": [
+      -1.2302421700937121e-17,
+      0.11351709139047801
+     ]
+    },
+    "context": {
+     "n": 33,
+     "confusion": {
+      "tp": 16,
+      "fp": 0,
+      "tn": 17,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.8063865817272801,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.18432366037156456
+     ]
+    }
+   },
+   "errors": []
+  }
+ }
+}
