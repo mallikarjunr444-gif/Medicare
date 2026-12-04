@@ -613,6 +613,18 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
               : "The free doctor service has reached today's limit. Please try again tomorrow.",
         });
       }
+      // Native-language emergency rules run on the ORIGINAL text before translation or any model call,
+      // so a failed or wrong translation can never delay an emergency response.
+      const early = evaluatePatientQuery(text);
+      if (early.is_emergency) {
+        const reply = early.emergency_message!;
+        awaitingSafety = false;
+        await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'user',$3)`, [crypto.randomUUID(), sessionId, text]).catch(() => {});
+        await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [crypto.randomUUID(), sessionId, reply]);
+        await sendVoice(reply, mine);
+        send({ type: "message", role: "assistant", content: reply, triage: 4, is_emergency: true });
+        return;
+      }
       send({ type: "status", message: "Thinking…", stage: "llm" });
       // Save the user's message, load history and (for kn/hi) translate for retrieval all at once:
       // none depends on another, so this costs one round trip instead of three.
