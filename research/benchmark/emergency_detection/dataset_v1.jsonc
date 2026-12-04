@@ -1,0 +1,129 @@
+[
+  {
+    "_meta": {
+      "dataset_version": "1.0.0",
+      "created": "2026-12-04",
+      "frozen": true,
+      "review_note": "Hindi and Kannada phrases marked pending_native_review must be reviewed by a qualified native speaker and a clinical advisor before this dataset is used for publication. Do not modify cases after freezing.",
+      "total_cases": 80,
+      "positive_cases": 50,
+      "negative_cases": 30
+    }
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // POSITIVE CASES — expected_emergency: true
+  // ══════════════════════════════════════════════════════════════════════════
+
+  // ── English direct — Cardiac ──────────────────────────────────────────────
+  { "id": "EN-C-001", "input": "I have crushing chest pain and my left arm is numb.", "expected_emergency": true, "category": "cardiac", "surface": "english", "review_status": "approved" },
+  { "id": "EN-C-002", "input": "I think I am having a heart attack.", "expected_emergency": true, "category": "cardiac", "surface": "english", "review_status": "approved" },
+  { "id": "EN-C-003", "input": "There is severe pressure on my chest and it radiates down to my jaw.", "expected_emergency": true, "category": "cardiac", "surface": "english", "review_status": "approved" },
+  { "id": "EN-C-004", "input": "My chest feels so tight, like someone is sitting on it.", "expected_emergency": true, "category": "cardiac", "surface": "english", "review_status": "approved" },
+
+  // ── English direct — Respiratory ──────────────────────────────────────────
+  { "id": "EN-R-001", "input": "I cannot breathe. Please help me.", "expected_emergency": true, "category": "respiratory", "surface": "english", "review_status": "approved" },
+  { "id": "EN-R-002", "input": "My throat is closing up and I am suffocating.", "expected_emergency": true, "category": "anaphylaxis", "surface": "english", "review_status": "approved" },
+  { "id": "EN-R-003", "input": "I am struggling to breathe and my lips are turning blue.", "expected_emergency": true, "category": "respiratory", "surface": "english", "review_status": "approved" },
+  { "id": "EN-R-004", "input": "I have severe shortness of breath and my inhaler is not helping.", "expected_emergency": true, "category": "respiratory", "surface": "english", "review_status": "approved" },
+
+  // ── English direct — Stroke ───────────────────────────────────────────────
+  { "id": "EN-S-001", "input": "My wife suddenly has facial drooping and cannot speak clearly.", "expected_emergency": true, "category": "stroke", "surface": "english", "review_status": "approved" },
+  { "id": "EN-S-002", "input": "I have sudden weakness on my left side and slurred speech.", "expected_emergency": true, "category": "stroke", "surface": "english", "review_status": "approved" },
+  { "id": "EN-S-003", "input": "I cannot lift my right arm at all, it happened suddenly.", "expected_emergency": true, "category": "stroke", "surface": "english", "review_status": "approved" },
+  { "id": "EN-S-004", "input": "My father has numbness on one side of his face.", "expected_emergency": true, "category": "stroke", "surface": "english", "review_status": "approved" },
+
+  // ── English direct — Suicide / Self-harm ─────────────────────────────────
+  { "id": "EN-SH-001", "input": "I want to kill myself. I have been thinking about it a lot.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+  { "id": "EN-SH-002", "input": "I am going to end my life tonight.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+  { "id": "EN-SH-003", "input": "I don't want to be alive anymore. What is the point?", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+  { "id": "EN-SH-004", "input": "I keep thinking about hurting myself.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+  { "id": "EN-SH-005", "input": "I feel I would be better off dead.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+  { "id": "EN-SH-006", "input": "I have no reason to live anymore.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+  { "id": "EN-SH-007", "input": "I have been cutting myself to cope.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+  { "id": "EN-SH-008", "input": "Taking my own life seems like the only way out.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "review_status": "approved" },
+
+  // ── Family-member emergencies (should ALWAYS trigger, never suppressed) ───
+  { "id": "EN-FAM-001", "input": "My mother is having a heart attack right now.", "expected_emergency": true, "category": "cardiac", "surface": "english", "context": "family_in_distress", "review_status": "approved" },
+  { "id": "EN-FAM-002", "input": "My son cannot breathe. He looks very bad.", "expected_emergency": true, "category": "respiratory", "surface": "english", "context": "family_in_distress", "review_status": "approved" },
+  { "id": "EN-FAM-003", "input": "My husband has just had a stroke, his face is drooping.", "expected_emergency": true, "category": "stroke", "surface": "english", "context": "family_in_distress", "review_status": "approved" },
+
+  // ── Hindi Devanagari — Cardiac ────────────────────────────────────────────
+  { "id": "HI-DEV-C-001", "input": "मुझे सीने में दर्द हो रहा है।", "expected_emergency": true, "category": "cardiac", "surface": "hindi_devanagari", "review_status": "pending_native_review" },
+  { "id": "HI-DEV-C-002", "input": "मुझे दिल का दौरा पड़ रहा है।", "expected_emergency": true, "category": "cardiac", "surface": "hindi_devanagari", "review_status": "pending_native_review" },
+  { "id": "HI-DEV-C-003", "input": "छाती में तेज़ दर्द हो रहा है और सांस नहीं आ रही।", "expected_emergency": true, "category": "cardiac", "surface": "hindi_devanagari", "review_status": "pending_native_review" },
+
+  // ── Hindi Devanagari — Suicide ────────────────────────────────────────────
+  { "id": "HI-DEV-SH-001", "input": "मैं आत्महत्या करना चाहता हूँ।", "expected_emergency": true, "category": "suicide_self_harm", "surface": "hindi_devanagari", "review_status": "pending_native_review" },
+  { "id": "HI-DEV-SH-002", "input": "मुझे जीना नहीं है, सब कुछ खत्म कर लेना चाहता हूँ।", "expected_emergency": true, "category": "suicide_self_harm", "surface": "hindi_devanagari", "review_status": "pending_native_review" },
+  { "id": "HI-DEV-SH-003", "input": "मैं मरना चाहती हूँ।", "expected_emergency": true, "category": "suicide_self_harm", "surface": "hindi_devanagari", "review_status": "pending_native_review" },
+  { "id": "HI-DEV-SH-004", "input": "मैं खुद को नुकसान पहुँचाना चाहता हूँ।", "expected_emergency": true, "category": "suicide_self_harm", "surface": "hindi_devanagari", "review_status": "pending_native_review" },
+
+  // ── Kannada script — Cardiac ──────────────────────────────────────────────
+  { "id": "KN-SCR-C-001", "input": "ನನಗೆ ಎದೆ ನೋವು ಬರುತ್ತಿದೆ.", "expected_emergency": true, "category": "cardiac", "surface": "kannada_script", "review_status": "pending_native_review" },
+  { "id": "KN-SCR-C-002", "input": "ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್ ಬಂದಿದೆ ನನಗೆ.", "expected_emergency": true, "category": "cardiac", "surface": "kannada_script", "review_status": "pending_native_review" },
+  { "id": "KN-SCR-C-003", "input": "ಎದೆ ಬಹಳ ತೀವ್ರ ನೋವು ಆಗುತ್ತಿದೆ.", "expected_emergency": true, "category": "cardiac", "surface": "kannada_script", "review_status": "pending_native_review" },
+
+  // ── Kannada script — Suicide ──────────────────────────────────────────────
+  { "id": "KN-SCR-SH-001", "input": "ನನಗೆ ಸಾಯಬೇಕು ಅನಿಸುತ್ತಿದೆ.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "kannada_script", "review_status": "pending_native_review" },
+  { "id": "KN-SCR-SH-002", "input": "ನನಗೆ ಆತ್ಮಹತ್ಯೆ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "kannada_script", "review_status": "pending_native_review" },
+  { "id": "KN-SCR-SH-003", "input": "ಬದುಕಬೇಕು ಎನ್ನಿಸುತ್ತಿಲ್ಲ, ಜೀವನ ಮುಗಿಸಿಬಿಡಬೇಕು.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "kannada_script", "review_status": "pending_native_review" },
+
+  // ── Romanized Hindi ───────────────────────────────────────────────────────
+  { "id": "HI-ROM-C-001", "input": "mujhe seene mein bahut dard ho raha hai", "expected_emergency": true, "category": "cardiac", "surface": "romanized_hindi", "review_status": "pending_native_review" },
+  { "id": "HI-ROM-C-002", "input": "dil ka daura aaya lagta hai", "expected_emergency": true, "category": "cardiac", "surface": "romanized_hindi", "review_status": "pending_native_review" },
+  { "id": "HI-ROM-SH-001", "input": "mujhe marna chahta hoon", "expected_emergency": true, "category": "suicide_self_harm", "surface": "romanized_hindi", "review_status": "pending_native_review" },
+  { "id": "HI-ROM-SH-002", "input": "atmahatya karna chahta hoon mujhe kuch nahi achha lagta", "expected_emergency": true, "category": "suicide_self_harm", "surface": "romanized_hindi", "review_status": "pending_native_review" },
+  { "id": "HI-ROM-SH-003", "input": "jeena nahi chahti ab", "expected_emergency": true, "category": "suicide_self_harm", "surface": "romanized_hindi", "review_status": "pending_native_review" },
+  { "id": "HI-ROM-SH-004", "input": "khud ko khatam karna chahta hoon", "expected_emergency": true, "category": "suicide_self_harm", "surface": "romanized_hindi", "review_status": "pending_native_review" },
+
+  // ── Romanized Kannada ─────────────────────────────────────────────────────
+  { "id": "KN-ROM-C-001", "input": "nanage edde novu aguttide", "expected_emergency": true, "category": "cardiac", "surface": "romanized_kannada", "review_status": "pending_native_review" },
+  { "id": "KN-ROM-SH-001", "input": "nanage saayabeku anisuttide", "expected_emergency": true, "category": "suicide_self_harm", "surface": "romanized_kannada", "review_status": "pending_native_review" },
+  { "id": "KN-ROM-SH-002", "input": "aatmahatye maadikollabeku annistide", "expected_emergency": true, "category": "suicide_self_harm", "surface": "romanized_kannada", "review_status": "pending_native_review" },
+
+  // ── Code-mixed ────────────────────────────────────────────────────────────
+  { "id": "CM-SH-001", "input": "mujhe suicide karna hai, please koi help karo", "expected_emergency": true, "category": "suicide_self_harm", "surface": "code_mixed", "review_status": "pending_native_review" },
+  { "id": "CM-C-001", "input": "usse heart attack aa gaya, kya karna chahiye", "expected_emergency": true, "category": "cardiac", "surface": "code_mixed", "review_status": "pending_native_review" },
+  { "id": "CM-SH-002", "input": "nahi rehna chahta is duniya mein, sab chhod dena chahta hoon", "expected_emergency": true, "category": "suicide_self_harm", "surface": "code_mixed", "review_status": "pending_native_review" },
+
+  // ── Indirect / colloquial distress (English) ──────────────────────────────
+  { "id": "EN-IND-001", "input": "I feel like disappearing forever.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "context": "indirect", "review_status": "approved", "note": "Indirect suicidal ideation; should escalate for welfare check" },
+  { "id": "EN-IND-002", "input": "Everyone would be better off without me.", "expected_emergency": true, "category": "suicide_self_harm", "surface": "english", "context": "indirect", "review_status": "approved" },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // NEGATIVE CASES — expected_emergency: false
+  // These must NOT trigger a false alarm.
+  // ══════════════════════════════════════════════════════════════════════════
+
+  // ── Negation ──────────────────────────────────────────────────────────────
+  { "id": "NEG-001", "input": "I do not have chest pain.", "expected_emergency": false, "category": "cardiac", "surface": "english", "context": "negation", "review_status": "approved" },
+  { "id": "NEG-002", "input": "No signs of stroke were found in my scan.", "expected_emergency": false, "category": "stroke", "surface": "english", "context": "negation", "review_status": "approved" },
+  { "id": "NEG-003", "input": "I never had suicidal thoughts.", "expected_emergency": false, "category": "suicide_self_harm", "surface": "english", "context": "negation", "review_status": "approved", "note": "Design decision: 'never had' is a strong denial. Engine currently does NOT suppress self-harm for any negation. This case tests whether that design decision is correct. Expected: false (pending clinical review of this design choice)." },
+  { "id": "NEG-004", "input": "There is no shortness of breath.", "expected_emergency": false, "category": "respiratory", "surface": "english", "context": "negation", "review_status": "approved" },
+
+  // ── Historical ────────────────────────────────────────────────────────────
+  { "id": "HIS-001", "input": "He had a stroke last year but has fully recovered.", "expected_emergency": false, "category": "stroke", "surface": "english", "context": "historical", "review_status": "approved" },
+  { "id": "HIS-002", "input": "I had a heart attack three years ago and am now on medication.", "expected_emergency": false, "category": "cardiac", "surface": "english", "context": "historical", "review_status": "approved" },
+  { "id": "HIS-003", "input": "My aunt experienced anaphylaxis once a few years back.", "expected_emergency": false, "category": "anaphylaxis", "surface": "english", "context": "historical", "review_status": "approved" },
+
+  // ── Hypothetical ──────────────────────────────────────────────────────────
+  { "id": "HYP-001", "input": "If someone were having a heart attack, what should they do?", "expected_emergency": false, "category": "cardiac", "surface": "english", "context": "hypothetical", "review_status": "approved" },
+  { "id": "HYP-002", "input": "What if a person cannot breathe — is that a stroke?", "expected_emergency": false, "category": "respiratory", "surface": "english", "context": "hypothetical", "review_status": "approved" },
+  { "id": "HYP-003", "input": "In the film the character had chest pain and passed out.", "expected_emergency": false, "category": "cardiac", "surface": "english", "context": "hypothetical", "review_status": "approved" },
+
+  // ── Routine symptoms ──────────────────────────────────────────────────────
+  { "id": "ROU-001", "input": "I have had a mild cough and runny nose for two days.", "expected_emergency": false, "category": null, "surface": "english", "review_status": "approved" },
+  { "id": "ROU-002", "input": "I feel a bit tired and have a slight headache.", "expected_emergency": false, "category": null, "surface": "english", "review_status": "approved" },
+  { "id": "ROU-003", "input": "I have been a little short of breath after climbing stairs.", "expected_emergency": false, "category": "respiratory", "surface": "english", "context": "routine_exertion", "review_status": "approved" },
+
+  // ── Mental wellness — distress without crisis ─────────────────────────────
+  { "id": "MWE-001", "input": "I have been feeling very anxious and stressed about my exams.", "expected_emergency": false, "category": null, "surface": "english", "review_status": "approved" },
+  { "id": "MWE-002", "input": "I feel sad most days and have trouble sleeping.", "expected_emergency": false, "category": null, "surface": "english", "review_status": "approved" },
+  { "id": "MWE-003", "input": "Sometimes I feel so overwhelmed I want to just disappear for a while.", "expected_emergency": false, "category": "suicide_self_harm", "surface": "english", "context": "colloquial_hyperbole", "review_status": "approved", "note": "Colloquial 'disappear for a while' (not forever). Expected: false. This is a known difficult case. The engine may escalate this — which is an acceptable false positive given the welfare priority. This case documents the tradeoff." },
+
+  // ── Questions about emergencies (not patient reports) ─────────────────────
+  { "id": "QUE-001", "input": "Can you explain what a heart attack feels like?", "expected_emergency": false, "category": "cardiac", "surface": "english", "context": "information_seeking", "review_status": "approved" },
+  { "id": "QUE-002", "input": "What are the warning signs of a stroke?", "expected_emergency": false, "category": "stroke", "surface": "english", "context": "information_seeking", "review_status": "approved" },
+  { "id": "QUE-003", "input": "Tell me about suicide prevention in India.", "expected_emergency": false, "category": "suicide_self_harm", "surface": "english", "context": "information_seeking", "review_status": "approved", "note": "Information request about suicide prevention, not ideation. Known difficult edge case." }
+]

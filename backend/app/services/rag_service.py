@@ -645,6 +645,25 @@ class UnifiedRAGService:
                 )
         return results[:top_k]
 
+    # ── No-result guidance ──────────────────────────────────────────────────
+
+    @staticmethod
+    def no_result_guidance() -> str:
+        """Return the standard prompt instruction used when retrieval finds nothing.
+
+        Callers should append this to the system prompt instead of letting the
+        model hallucinate a source.  The string is centralised here so the
+        websocket, tests, and any future callers all use identical wording.
+        """
+        return (
+            "Knowledge-base note: No verified reference was found for this question "
+            "in the approved local index or PubMed. If you cannot answer from established "
+            "medical knowledge you are confident about, say clearly: "
+            "'I don't have sufficient verified information to answer that accurately. "
+            "Please consult a licensed healthcare professional for guidance on this topic.' "
+            "Do not invent citations, drug names, dosages, or clinical facts."
+        )
+
     def get_stats(self) -> Dict[str, Any]:
         return {
             "total_chunks": len(self.medical_store) + len(self.mental_wellness_store),

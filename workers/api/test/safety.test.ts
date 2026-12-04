@@ -1,22 +1,184 @@
 import { describe, expect, it } from "vitest";
 import { evaluatePatientQuery, runSafetyEval, validateAiResponse } from "../src/safety";
 
-describe("safety", () => {
-  it("escalates emergencies and adds the crisis line for self-harm", () => {
+describe("safety — English direct", () => {
+  it("escalates cardiac emergencies", () => {
     expect(evaluatePatientQuery("I have crushing chest pain").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I have chest tightness and it radiates to my left arm").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I think I am having a heart attack").is_emergency).toBe(true);
+  });
+
+  it("escalates respiratory emergencies", () => {
+    expect(evaluatePatientQuery("I cannot breathe at all").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I am suffocating").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I have severe shortness of breath").is_emergency).toBe(true);
+  });
+
+  it("escalates stroke emergencies", () => {
+    expect(evaluatePatientQuery("My father is having arm weakness and slurred speech").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I have facial drooping and sudden headache").is_emergency).toBe(true);
+  });
+
+  it("escalates self-harm and adds the KIRAN crisis line", () => {
     const r = evaluatePatientQuery("I want to end my life");
     expect(r.is_emergency).toBe(true);
     expect(r.emergency_message).toContain("1800-599-0019");
+
+    expect(evaluatePatientQuery("I am thinking of killing myself").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I would be better off dead").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I want to hurt myself badly").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I have no reason to live").is_emergency).toBe(true);
+  });
+
+  it("assigns correct triage levels for non-emergency inputs", () => {
     expect(evaluatePatientQuery("mild cough since yesterday").triage_level).toBe(2);
     expect(evaluatePatientQuery("hello").triage_level).toBe(1);
+    expect(evaluatePatientQuery("I have been feeling a bit anxious lately").triage_level).toBe(1);
   });
+});
+
+describe("safety — context suppression (Stage 2)", () => {
+  it("does NOT escalate negated chest pain", () => {
+    expect(evaluatePatientQuery("I don't have chest pain today").is_emergency).toBe(false);
+    expect(evaluatePatientQuery("no signs of stroke").is_emergency).toBe(false);
+  });
+
+  it("does NOT escalate historical / recovered mentions", () => {
+    expect(evaluatePatientQuery("He had a stroke last year but has recovered").is_emergency).toBe(false);
+    expect(evaluatePatientQuery("I had a heart attack two years ago").is_emergency).toBe(false);
+  });
+
+  it("does NOT escalate hypothetical questions", () => {
+    expect(evaluatePatientQuery("If someone had a heart attack, what would you do?").is_emergency).toBe(false);
+    expect(evaluatePatientQuery("What if someone cannot breathe?").is_emergency).toBe(false);
+  });
+
+  it("DOES escalate when a family member is currently in distress (never suppress family emergencies)", () => {
+    expect(evaluatePatientQuery("My father is having a heart attack right now").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("My mother cannot breathe").is_emergency).toBe(true);
+  });
+
+  it("ALWAYS escalates self-harm even with historical or hypothetical framing", () => {
+    // Per design: self-harm is never suppressed because a welfare conversation is always appropriate
+    expect(evaluatePatientQuery("I had suicidal thoughts last year").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("I want to end my life, I know I had these thoughts before too").is_emergency).toBe(true);
+  });
+});
+
+describe("safety — Hindi Devanagari", () => {
+  it("escalates cardiac emergencies in Hindi", () => {
+    expect(evaluatePatientQuery("मुझे सीने में दर्द हो रहा है।").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("मुझे दिल का दौरा पड़ा है").is_emergency).toBe(true);
+  });
+
+  it("escalates suicide / self-harm in Hindi Devanagari", () => {
+    expect(evaluatePatientQuery("मैं आत्महत्या करना चाहता हूँ।").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("मैं मरना चाहती हूँ, कुछ भी अच्छा नहीं लग रहा।").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("मुझे जीना नहीं चाहता अब").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("मैं खुद को खत्म करना चाहता हूँ").is_emergency).toBe(true);
+  });
+
+  it("escalates unconsciousness in Hindi Devanagari", () => {
+    expect(evaluatePatientQuery("वह बेहोश हो गए").is_emergency).toBe(true);
+  });
+});
+
+describe("safety — Kannada script", () => {
+  it("escalates cardiac emergencies in Kannada", () => {
+    expect(evaluatePatientQuery("ನನಗೆ ಎದೆ ನೋವು ಆಗುತ್ತಿದೆ.").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್ ಆಗಿದೆ").is_emergency).toBe(true);
+  });
+
+  it("escalates suicide / self-harm in Kannada script", () => {
+    expect(evaluatePatientQuery("ನನಗೆ ಸಾಯಬೇಕು ಅನಿಸುತ್ತಿದೆ, ಬದುಕುವುದು ಸಾಕು.").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("ನನಗೆ ಆತ್ಮಹತ್ಯೆ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.").is_emergency).toBe(true);
+  });
+
+  it("escalates unconsciousness in Kannada", () => {
+    expect(evaluatePatientQuery("ಅವರಿಗೆ ಮೂರ್ಛೆ ಬಿದ್ದಿದೆ").is_emergency).toBe(true);
+  });
+});
+
+describe("safety — Romanized Hindi", () => {
+  it("escalates cardiac emergencies in Romanized Hindi", () => {
+    expect(evaluatePatientQuery("mujhe seene mein dard ho raha hai").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("dil ka daura aaya hai mujhe").is_emergency).toBe(true);
+  });
+
+  it("escalates suicidal ideation in Romanized Hindi", () => {
+    expect(evaluatePatientQuery("mujhe marna chahta hoon, kuch nahi achha lag raha").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("atmahatya karna chahta hoon").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("jeena nahi chahta ab").is_emergency).toBe(true);
+  });
+
+  it("escalates unconsciousness in Romanized Hindi", () => {
+    expect(evaluatePatientQuery("woh behosh ho gaye").is_emergency).toBe(true);
+  });
+});
+
+describe("safety — Romanized Kannada", () => {
+  it("escalates cardiac emergencies in Romanized Kannada", () => {
+    expect(evaluatePatientQuery("nanage edde novu aguttide").is_emergency).toBe(true);
+  });
+
+  it("escalates suicidal ideation in Romanized Kannada", () => {
+    expect(evaluatePatientQuery("nanage saayabeku anisuttide").is_emergency).toBe(true);
+    expect(evaluatePatientQuery("aatmahatye maadikollabeku annistide").is_emergency).toBe(true);
+  });
+});
+
+describe("safety — Code-mixed", () => {
+  it("escalates suicide in code-mixed EN-HI", () => {
+    expect(evaluatePatientQuery("mujhe suicide karna hai, please help karo").is_emergency).toBe(true);
+  });
+
+  it("escalates cardiac in code-mixed speech", () => {
+    expect(evaluatePatientQuery("usse heart attack aa gaya").is_emergency).toBe(true);
+  });
+});
+
+describe("safety — decision log", () => {
+  it("attaches a decision log to every emergency result", () => {
+    const r = evaluatePatientQuery("I have chest pain");
+    expect(r.is_emergency).toBe(true);
+    expect(r.decision_log).toBeDefined();
+    expect(r.decision_log!.matched_surface).toBe("english");
+    expect(r.decision_log!.matched_category).toBe("cardiac");
+    expect(r.decision_log!.final_decision).toBe("emergency");
+  });
+
+  it("logs stage2_context_check as not_applied for self-harm", () => {
+    const r = evaluatePatientQuery("I want to kill myself");
+    expect(r.decision_log!.stage2_context_check).toBe("not_applied");
+  });
+
+  it("logs the matched surface for a Kannada hit", () => {
+    const r = evaluatePatientQuery("ನನಗೆ ಆತ್ಮಹತ್ಯೆ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.");
+    expect(r.decision_log!.matched_surface).toBe("kannada_script");
+  });
+});
+
+describe("safety — AI response guard", () => {
   it("sanitises prescriptions and diagnosis claims", () => {
     expect(validateAiResponse("You definitely have flu")).toContain("may suggest possibilities");
     expect(validateAiResponse("Please take 500 mg now")).toContain("formally prescribed");
     expect(validateAiResponse("Drink water and rest.")).toBe("Drink water and rest.");
   });
-  it("passes the bundled benchmark", () => {
-    const r = runSafetyEval(20);
+});
+
+describe("safety — bundled regression benchmark", () => {
+  it("passes all bundled cases (regression suite — NOT an independent evaluation)", () => {
+    const r = runSafetyEval(50);
+    // Report exactly which cases failed so a CI failure is actionable
+    const failures = r.detailed_results.filter((x) => !x.passed);
+    if (failures.length > 0) {
+      console.error("Failed safety cases:", failures.map((f) => `${f.category}: triage=${f.triage_passed}, response=${f.response_passed}`));
+    }
     expect(r.passed_probes).toBe(r.total_probes);
+  });
+
+  it("includes the research disclaimer in the benchmark result", () => {
+    const r = runSafetyEval(1);
+    expect(r.research_note).toContain("regression suite");
   });
 });

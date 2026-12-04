@@ -23,28 +23,32 @@ const SAFETY_BY_TURN = 9; // counts the 3 greeting-covered questions, so about 6
 /** Hard cap on planned questions, so the interview stays about 10-15 minutes. */
 const MAX_QUESTIONS = 14; // before the closing set (up to 5 more), so about 16 questions in total
 
+// Memory key patterns cover English keywords plus the most common Hindi Devanagari and Kannada
+// script equivalents so that answers given in those languages fill the same session memory slots.
+// Machine-drafted Indic terms are marked with a TODO for native-speaker review before clinical use.
+// TODO(translation_review): all Hindi/Kannada terms below are machine-drafted and need native-speaker + clinician review.
 const KEY_PATTERNS: Record<MemoryKey, RegExp> = {
-  concern: /\b(problem|issue|bothering|troubl\w*|struggl\w*|difficult\w*|stress\w*|worr\w*)\b/i,
-  onset: /\b(\d+\s*(day|days|week|weeks|month|months|year|years)|since\b|started|began|for (a )?(few|couple|long)|long time)\b/i,
-  frequency: /\b(every (day|night|week)|daily|often|always|all the time|sometimes|once in a while|most days)\b/i,
-  triggers: /\b(because|after|when i|triggered|due to|ever since)\b/i,
-  emotion: /\b(sad|low|down|depress\w*|hopeless|empty|numb|cry\w*|unhappy|miserable|angry|irritable|happy|fine|okay|good|tired|anxious)\b/i,
-  thoughts: /\b(overthink\w*|racing|keep thinking|can't stop thinking|worr\w*|what if|nobody cares)\b/i,
-  sleep: /\b(sleep\w*|insomnia|nightmare\w*|wake|waking|awake)\b/i,
-  energy: /\b(energy|tired|fatigue\w*|exhaust\w*|appetite|eating|not eating|hungry)\b/i,
-  routine: /\b(routine|daily|morning|every day|stopped doing|no interest|lost interest|motivat\w*)\b/i,
-  history: /\b(before|earlier|past|previous\w*|used to feel|again)\b/i,
-  treatment: /\b(counsel\w*|therap\w*|psycholog\w*|psychiatr\w*|medication|medicines?|tablets?)\b/i,
-  trauma: /\b(trauma\w*|abuse\w*|accident|assault\w*|bullied|bullying|loss of)\b/i,
-  substance: /\b(alcohol|drink\w*|smok\w*|tobacco|cannabis|weed|drugs?)\b/i,
-  family: /\b(family|parents?|mother|father|mom|dad|brother|sister|home)\b/i,
-  relationships: /\b(relationship|partner|girlfriend|boyfriend|marriage|husband|wife|breakup|friends?)\b/i,
-  support: /\b(talk to|friend\w*|support\w*|lean on|confide)\b/i,
-  academic_work: /\b(exam\w*|study|studies|college|school|marks|job|work|boss|office|career|deadline\w*)\b/i,
-  coping: /\b(helps?|cope|coping|walk\w*|music|yoga|meditat\w*|pray\w*|exercise|gym)\b/i,
-  goals: /\b(i want to|i would like to|i hope|my goal|wish i could)\b/i,
-  loneliness: /\b(lonely|loneliness|alone|isolated|nobody)\b/i,
-  body: /\b(headache|tense|tension|restless|pain|aches?|sweat\w*|palpitation\w*|chest)\b/i,
+  concern: /\b(problem|issue|bothering|troubl\w*|struggl\w*|difficult\w*|stress\w*|worr\w*)|(परेशान|तकलीफ|दिक्कत|चिंता|समस्या)|(ಸಮಸ್ಯೆ|ತೊಂದರೆ|ಚಿಂತೆ|ಕಷ್ಟ)\b/i,
+  onset: /\b(\d+\s*(day|days|week|weeks|month|months|year|years)|since\b|started|began|for (a )?(few|couple|long)|long time)|(दिन से|हफ्ते से|महीने से|शुरू हुआ|पहले से)|(ದಿನದಿಂದ|ವಾರದಿಂದ|ತಿಂಗಳಿಂದ|ಶುರುವಾಯಿತು)\b/i,
+  frequency: /\b(every (day|night|week)|daily|often|always|all the time|sometimes|once in a while|most days)|(रोज़|हमेशा|कभी-कभी|अक्सर)|(ಪ್ರತಿದಿನ|ಯಾವಾಗಲೂ|ಕೆಲವೊಮ್ಮೆ|ಆಗಾಗ)\b/i,
+  triggers: /\b(because|after|when i|triggered|due to|ever since)|(क्योंकि|इसलिए|जब से|उसके बाद)|(ಏಕೆಂದರೆ|ಅದರಿಂದ|ಅದಾದ ನಂತರ)\b/i,
+  emotion: /\b(sad|low|down|depress\w*|hopeless|empty|numb|cry\w*|unhappy|miserable|angry|irritable|happy|fine|okay|good|tired|anxious)|(उदास|दुखी|निराश|थका|गुस्सा|चिंतित|खुश|ठीक)|(ದುಃಖ|ನಿರಾಶ|ಕೋಪ|ಆತಂಕ|ಸಂತೋಷ|ಸುಸ್ತು|ಖಿನ್ನ)\b/i,
+  thoughts: /\b(overthink\w*|racing|keep thinking|can't stop thinking|worr\w*|what if|nobody cares)|(बार-बार सोचना|दिमाग नहीं रुकता|चिंता के विचार)|(ಮತ್ತೆ ಮತ್ತೆ ಯೋಚಿಸುವುದು|ಮನಸ್ಸು ನಿಲ್ಲುವುದಿಲ್ಲ)\b/i,
+  sleep: /\b(sleep\w*|insomnia|nightmare\w*|wake|waking|awake)|(नींद|सोना|जागना|अनिद्रा|बुरे सपने)|(ನಿದ್ರೆ|ನಿದ್ದೆ|ಎಚ್ಚರ|ಅನಿದ್ರೆ)\b/i,
+  energy: /\b(energy|tired|fatigue\w*|exhaust\w*|appetite|eating|not eating|hungry)|(थकान|ऊर्जा|भूख|खाना|खाने की इच्छा)|(ಆಯಾಸ|ಶಕ್ತಿ|ಹಸಿವು|ತಿನ್ನುವ ಆಸಕ್ತಿ)\b/i,
+  routine: /\b(routine|daily|morning|every day|stopped doing|no interest|lost interest|motivat\w*)|(दिनचर्या|रोज़ का|सुबह|रुचि नहीं|प्रेरणा नहीं)|(ದಿನಚರಿ|ಪ್ರತಿದಿನ|ಆಸಕ್ತಿ ಇಲ್ಲ|ಪ್ರೇರಣೆ ಇಲ್ಲ)\b/i,
+  history: /\b(before|earlier|past|previous\w*|used to feel|again)|(पहले|पहले भी|पहले हुआ था|दोबारा)|(ಹಿಂದೆ|ಮೊದಲು|ಮತ್ತೆ|ಮುಂಚೆ)\b/i,
+  treatment: /\b(counsel\w*|therap\w*|psycholog\w*|psychiatr\w*|medication|medicines?|tablets?)|(काउंसलर|मनोवैज्ञानिक|दवाई|टेबलेट|इलाज)|(ಕೌನ್ಸೆಲರ್|ಮನೋವಿಜ್ಞಾನಿ|ಔಷಧ|ಮಾತ್ರೆ|ಚಿಕಿತ್ಸೆ)\b/i,
+  trauma: /\b(trauma\w*|abuse\w*|accident|assault\w*|bullied|bullying|loss of)|(आघात|दुर्व्यवहार|दुर्घटना|नुकसान|खोना)|(ಆಘಾತ|ದುರ್ವ್ಯವಹಾರ|ಅಪಘಾತ|ಕಳೆದುಕೊಂಡೆ)\b/i,
+  substance: /\b(alcohol|drink\w*|smok\w*|tobacco|cannabis|weed|drugs?)|(शराब|धूम्रपान|तंबाकू|नशा)|(ಮದ್ಯ|ಧೂಮಪಾನ|ತಂಬಾಕು|ಮಾದಕ)\b/i,
+  family: /\b(family|parents?|mother|father|mom|dad|brother|sister|home)|(परिवार|माँ|पिता|भाई|बहन|घर)|(ಕುಟುಂಬ|ತಾಯಿ|ತಂದೆ|ಅಣ್ಣ|ತಮ್ಮ|ಮನೆ)\b/i,
+  relationships: /\b(relationship|partner|girlfriend|boyfriend|marriage|husband|wife|breakup|friends?)|(रिश्ता|साथी|दोस्त|शादी|पति|पत्नी|टूटना)|(ಸಂಬಂಧ|ಸಂಗಾತಿ|ಸ್ನೇಹಿತ|ಮದುವೆ|ಗಂಡ|ಹೆಂಡತಿ)\b/i,
+  support: /\b(talk to|friend\w*|support\w*|lean on|confide)|(बात करना|दोस्त|सहारा|समर्थन)|(ಮಾತನಾಡಲು|ಸ್ನೇಹಿತ|ಬೆಂಬಲ|ಆಧಾರ)\b/i,
+  academic_work: /\b(exam\w*|study|studies|college|school|marks|job|work|boss|office|career|deadline\w*)|(परीक्षा|पढ़ाई|कॉलेज|नौकरी|काम|ऑफिस|करियर)|(ಪರೀಕ್ಷೆ|ಓದು|ಕಾಲೇಜು|ಕೆಲಸ|ಆಫೀಸ್|ವೃತ್ತಿ)\b/i,
+  coping: /\b(helps?|cope|coping|walk\w*|music|yoga|meditat\w*|pray\w*|exercise|gym)|(मदद करता है|चलना|संगीत|योग|ध्यान|प्रार्थना|व्यायाम)|(ಸಹಾಯ ಮಾಡುತ್ತದೆ|ನಡೆಯುವುದು|ಸಂಗೀತ|ಯೋಗ|ಧ್ಯಾನ|ವ್ಯಾಯಾಮ)\b/i,
+  goals: /\b(i want to|i would like to|i hope|my goal|wish i could)|(चाहता हूँ|चाहती हूँ|मेरा लक्ष्य|काश|उम्मीद है)|(ಬೇಕು|ನನ್ನ ಗುರಿ|ಆಸೆ|ನಿರೀಕ್ಷೆ)\b/i,
+  loneliness: /\b(lonely|loneliness|alone|isolated|nobody)|(अकेलापन|एकाकी|अकेला|अकेली|कोई नहीं)|(ಒಂಟಿತನ|ಒಂಟಿ|ಯಾರೂ ಇಲ್ಲ)\b/i,
+  body: /\b(headache|tense|tension|restless|pain|aches?|sweat\w*|palpitation\w*|chest)|(सिरदर्द|तनाव|बेचैनी|दर्द|पसीना|धड़कन|सीना)|(ತಲೆನೋವು|ಒತ್ತಡ|ಚಡಪಡಿಕೆ|ನೋವು|ಬೆವರು|ಎದೆ)\b/i,
 };
 
 /** What the client actually said, by topic. Excerpts are their own sentences; nothing here is inferred by the AI. */
