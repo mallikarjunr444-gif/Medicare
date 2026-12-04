@@ -5,5 +5,5 @@
 # no-op spans when the packages are absent or OTEL_ENABLED is false.
 opentelemetry-sdk>=1.27.0
 opentelemetry-exporter-otlp-proto-grpc>=1.27.0
-opentelemetry-instrumentation-fastapi>=0.48b0
+opentelemetry-instrumentation-fastapi>=0.66b3
 opentelemetry-instrumentation-sqlalchemy>=0.48b0
