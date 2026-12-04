@@ -106,7 +106,7 @@ ffmpeg-python==0.2.0
 
 # Celery
 celery==5.7.0
-flower==2.0.1
+flower==2.2.0
 
 # Monitoring & Logging
 prometheus-client==0.26.0
