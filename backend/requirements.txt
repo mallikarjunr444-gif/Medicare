@@ -91,7 +91,7 @@ faster-whisper>=1.0.0
 # Edge TTS — free Microsoft neural voices; the default path when Chatterbox is
 # not installed (no API key, no GPU). gTTS remains the last resort.
 edge-tts>=6.1.0
-gtts==2.5.1
+gtts==2.5.4
 pydub==0.25.1
 
 # Avatar Animation
