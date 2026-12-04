@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import dynamic from 'next/dynamic'
-import { Activity, FileText, Pill, ShieldAlert } from 'lucide-react'
+import { Activity, Brain, FileText, Pill, ShieldAlert } from 'lucide-react'
 import { MotionButton } from '@/components/ui/motion-button'
 import { TextWordCarousel } from '@/components/ui/text-word-carousel'
 import { TiltSpotlightCard } from '@/components/ui/tilt-spotlight-card'
@@ -121,7 +121,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           </span>
         </h1>
         <p className="mx-auto mt-5 max-w-[640px] text-[19px] leading-[1.3] text-[#6e6e73] sm:text-[24px]">
-          Share a symptom or a report and get clear, preliminary guidance in Kannada, Hindi or English.
+          Consult about symptoms, understand a report, or talk through what is on your mind — in Kannada, Hindi or English.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
           <PillButton onClick={onStart} large>
@@ -265,6 +265,11 @@ const FEATURES = [
     body: 'Warning signs such as chest pain or trouble breathing are routed straight to urgent care, including 112 in India.',
   },
   {
+    icon: Brain,
+    title: 'Mental Wellness Hub.',
+    body: 'Guided breathing, stress tools, sleep tips, depression and anxiety awareness — in Kannada, Hindi and English.',
+  },
+  {
     icon: Pill,
     title: 'Medicine, explained.',
     body: 'General information about common medicines, and the questions worth asking your pharmacist.',
@@ -364,9 +369,11 @@ export function Safety() {
 const FAQ = [
   ['Is this a consultation with a human doctor?', 'No. MediCare uses clearly identified AI care assistants for preliminary health information and guidance. They do not replace a qualified clinician.'],
   ['What can I talk about?', 'Symptoms, reports, questions about your wellbeing, or anything you want to understand before deciding on a next step.'],
+  ['What is the Mental Wellness Hub?', 'A self-service section with guided breathing, stress management, sleep tips, mindfulness exercises, and depression and anxiety awareness — available in Kannada, Hindi and English. Find it in the app navigation under "Mental Hub".'],
+  ['What does Dr. Ananya do?', 'Dr. Ananya is a warm AI mental wellness companion. She listens, tracks how your feelings shift during the conversation, asks one thoughtful question at a time, and suggests small next steps. She is not a licensed psychologist and cannot diagnose.'],
   ['Is my conversation private?', 'Guest consultations are kept separate from other users, and your summary is saved only to your own session.'],
-  ['What should I do in an emergency?', 'Do not use MediCare. Contact local emergency services immediately. In India, call 112.'],
-  ['Which languages are supported?', 'Kannada, Hindi and English, for both doctors. You can switch language during the conversation.'],
+  ['What should I do in an emergency?', 'Do not use MediCare. Contact local emergency services immediately. In India, call 112. For mental health crisis call Tele-MANAS free on 14416.'],
+  ['Which languages are supported?', 'Kannada, Hindi and English, for both doctors and the Mental Wellness Hub. You can switch language during the conversation.'],
   ['Do I need an account?', 'No. You can start as a guest. Guest sessions are temporary and cleared automatically.'],
   ['Can it read my lab report?', 'Yes. Share the values and it explains them in plain language and suggests questions for your clinician. It does not diagnose.'],
 ]
@@ -433,8 +440,8 @@ export function ClosingCta({ onStart }: { onStart: () => void }) {
 /* ───────────────────────── footer ───────────────────────── */
 
 const FOOTER_COLUMNS = [
-  { title: 'Consult', links: [{ label: 'Dr. Ananya', href: '#doctor-selection' }, { label: 'Dr. Smit', href: '#doctor-selection' }, { label: 'How it works', href: '#how-it-works' }] },
-  { title: 'Safety', links: [{ label: 'Honest about what this is', href: '#trust' }, { label: 'Emergency: call 112', href: 'tel:112' }, { label: 'FAQ', href: '#faq' }] },
+  { title: 'Consult', links: [{ label: 'Dr. Ananya', href: '#doctor-selection' }, { label: 'Dr. Smit', href: '#doctor-selection' }, { label: 'Mental Wellness Hub', href: '#how-it-works-features' }, { label: 'How it works', href: '#how-it-works' }] },
+  { title: 'Safety', links: [{ label: 'Honest about what this is', href: '#trust' }, { label: 'Emergency: call 112', href: 'tel:112' }, { label: 'Mental health: 14416', href: 'tel:14416' }, { label: 'FAQ', href: '#faq' }] },
   { title: 'Languages', links: [{ label: 'ಕನ್ನಡ', href: '#doctor-selection' }, { label: 'हिन्दी', href: '#doctor-selection' }, { label: 'English', href: '#doctor-selection' }] },
   { title: 'Legal', links: [{ label: 'Terms of Use', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }] },
 ]

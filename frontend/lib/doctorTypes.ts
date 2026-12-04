@@ -96,9 +96,9 @@ export const DOCTORS: Record<DoctorId, DoctorProfile> = {
     id: 'dr_ananya',
     name: 'Dr. Ananya',
     formalTitle: 'Dr. Ananya, M.D.',
-    specialty: 'AI Psychologist / Mental Wellness Consultant',
+    specialty: 'AI Mental Wellness Companion',
     gender: 'female',
-    bio: 'Specialized in holistic preliminary health assessment, diagnostic lab interpretation, and wellness counselling.',
+    bio: 'A warm, empathetic companion for mental wellness conversations — stress, anxiety, emotions, and everyday wellbeing. Available in Kannada, Hindi and English.',
     avatarThumbnail: '/avatars/dr_ananya_thumb.png',
     coatColor: '#FFFFFF',
     scrubColor: '#2563EB', // Blue-600
