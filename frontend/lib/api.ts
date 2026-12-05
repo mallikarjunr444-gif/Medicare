@@ -220,6 +220,17 @@ export const api = {
     return response.data
   },
 
+  createAvatarSession: async (doctorId: 'dr_ananya' | 'dr_arjun'): Promise<string | null> => {
+    const token = readToken()
+    const res = await fetch(`${API_URL}/api/v1/avatar-session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      credentials: 'include',
+      body: JSON.stringify({ doctor_id: doctorId }),
+    })
+    return res.ok ? ((await res.json()).session_token as string) : null
+  },
+
   getDoctorAvatar: async (doctorId: 'dr_ananya' | 'dr_arjun') => {
     const response = await apiClient.post(`/api/v1/doctors/${doctorId}/avatar`)
     return response.data

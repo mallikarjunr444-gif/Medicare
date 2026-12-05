@@ -1,6 +1,7 @@
 import { Hono } from "hono/tiny";
 import { doctors } from "./doctors";
 import { avatars } from "./routes/avatars";
+import { avatarSession } from "./routes/avatarSession";
 import { voices } from "./routes/voices";
 import { admin } from "./routes/admin";
 import { conversations } from "./routes/conversations";
@@ -112,6 +113,7 @@ export function createApp(makeQuery: (env: Env) => Query, opts: AppOptions = {})
   app.use("/api/v1/*", loadUser);
   app.route("/api/v1/doctors", doctors);
   app.route("/api/v1/avatars", avatars);
+  app.route("/api/v1/avatar-session", avatarSession);
   app.route("/api/v1/voices", voices);
   app.route("/api/v1/admin", admin);
   app.route("/api/v1/conversations", conversations);

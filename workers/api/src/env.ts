@@ -56,6 +56,10 @@ export interface Env {
   TTS_VOICE_FEMALE?: string;
   AI_USER_HOURLY_CAP?: string;
   AI_DAILY_CAP?: string;
+  /** Optional lip-synced video doctor (Simli). The video avatar is off unless the key and a face id are set. */
+  SIMLI_API_KEY?: string;
+  SIMLI_FACE_ANANYA?: string;
+  SIMLI_FACE_ARJUN?: string;
   // Bindings
   AI?: { run(model: string, input: unknown): Promise<unknown> };
   RATE_LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };

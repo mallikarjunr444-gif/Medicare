@@ -44,6 +44,7 @@ import {
 import { PhotorealisticDigitalHuman } from './PhotorealisticDigitalHuman'
 import { expressionFor } from '@/lib/doctorExpression'
 import { attachAudioAnalyser, setAudioOutputMuted } from '@/lib/audioEnergy'
+import { avatarReady, avatarSpeak, avatarTurn, interruptAvatar, startAvatar, stopAvatar, whenAvatarSilent } from '@/lib/simliAvatar'
 import { PatientWebcamPiP, type CameraReport } from '../video/PatientWebcamPiP'
 import { CameraGate } from './CameraGate'
 import { VoiceOrb } from '@/components/ui/voice-orb'
@@ -150,7 +151,12 @@ export function DoctorVideoCall({
   const [hasSeparateTtsAudio, setHasSeparateTtsAudio] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const audioObjectUrlRef = useRef<string | null>(null)
-  const audioQueueRef = useRef<Array<{ url: string; text: string; chunkIndex: number; engine?: string | null }>>([])
+  const audioQueueRef = useRef<Array<{ url: string; text: string; chunkIndex: number; engine?: string | null; bytes: ArrayBuffer }>>([])
+  const avatarVideoRef = useRef<HTMLVideoElement | null>(null)
+  const avatarAudioRef = useRef<HTMLAudioElement | null>(null)
+  const mirroredAudioRef = useRef<HTMLAudioElement | null>(null) // muted clip that only times subtitles
+  const [avatarWanted, setAvatarWanted] = useState(false)
+  const [avatarLive, setAvatarLive] = useState(false)
   const audioStreamEndedRef = useRef(false)
   // The server sends the reply text before its voice clips are ready. Speak with the device voice only
   // once the turn ends with no server audio at all; otherwise the doctor's voice plays twice.
@@ -198,6 +204,7 @@ export function DoctorVideoCall({
   const chatScrollRef = useRef<HTMLDivElement>(null)
 
   const clearDoctorAudio = useCallback(() => {
+    interruptAvatar()
     audioRef.current?.pause()
     audioRef.current = null
     currentAudioChunkIndexRef.current = null
@@ -245,9 +252,13 @@ export function DoctorVideoCall({
       if (!queuedAudio) {
         if (audioStreamEndedRef.current) {
           if (!doctorVideoActiveRef.current) {
-            setDoctorState('listening')
-            setSubtitles('')
-            resumeVoiceInput()
+            const turnAtEnd = avatarTurn()
+            whenAvatarSilent(() => {
+              if (turnAtEnd !== avatarTurn() || audioRef.current) return
+              setDoctorState('listening')
+              setSubtitles('')
+              resumeVoiceInput()
+            })
           }
         } else if (!doctorVideoActiveRef.current) {
           setDoctorState('thinking')
@@ -255,14 +266,20 @@ export function DoctorVideoCall({
         return
       }
 
-      const { url: objectUrl, text, chunkIndex, engine } = queuedAudio
+      const { url: objectUrl, text, chunkIndex, engine, bytes } = queuedAudio
       const audio = new Audio(objectUrl)
       // The keyless backup voices are female. For the male doctor, lower the pitch so he never sounds like a woman.
       if (doctorId !== 'dr_ananya' && engine && engine !== 'gemini' && engine !== 'indic_tts') {
         audio.preservesPitch = false
         audio.playbackRate = 0.86
       }
-      attachAudioAnalyser(audio, isMuted)
+      if (avatarReady()) {
+        audio.muted = true
+        mirroredAudioRef.current = audio
+        avatarSpeak(bytes.slice(0), audio.playbackRate)
+      } else {
+        attachAudioAnalyser(audio, isMuted)
+      }
       audioRef.current = audio
       audioObjectUrlRef.current = objectUrl
       currentAudioChunkIndexRef.current = chunkIndex
@@ -382,7 +399,7 @@ export function DoctorVideoCall({
         const binary = window.atob(event.audio_data)
         const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
         const objectUrl = URL.createObjectURL(new Blob([bytes], { type: event.mime_type }))
-        audioQueueRef.current.push({ url: objectUrl, text: event.text, chunkIndex: event.chunk_index, engine: event.engine })
+        audioQueueRef.current.push({ url: objectUrl, text: event.text, chunkIndex: event.chunk_index, engine: event.engine, bytes: bytes.buffer })
         setHasSeparateTtsAudio(true)
         setIsRenderingLipSync(true)
         startNextAudioRef.current()
@@ -577,7 +594,8 @@ export function DoctorVideoCall({
   }, [isListeningSpeech, doctorState])
 
   useEffect(() => {
-    setAudioOutputMuted(isMuted, audioRef.current)
+    if (avatarAudioRef.current) avatarAudioRef.current.muted = isMuted
+    if (audioRef.current !== mirroredAudioRef.current) setAudioOutputMuted(isMuted, audioRef.current)
   }, [isMuted])
 
   useEffect(() => () => {
@@ -631,6 +649,26 @@ export function DoctorVideoCall({
       toast.error(`${doctor.name}'s generated response video could not be played.`)
     }
   }, [doctor.name, hasSeparateTtsAudio, resumeVoiceInput])
+
+  // Lip-synced video doctor. Kept for the whole call (the chat socket reconnects often; the avatar must not).
+  useEffect(() => {
+    if (doctorBackend.status === 'connected') setAvatarWanted(true)
+  }, [doctorBackend.status])
+
+  useEffect(() => {
+    if (!avatarWanted) return
+    let cancelled = false
+    void (async () => {
+      const token = await api.createAvatarSession(doctorId)
+      if (cancelled || !token || !avatarVideoRef.current || !avatarAudioRef.current) return
+      await startAvatar(token, avatarVideoRef.current, avatarAudioRef.current, setAvatarLive)
+    })().catch((error) => console.error('avatar_start_failed', error))
+    return () => {
+      cancelled = true
+      stopAvatar()
+      setAvatarLive(false)
+    }
+  }, [avatarWanted, doctorId])
 
   // Auto-scroll chat
   useEffect(() => {
@@ -817,6 +855,7 @@ export function DoctorVideoCall({
   // End consultation and generate structured clinical notes
   const handleEndCall = () => {
     interruptDoctor()
+    setAvatarWanted(false)
     stopVoiceInput()
     setIsCameraOn(false)
     const endedSessionId = doctorBackend.getSessionId()
@@ -1069,6 +1108,17 @@ export function DoctorVideoCall({
               }}
               className="w-full h-full"
             />
+
+            {/* Covers the portrait only while the video avatar is live and the device voice is not speaking */}
+            <video
+              ref={avatarVideoRef}
+              autoPlay
+              playsInline
+              muted
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 z-10 h-full w-full object-cover ${avatarLive && !isSpeaking ? 'opacity-100' : 'opacity-0'}`}
+            />
+            <audio ref={avatarAudioRef} autoPlay />
 
             {/* Who has the floor */}
             <div
