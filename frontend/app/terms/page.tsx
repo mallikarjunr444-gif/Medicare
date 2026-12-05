@@ -3,7 +3,7 @@ import { LegalPage, type LegalSection } from '@/components/site/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
-  description: 'The terms that apply when you use MediCare by Medicus Labs.',
+  description: 'The terms for using MediCare by Medicus Labs: what the AI health assistant can and cannot do, your responsibilities, and what to do in an emergency.',
   alternates: { canonical: '/terms' },
 }
 
