@@ -14,10 +14,10 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 const FONT_VARS = 'font-sans'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://care.medicuslabs.app'
-const SITE_TITLE = 'MediCare — Voice and Text Health Consultations | Medicus Labs™'
+const SITE_TITLE = 'MediCare — AI Health Guidance in Kannada, Hindi & English'
 const SITE_DESCRIPTION =
-  'Share health concerns by voice or text, review medical reports, and access preliminary triage ' +
-  'guidance with Dr. Smit or Dr. Ananya in your selected language.'
+  'Talk or type your symptoms in Kannada, Hindi or English, share lab reports, and get preliminary ' +
+  'health guidance from AI assistants. Not a diagnosis.'
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -72,8 +72,8 @@ const JSON_LD = {
   operatingSystem: 'Web browser on iOS, iPadOS, Android, Windows, macOS, and Linux',
   description: SITE_DESCRIPTION,
   url: SITE_URL,
-  softwareHelp: 'https://github.com/PunithVT/ai-avatar-system',
-  sameAs: ['https://github.com/PunithVT/ai-avatar-system'],
+  softwareHelp: 'https://github.com/mallikarjunr444-gif/Medicare',
+  sameAs: ['https://github.com/mallikarjunr444-gif/Medicare'],
   featureList: [
     'Voice and text symptom sharing',
     'Multilingual consultation options',
