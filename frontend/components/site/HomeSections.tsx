@@ -442,7 +442,7 @@ export function ClosingCta({ onStart }: { onStart: () => void }) {
 const FOOTER_COLUMNS = [
   { title: 'Consult', links: [{ label: 'Dr. Ananya', href: '#doctor-selection' }, { label: 'Dr. Smit', href: '#doctor-selection' }, { label: 'Mental Wellness Hub', href: '#how-it-works-features' }, { label: 'How it works', href: '#how-it-works' }] },
   { title: 'Safety', links: [{ label: 'Honest about what this is', href: '#trust' }, { label: 'Emergency: call 112', href: 'tel:112' }, { label: 'Mental health: 14416', href: 'tel:14416' }, { label: 'FAQ', href: '#faq' }] },
-  { title: 'Languages', links: [{ label: 'ಕನ್ನಡ', href: '#doctor-selection' }, { label: 'हिन्दी', href: '#doctor-selection' }, { label: 'English', href: '#doctor-selection' }] },
+  { title: 'Languages', links: [{ label: 'ಕನ್ನಡ', href: '/kn/' }, { label: 'हिन्दी', href: '/hi/' }, { label: 'English', href: '#doctor-selection' }] },
   { title: 'Legal', links: [{ label: 'Terms of Use', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }] },
 ]
 

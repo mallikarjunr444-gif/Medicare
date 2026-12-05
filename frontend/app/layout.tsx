@@ -9,6 +9,7 @@ import { QueryProvider } from '@/components/providers/QueryProvider'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
 import { AccountLinkHandler } from '@/components/auth/AccountLinkHandler'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { LANGUAGE_ALTERNATES } from '@/components/site/LanguageLanding'
 
 // Font variables with standard fallbacks ensuring offline compilation and robust loading
 const FONT_VARS = 'font-sans'
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     'telemedicine', 'medical triage', 'symptom checker', 'digital healthcare',
     'multilingual healthcare', 'Kannada doctor', 'Hindi doctor', 'Medicus Labs',
   ],
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', languages: LANGUAGE_ALTERNATES },
   openGraph: {
     type: 'website',
     url: SITE_URL,
