@@ -35,11 +35,6 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: 'MediCare',
-  keywords: [
-    'MediCare', 'Doctor consultation', 'Dr. Smit', 'Dr. Ananya',
-    'telemedicine', 'medical triage', 'symptom checker', 'digital healthcare',
-    'multilingual healthcare', 'Kannada doctor', 'Hindi doctor', 'Medicus Labs',
-  ],
   alternates: { canonical: '/', languages: LANGUAGE_ALTERNATES },
   openGraph: {
     type: 'website',
