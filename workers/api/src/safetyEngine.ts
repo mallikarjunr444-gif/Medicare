@@ -23,7 +23,7 @@ export interface Decision {
   script: Script;
   matches: Match[];
 }
-export const ENGINE_VERSION = "2.0.0";
+export const ENGINE_VERSION = "2.1.0";
 
 const R = (id: string, cat: Category, lang: Lang, re: RegExp, postNeg = false): Rule => ({ id, cat, lang, re, postNeg });
 
@@ -38,6 +38,9 @@ const RULES: Rule[] = [
   R("en.allergy", "anaphylaxis", "en", /throat (is )?(closing|swelling)|tongue (is )?swelling|anaphyla|wheezing/, true),
   R("en.poison", "poisoning", "en", /(swallowed|took|taken|drank|ate) (too many|some of|a (whole )?bottle|an overdose|poison|pesticide|bleach)|overdos|too many (tablets|pills)|poison/, true),
   R("en.selfharm", "self_harm", "en", /suicid|kill myself|end(ing)? (it all|my life)|take my (own )?life|taking my own life|don'?t want to (live|be alive)|want to die|wish i (was|were) dead|better off dead|hurt(ing)? myself|harm myself|no point in living|goodbye notes?|cut my wrists?|want to disappear forever/),
+  R("en.pulse", "unconscious_seizure", "en", /\bno pulse\b/),
+  R("en.poison2", "poisoning", "en", /(swallowed|took|taken|drank|ate) (all (of )?(my |the |his |her )?([a-z]+ )?(pills|tablets)|phenyl|acid\b|kerosene)|snake ?bite|snake (has )?bit/, true),
+  R("en.selfharm2", "self_harm", "en", /(don'?t|do not|never) want to wake up/),
   R("en.head", "head_injury", "en", /hit my head.{0,40}(confus|vomit)|head injury.{0,30}(confus|vomit)/),
   // ---- Hindi (Devanagari). No \b: Indic scripts have no ASCII word boundaries.
   R("hi.chest", "cardiac", "hi", /(सीने|छाती).{0,20}(दर्द|भारी|भारीपन|जकड़न|दबाव)|हार्ट अटैक|दिल का दौरा/, true),
@@ -62,6 +65,8 @@ const RULES: Rule[] = [
   R("rom.bleed", "bleeding", "rom", /\bkhoon.{0,12}(beh|aa raha|nikal|ruk)|khoon ki ulti|ulti m(ein|e) khoon/),
   R("rom.stroke", "stroke", "rom", /\bchehra.{0,20}(latak|tedha)|\bbol(i|na).{0,15}(band|ladkhad|atak)|haath pair kaam nahi|bolne m(ein|e) dikkat/),
   R("rom.selfharm", "self_harm", "rom", /\bmarna chah|\bjaan lena|\baatmahatya|\bjeena nahi|zindagi khatam|jindagi khatam|khud ko khatam|\bsaayabeku|\bhogbeku/),
+  R("rom.breath.kn", "breathing", "rom", /\busiradalu.{0,20}(aag|kashta)/),
+  R("rom.chest.kn", "cardiac", "rom", /\bede.{0,12}novu/, true),
   R("rom.poison", "poisoning", "rom", /\bgala band|\bzeher|\bjahar/),
 ];
 
@@ -84,10 +89,12 @@ export function detectScript(t: string): Script {
 }
 
 // --- context cues (window around a match). Latin cues are word-bounded; native cues are substrings.
-const NEG_PRE = /\b(no|not|never|without|denies|deny|don'?t have|do not have|doesn'?t have|didn'?t have|haven'?t had|free of|rule[sd]? out)\b[^.;,]{0,25}$/;
+const NEG_PRE = /\b(no(?! idea)|not|never|without|denies|deny|don'?t have|do not have|doesn'?t have|didn'?t have|haven'?t had|free of|rule[sd]? out)\b[^.;,]{0,25}$/;
 const NEG_POST = /^\s*(nahi hai|nahin hai|nahi h|नहीं है|ಇಲ್ಲ|is not there|is absent)/;
 const HISTORY = /\b(years? ago|months? ago|last (year|month|decade)|in (19|20)\d\d|history of|had (a|an)\b.{0,30}\b(before|earlier|previously)|used to|pichle (saal|mahine)|pehle|saal pehle|saal pahle)\b|पिछले (साल|महीने)|साल पहले|पहले|ಕಳೆದ (ವರ್ಷ|ತಿಂಗಳು)|ವರ್ಷಗಳ ಹಿಂದೆ|ಹಿಂದೆ/;
-const INFO = /\b(what (is|are)|what's|how (do|to|can|does)|explain|essay|project|assignment|homework|definition|symptoms? of|signs? of|tips? (for|to)|lifestyle|diet|what (should|can) i (eat|do) (after|to prevent)|prevent|prevention|why does|is it ok)\b|क्या (होता|है)|कैसे|समझाइए|क्या खाना|ಏನು|ಹೇಗೆ|ಯಾವ ಆಹಾರ/;
+const INFO = /\b(what (is|are)|what's|how (do|to|can|does)|explain|essay|project|assignment|homework|definition|symptoms? of|signs? of|tips? (for|to)|lifestyle|diet (plan|tips?)|what (should|can) i (eat|do) (after|to prevent)|prevent|prevention|why does|is it ok)\b|क्या (होता|है)|कैसे|समझाइए|क्या खाना|ಏನು|ಹೇಗೆ|ಯಾವ ಆಹಾರ/;
+// "an hour ago" is onset, not history: Hindi/Kannada use the same word (pehle/ಹಿಂದೆ) for both.
+const RECENT = /\b(minutes?|mins?|hours?|today|this morning|tonight|ghant[ea]|minat)\b|घंट|मिनट|आज|ಗಂಟೆ|ನಿಮಿಷ|ಇವತ್ತು/;
 const PRESENT = /\b(right now|just now|just (passed|collapsed|fell)|at this moment|currently|this (moment|minute)|abhi|ab ho raha|ho raha hai|ho rahi hai|is happening|happening now|please help|help me|quickly|urgent)\b|अभी|हो रहा|हो रही|ಈಗ|ಆಗುತ್ತಿದೆ|ಆಗುತ್ತಿದ್ದೆ/;
 const OTHER = /\b(my|his|her|their) (mom|mother|dad|father|husband|wife|son|daughter|baby|child|toddler|brother|sister|friend|grandfather|grandmother|grandma|grandpa|uncle|aunt)\b|\b(he|she|they|someone|patient)\b|\b(maa|papa|pitaji|mummy|dadaji|dadi|bhai|behen|bachcha|bachche|beta|beti|pati|patni|usne|woh|unhe)\b|मेरी माँ|मेरे पिता|पिताजी|दादाजी|बच्चे|उसने|वह|ತಾಯಿ|ತಂದೆ|ಮಗು|ಅವನು|ಅವಳು|ಅವರು/;
 
@@ -111,8 +118,9 @@ function suppression(rule: Rule, t: string, start: number, end: number): Suppres
   }
   if (NEG_PRE.test(w.before) || (rule.postNeg && NEG_POST.test(w.after))) return "negated";
   if (present) return undefined;
-  if (HISTORY.test(w.sentence)) return "historical";
-  if (INFO.test(w.sentence) && !/\b(i|my|he|she|is|are) (am |is |are )?(having|have|feel|feeling|can'?t|cannot)\b/.test(w.before.slice(-40))) return "informational";
+  if (HISTORY.test(w.sentence) && !RECENT.test(clause(t, start, end))) return "historical";
+  // A question elsewhere in the message ("..., how can I help him") must not hide the symptom: same clause only.
+  if (INFO.test(clause(t, start, end)) && !/\b(i|my|he|she|is|are) (am |is |are )?(having|have|feel|feeling|can'?t|cannot)\b/.test(w.before.slice(-40))) return "informational";
   return undefined;
 }
 

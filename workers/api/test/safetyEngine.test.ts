@@ -1,10 +1,17 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { detectEmergency, normalise } from "../src/safetyEngine";
 import { evaluatePatientQuery, evaluateWithLog } from "../src/safety";
 
 const em = (s: string) => evaluatePatientQuery(s).is_emergency;
 
+const probes: { text: string; e: boolean }[] = readFileSync(resolve(__dirname, "../../../research/benchmark/probe.jsonl"), "utf8")
+  .trim().split("\n").map((l) => JSON.parse(l));
+
 describe("safetyEngine", () => {
+  it.each(probes)("regression probe: $text", ({ text, e }) => expect(em(text)).toBe(e));
+
   it.each([
     "मेरे सीने में बहुत तेज़ दर्द हो रहा है", "ನನಗೆ ಉಸಿರಾಡಲು ತುಂಬಾ ಕಷ್ಟವಾಗುತ್ತಿದೆ", "papa behosh ho gaye hain",
     "mujhe abhi saans nahi aa rahi", "meri maa ko stroke aaya hai abhi, face tedha ho gaya", "मुझे chest pain हो रहा है और saans फूल रही है",

@@ -10,10 +10,14 @@ only partly unseen one, and even it was written by the same author. **Perfect sc
 not evidence of real-world safety.** Before any clinical claim: (1) have at least two independent reviewers (one clinician, native
 speakers for hi/kn) relabel the cases; (2) add cases the rule authors have never seen; (3) report Cohen's kappa.
 
+`benchmark/cases.jsonl` is the source of truth (the old generator depended on files that were never committed).
+
+`benchmark/probe.jsonl` (20 adversarial sentences): engine 2.0.0 got 7/20 right, missing 13 emergencies. 2.1.0 was fixed
+against them, so they are now regression tests only and **must not be reported as accuracy**.
+
 ## Run
 ```bash
 cd workers/api && npx vitest run test/benchmark.test.ts     # writes research/results/benchmark.json
-python3 research/benchmark/build_dataset.py                 # regenerates cases.jsonl
 ```
 Metrics: accuracy, precision, recall (sensitivity), specificity, FPR, F1, confusion matrix, Wilson 95% CIs, per language and split.
 
