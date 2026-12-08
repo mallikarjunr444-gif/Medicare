@@ -19,6 +19,7 @@ import {
 import { SiteNav } from '@/components/site/SiteNav'
 import { AuthGuard } from '@/components/auth/AuthGuard'
 import { UserMenu } from '@/components/auth/UserMenu'
+import { PasskeyPrompt } from '@/components/auth/PasskeyPrompt'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { ClosingCta, DoctorTiles, Faq, FeatureTiles, Hero, HowItWorks, Safety, SiteFooter } from '@/components/site/HomeSections'
@@ -251,6 +252,7 @@ export default function Home() {
       )}
 
       {signInOpen && <SignInDialog onClose={closeSignIn} />}
+      <PasskeyPrompt />
 
       <SpecialistBookingModal
         isOpen={appointmentDialogOpen}

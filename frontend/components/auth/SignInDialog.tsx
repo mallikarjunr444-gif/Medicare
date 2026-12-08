@@ -6,11 +6,13 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { GoogleSignInButton } from './GoogleSignInButton'
 import { EmailAuthForm } from './EmailAuthForm'
 import { PasskeyButton } from './PasskeyButton'
+import { deviceHasUsedPasskey } from '@/lib/passkeyHint'
 
 /** One screen for both sign-in and sign-up. Account is REQUIRED – there is no "skip" option. */
 export function SignInDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const { status, busy, error, signInWithGoogle, clearError } = useAuth()
   const [useEmail, setUseEmail] = useState(false)
+  const [returning] = useState(deviceHasUsedPasskey) // dialog only renders in the browser
 
   // Auto-close only when the user has successfully signed in
   useEffect(() => {
@@ -38,8 +40,12 @@ export function SignInDialog({ onClose }: Readonly<{ onClose: () => void }>) {
         </div>
 
         <div className="mt-6">
+          {returning && <div className="mb-3"><PasskeyButton /></div>}
           <GoogleSignInButton onClick={signInWithGoogle} loading={busy || status === 'loading'} />
-          <PasskeyButton />
+          {!returning && (<>
+            <PasskeyButton />
+            <p className="mt-2 text-center text-xs text-[#6e6e73]">New here? Continue with Google or email first, then add your passkey.</p>
+          </>)}
           {error && !useEmail && (
             <p role="alert" className="mt-3 rounded-xl bg-[#fff2f0] px-3.5 py-2.5 text-[13px] leading-5 text-[#b3261e]">
               {error}

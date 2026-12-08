@@ -7,14 +7,15 @@ import { toast } from 'react-hot-toast'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useStore } from '@/store/useStore'
+import { AddPasskeyForm } from '@/components/auth/AddPasskeyForm'
+import { rememberPasskey } from '@/lib/passkeyHint'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : 'never')
 
 /** Add and remove passkeys (fingerprint, face or screen lock). */
 export function PasskeySettings() {
-  const { profile, isPasswordAccount } = useAuth()
+  const { profile } = useAuth()
   const list = useQuery({ queryKey: ['passkeys', profile?.id], queryFn: api.listPasskeys, enabled: !!profile })
-  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -22,12 +23,11 @@ export function PasskeySettings() {
     setBusy(true); setError(null)
     try {
       await fn()
-      await list.refetch()
+      const left = (await list.refetch()).data
+      if (!left?.some((p) => p.site === window.location.hostname)) rememberPasskey(false)
     } catch (e) {
-      const name = (e as Error)?.name
       const detail = (e as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
-      if (name === 'InvalidStateError') setError('This device already has a passkey for your account.')
-      else if (name !== 'NotAllowedError') setError(typeof detail === 'string' ? detail : 'That did not work. Please try again.')
+      setError(typeof detail === 'string' ? detail : 'That did not work. Please try again.')
     } finally {
       setBusy(false)
     }
@@ -60,15 +60,7 @@ export function PasskeySettings() {
           ))}
         </ul>
       )}
-      <form className="mt-4 max-w-sm" onSubmit={(e) => { e.preventDefault(); void run(async () => { await api.addPasskey(isPasswordAccount ? password : undefined); setPassword(''); toast.success('Passkey added') }) }}>
-        {isPasswordAccount && (<>
-          <label htmlFor="pk-pw" className="text-sm font-medium">Confirm your password</label>
-          <input id="pk-pw" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mb-3 mt-1.5 block min-h-11 w-full rounded-xl border border-[#d2d2d7] bg-white px-3.5 text-[15px] text-[#1d1d1f] focus-visible:border-[#0071e3] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/25" />
-        </>)}
-        <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0071e3] px-6 text-sm font-medium text-white transition hover:bg-[#0077ed] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30 disabled:cursor-not-allowed disabled:bg-[#0071e3]/40">
-          {busy && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}Add Passkey
-        </button>
-      </form>
+      <AddPasskeyForm onAdded={() => list.refetch()} />
       {error && <p role="alert" className="mt-4 rounded-xl bg-[#fff2f0] px-3.5 py-2.5 text-[13px] text-[#b3261e]">{error}</p>}
     </div>
   )

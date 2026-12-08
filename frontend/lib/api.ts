@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
+import { rememberPasskey } from '@/lib/passkeyHint'
 import type { ConsultationItem, Passkey, ProfileUpdate, UserProfile } from '@/lib/types'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
@@ -142,12 +143,15 @@ export const api = {
     const optionsJSON = (await apiClient.post('/api/v1/passkeys/register/options', { password })).data
     const response = await startRegistration({ optionsJSON })
     await apiClient.post('/api/v1/passkeys/register/verify', { response, name: deviceName() })
+    rememberPasskey(true)
   },
   passkeyLogin: async () => {
     const { startAuthentication } = await import('@simplewebauthn/browser')
     const optionsJSON = (await apiClient.post('/api/v1/passkeys/login/options', {})).data
     const response = await startAuthentication({ optionsJSON })
-    return (await apiClient.post('/api/v1/passkeys/login/verify', { response })).data as { access_token: string }
+    const { data } = await apiClient.post('/api/v1/passkeys/login/verify', { response })
+    rememberPasskey(true)
+    return data as { access_token: string }
   },
   removePasskey: async (id: string) => (await apiClient.delete(`/api/v1/passkeys/${encodeURIComponent(id)}`)).data as { access_token?: string },
   logoutAll: async () => (await apiClient.post('/api/v1/users/logout-all', {})).data as { detail: string },
