@@ -3,6 +3,7 @@
 import { Loader2, LockKeyhole, RefreshCw } from 'lucide-react'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { GoogleSignInButton } from './GoogleSignInButton'
+import { PasskeyButton } from './PasskeyButton'
 
 interface Props {
   /** What the person is trying to open, e.g. "your care dashboard". */
@@ -48,6 +49,7 @@ export function AuthGuard({ what, children }: Readonly<Props>) {
       <p className="mt-2 text-sm leading-6 text-[#6e6e73]">Your consultations, reports and health records are private to you and saved to your account.</p>
       <div className="mt-6 w-full max-w-xs">
         <GoogleSignInButton onClick={signInWithGoogle} loading={busy} />
+        <PasskeyButton />
         {error && <p role="alert" className="mt-3 rounded-xl bg-[#fff2f0] px-3.5 py-2.5 text-[13px] leading-5 text-[#b3261e]">{error}</p>}
       </div>
     </div>

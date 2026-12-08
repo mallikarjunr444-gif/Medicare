@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { PasskeySettings } from './PasskeySettings'
 import { Download, KeyRound, Loader2, LogOut, ShieldCheck, Trash2 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { api } from '@/lib/api'
@@ -99,6 +100,8 @@ export function SecuritySettings() {
           <p className="mt-1 text-sm text-[#6e6e73]">You sign in with Google, so password and two-step verification are managed in your Google Account security settings.</p>
         </div>
       )}
+
+      <PasskeySettings />
 
       <div className={card}>
         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-[#1d1d1f]"><KeyRound size={18} aria-hidden="true" />Your data</h2>

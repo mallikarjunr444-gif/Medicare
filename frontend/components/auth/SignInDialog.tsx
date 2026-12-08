@@ -5,6 +5,7 @@ import { ShieldCheck } from 'lucide-react'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { GoogleSignInButton } from './GoogleSignInButton'
 import { EmailAuthForm } from './EmailAuthForm'
+import { PasskeyButton } from './PasskeyButton'
 
 /** One screen for both sign-in and sign-up. Account is REQUIRED – there is no "skip" option. */
 export function SignInDialog({ onClose }: Readonly<{ onClose: () => void }>) {
@@ -38,6 +39,7 @@ export function SignInDialog({ onClose }: Readonly<{ onClose: () => void }>) {
 
         <div className="mt-6">
           <GoogleSignInButton onClick={signInWithGoogle} loading={busy || status === 'loading'} />
+          <PasskeyButton />
           {error && !useEmail && (
             <p role="alert" className="mt-3 rounded-xl bg-[#fff2f0] px-3.5 py-2.5 text-[13px] leading-5 text-[#b3261e]">
               {error}

@@ -5,6 +5,7 @@ import { verifyFirebaseToken } from "../firebaseAuth";
 import type { AppVars, DbUser, Env } from "../env";
 import { fail, iso, validationError } from "../http";
 import { finish, intParam, readJson } from "../validate";
+import { dropPasskeys } from "./passkeys";
 
 type App = Hono<{ Bindings: Env; Variables: AppVars }>;
 const newApp = (): App => new Hono<{ Bindings: Env; Variables: AppVars }>();
@@ -32,6 +33,7 @@ export const profileOut = (u: DbUser) => ({
   last_login_at: iso(u.last_login_at),
   email_verified: !!u.email_verified_at,
   mfa_enabled: !!u.mfa_enabled,
+  has_password: !!u.hashed_password?.startsWith("$2"),
 });
 
 // ── POST /api/v1/auth/firebase: sign-in / sign-up ────────────────────────────
@@ -73,6 +75,13 @@ authRoutes.post("/firebase", async (c) => {
         WHERE email = $2 AND firebase_uid IS NULL AND is_active RETURNING *`,
       [uid, email, picture, name],
     );
+    if (rows.length) {
+      // ...and so are the passkeys and sessions that pre-registrant may have created.
+      await dropPasskeys(q, rows[0].id as string);
+      await q("UPDATE users SET token_version = token_version + 1 WHERE id = $1", [rows[0].id]).catch((e) => {
+        if (!/token_version/i.test(String((e as Error)?.message))) throw e; // before migration 003
+      });
+    }
     // 3. First sign-in: create the profile. ON CONFLICT covers two tabs signing in at the same moment.
     if (!rows.length) {
       rows = await q(
