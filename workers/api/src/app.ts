@@ -16,6 +16,7 @@ import type { AppVars, Env, Query } from "./env";
 import { messages } from "./routes/messages";
 import { sessions } from "./routes/sessions";
 import { users } from "./routes/users";
+import { passkeys } from "./routes/passkeys";
 import { account } from "./routes/account";
 import { authRoutes, healthRecords, profile, reportsRoutes } from "./routes/profile";
 import { psychology } from "./routes/psychology";
@@ -120,6 +121,7 @@ export function createApp(makeQuery: (env: Env) => Query, opts: AppOptions = {})
   app.route("/api/v1/users", account);
   app.route("/api/v1/users", users);
   app.route("/api/v1/auth", authRoutes);
+  app.route("/api/v1/passkeys", passkeys);
   app.route("/api/v1/profile", profile);
   app.route("/api/v1/health-records", healthRecords);
   app.route("/api/v1/reports", reportsRoutes);
