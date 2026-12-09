@@ -342,6 +342,22 @@ describe("admin as superuser", () => {
   });
 });
 
+describe("admin user list", () => {
+  it("shows real users for a day to superusers only", async () => {
+    const reg = await call("/api/v1/users/register", json(null, { email: "daily@example.com", username: "dailyuser", password: "Correct-Horse-9", full_name: "Daily User" }));
+    expect(reg.status).toBe(201);
+    const g = await (await call("/api/v1/users/guest", json(null))).json();
+    expect((await call("/api/v1/admin/users", auth(g.access_token))).status).toBe(403);
+    const me = await (await call("/api/v1/users/me", auth(g.access_token))).json();
+    await db.query("UPDATE users SET is_superuser = true WHERE id = $1", [me.id]);
+    const r = await (await call("/api/v1/admin/users", auth(g.access_token))).json();
+    expect(r.users.map((u: any) => u.email)).toContain("daily@example.com");
+    expect(r.users.every((u: any) => !u.email.startsWith("guest"))).toBe(true);
+    expect(r.daily).toHaveLength(14);
+    expect((await call("/api/v1/admin/users?date=nope", auth(g.access_token))).status).toBe(400);
+  });
+});
+
 describe("book upload", () => {
   it("stores passages, lists the book, makes them searchable, and deletes them", async () => {
     const g = await (await call("/api/v1/users/guest", json(null))).json();
