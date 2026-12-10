@@ -132,7 +132,7 @@ flowchart TB
 
   subgraph Front["Website and sign-in"]
     direction LR
-    HOST["Static hosting<br/>Firebase Hosting (medicare-care)<br/>or Cloudflare assets (medicare-web)"]
+    HOST["Static hosting<br/>Firebase Hosting (medicare-care)"]
     FA["Firebase Auth<br/>Google sign-in"]
   end
 
@@ -390,7 +390,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Website | **Next.js 16** (static export), React 18, TypeScript, Tailwind CSS 3, Zustand 5, TanStack Query 5 | Firebase Hosting (`medicare-care`); a Cloudflare static-assets build (`medicare-web`) also exists |
+| Website | **Next.js 16** (static export), React 18, TypeScript, Tailwind CSS 3, Zustand 5, TanStack Query 5 | Firebase Hosting (`medicare-care`) |
 | Motion and 3D | three.js, GSAP, Motion | Doctor viewport, landing page and anatomy viewer |
 | Camera vision | **MediaPipe Tasks Vision 1.2.3** (WASM, on-device) | Face presence only |
 | Cognitive tasks | jsPsych 8 | Psychology module tasks |

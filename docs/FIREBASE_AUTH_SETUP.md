@@ -13,7 +13,6 @@ UID **only** from that verified token, then reads/writes Neon rows owned by that
 1. **Firebase Console → Authentication → Sign-in method → Google → Enable.** Pick a support email.
 2. **Authentication → Settings → Authorized domains.** Add every address the site is served from (no `https://`):
    - `localhost` (already there by default)
-   - `medicare-web.mallikarjunr444.workers.dev`
    - `medicare-care.web.app` (the production website)
    - `medicus-labs.web.app` and `medicus-labs.firebaseapp.com` (Firebase auth domain)
    - any custom domain, e.g. `care.medicuslabs.app`
