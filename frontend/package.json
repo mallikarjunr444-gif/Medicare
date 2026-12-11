@@ -34,7 +34,7 @@
     "motion": "^14.14.0",
     "next": "^16.1.6",
     "pdfjs-dist": "^6.5.438",
-    "react": "^18.2.0",
+    "react": "^19.3.1",
     "react-dom": "^18.2.0",
     "react-hot-toast": "^2.6.1",
     "tailwind-merge": "^2.2.0",
@@ -44,7 +44,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^20",
-    "@types/react": "^18",
+    "@types/react": "^19",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.0.1",
     "eslint": "^10.15.0",
