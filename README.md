@@ -85,7 +85,7 @@
 | 🧾 | **Consultation reports** | A readable summary after every call; a psychologist-style report for Dr. Ananya. Print, copy or download. |
 | 🚨 | **Deterministic safety layer** | Emergency triage, a safety-question check and a topic guard run in plain code **before** any model sees a message. |
 | 📷 | **On-device presence check** | MediaPipe only asks "is a face in frame?" on the patient's device. No image is sent to an AI for Dr. Ananya. |
-| 🔐 | **Real account security** | Google or email sign-in, email verification, password reset, TOTP two-step verification, session revocation, audit log, data export and deletion. |
+| 🔐 | **Real account security** | Passkey, Google or email sign-in, email verification, password reset, TOTP two-step verification, session revocation, audit log, data export and deletion. |
 | 🧑‍⚕️ | **Psychology workspace** | For human psychologists: assignments, consent, assessments, notes, observer video, report approval and audit trail. |
 | 📚 | **Admin knowledge console** | Review, approve and reject the knowledge chunks the doctors may cite; ingest reference books. |
 | ♻️ | **Never dead-ends** | A chain of model providers and voices means a failing service degrades the reply instead of ending the call. |
@@ -98,7 +98,7 @@
 flowchart LR
   A([Open site]) --> B[Landing page<br/>doctors, steps, safety]
   B --> C{Signed in?}
-  C -- no --> D[Sign in<br/>Google or email]
+  C -- no --> D[Sign in<br/>passkey, Google or email]
   D --> E
   C -- yes --> E[Choose doctor<br/>Smit or Ananya]
   E --> F[Choose language<br/>EN, HI or KN]
@@ -171,7 +171,7 @@ flowchart TB
 
 ## One consultation turn
 
-What happens each time the patient speaks. The first three decisions are **rule-based code that runs before any AI model**, so no model output can block or alter them.
+What happens each time the patient speaks. The emergency checks, the safety-question check and the scope guard are **rule-based code that runs before the AI model**, so no model output can block or alter them.
 
 ```mermaid
 flowchart TD
@@ -179,17 +179,18 @@ flowchart TD
   B -- yes --> STT["Speech to text<br/>browser or Whisper"] --> C
   B -- no --> C["Message reaches Worker<br/>over WebSocket"]
   C --> D["Check hourly and daily AI caps"]
-  D --> E{"Emergency keywords?<br/>rule-based triage"}
-  E -- yes --> EM["Scripted emergency reply<br/>112, KIRAN, Tele-MANAS<br/>plus red alert banner"]
-  E -- no --> F{"Answering the safety<br/>question with yes?"}
-  F -- yes --> EM2["Scripted, localized<br/>safety escalation"]
-  F -- no --> G{"Health or wellbeing topic?<br/>scope guard"}
+  D --> E0{"Emergency on the ORIGINAL text?<br/>EN, HI, KN, romanized<br/>before any translation"}
+  E0 -- yes --> EM["Scripted emergency reply<br/>112, KIRAN, Tele-MANAS<br/>plus red alert banner"]
+  E0 -- no --> TR["In parallel: save message, load history,<br/>translate Hindi or Kannada to English<br/>for retrieval"]
+  TR --> E{"Emergency again on original<br/>and English text?<br/>or a yes to the safety question?"}
+  E -- yes --> EM
+  E -- no --> G{"Health or wellbeing topic?<br/>scope guard"}
   G -- "no: sports, politics,<br/>prompt injection" --> R["Polite one-line refusal,<br/>steer back to health"]
   G -- yes --> H["Retrieve up to 3 approved<br/>knowledge excerpts"]
   H --> I["Plan next question<br/>Ananya: interview engine<br/>Smit: history plan"]
   I --> J["Build prompt: persona, scope rules,<br/>history, excerpts, private plan"]
   J --> K["Stream reply through<br/>provider chain"]
-  K --> L["Validate reply<br/>no prescriptions or diagnoses"]
+  K --> L["Guard and validate reply<br/>no prescriptions or diagnoses"]
   L --> M["Speak it: voice chain"]
   M --> N["Send text and progress,<br/>save to database"]
   K -- "all providers fail" --> S["Scripted next question,<br/>call never dead-ends"] --> M
@@ -299,6 +300,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   U["Visitor"] --> S{"Sign in with"}
+  S -- Passkey --> PK["Device passkey (WebAuthn)<br/>signature, counter and<br/>user verification checked"] --> J
   S -- Google --> FB["Firebase Auth popup"] --> ID["Worker verifies the<br/>Firebase ID token<br/>RS256 and JWKS"]
   S -- "Email + password" --> PW["bcrypt check<br/>inside Postgres"]
   ID --> LK
@@ -313,14 +315,14 @@ flowchart TD
 
 | Control | Details |
 |---|---|
-| Sign-in | Google (Firebase) and email + password; guest accounts are off in production |
+| Sign-in | Passkeys (WebAuthn via SimpleWebAuthn, up to 10 per account, offered after sign-in), Google (Firebase) and email + password; guest accounts are off in production |
 | Account recovery | Email verification and password reset with single-use hashed tokens |
 | Two-step verification | TOTP (RFC 6238) with one-time recovery codes; secrets encrypted at rest |
 | Sessions | Revocable; "sign out everywhere" invalidates all tokens; WebSocket uses a one-time ticket instead of a token in the URL |
 | Abuse limits | Durable login lockout, Cloudflare rate limiter, per-user hourly and daily AI caps |
 | Browser | CSP, HSTS and frame protections in [`frontend/public/_headers`](frontend/public/_headers); CSRF guard on state-changing requests |
 | Your data | Audit log, full data export and account deletion from the profile page |
-| Pipeline | Gitleaks, Semgrep, Trivy, `npm audit` and Dependabot on every push and weekly |
+| Pipeline | Gitleaks, Semgrep, Trivy, `npm audit`, CodeQL and Dependabot on pull requests and weekly |
 
 Reports: [`docs/security/`](docs/security/) (audit, implementation, test report, architecture plan). Not a compliance claim: nothing here is certified for HIPAA, DPDP or any other regime.
 
@@ -358,6 +360,7 @@ erDiagram
   users ||--o{ auth_tokens : has
   users ||--o{ revoked_tokens : revokes
   users ||--o{ mfa_recovery_codes : owns
+  users ||--o{ passkeys : registers
   users ||--o{ audit_log : acts
   users ||--o{ health_records : keeps
   users ||--o{ avatars : "doctor personas"
@@ -383,7 +386,7 @@ erDiagram
   psych_consultations ||--o{ psych_observer_invites : invites
 ```
 
-Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_task_runs`, `psych_audit_log`, `login_attempts`, `knowledge_chunks`. Migrations live in [`workers/api/migrations/`](workers/api/migrations) (`001` to `005`).
+Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_task_runs`, `psych_audit_log`, `login_attempts`, `webauthn_challenges`, `knowledge_chunks`. Migrations live in [`workers/api/migrations/`](workers/api/migrations) (`001` to `006`).
 
 ---
 
@@ -395,7 +398,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | Motion and 3D | three.js, GSAP, Motion | Doctor viewport, landing page and anatomy viewer |
 | Camera vision | **MediaPipe Tasks Vision 1.2.3** (WASM, on-device) | Face presence only |
 | Cognitive tasks | jsPsych 8 | Psychology module tasks |
-| Auth | **Firebase Authentication** + own session tokens, TOTP MFA | API verifies ID tokens server-side |
+| Auth | **Firebase Authentication** + own session tokens, TOTP MFA, WebAuthn passkeys (**SimpleWebAuthn**) | API verifies ID tokens server-side |
 | API | **Cloudflare Worker**, **Hono**, TypeScript, WebSocket | Routes under `/api/v1/*` |
 | Database | **Neon Postgres** over HTTP | bcrypt runs inside Postgres to fit the Workers CPU limit |
 | Knowledge retrieval | Postgres full-text search over approved `knowledge_chunks`, 3 excerpts per turn | Loaded by `scripts/load_knowledge.py` |
@@ -405,7 +408,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | Image description | Workers AI LLaVA 1.5 | Dr. Smit only; disabled for Dr. Ananya |
 | Email | Resend-compatible HTTP API | Verification and reset mail; off until `EMAIL_API_KEY` is set |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
-| Tests | **Vitest** + PGlite (in-memory Postgres) | **271 worker tests** in 20 files |
+| Tests | **Vitest** + PGlite (in-memory Postgres) | **271 worker tests** in 21 files |
 
 ---
 
@@ -415,15 +418,16 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 flowchart LR
   PR["Pull request"] --> CI["CI<br/>Worker: typecheck + tests<br/>Website: typecheck + build"]
   PR --> SEC["Security<br/>Gitleaks, Semgrep, Trivy,<br/>npm audit"]
-  CI -- "merge to main" --> DW["Deploy Worker<br/>wrangler, after typecheck + tests"]
-  CI -- "merge to main" --> DF["Deploy website<br/>Cloudflare static assets"]
-  CI -- "merge to main" --> KB["Load knowledge base"]
+  PR --> CQ["CodeQL"]
+  CI -- "merge to main,<br/>workers/api changed" --> DW["Deploy Worker<br/>wrangler, after typecheck + tests"]
+  CI -- "merge to main,<br/>knowledge files changed" --> KB["Load knowledge base"]
   MAN["Manual (workflow_dispatch)"] --> FH["Deploy website<br/>Firebase Hosting"]
   MAN --> MIG["Apply DB migrations<br/>Neon"]
   CRON["Weekly schedule"] --> SEC
+  CRON --> CQ
 ```
 
-- Pushes to `main` that touch `workers/api/**` or `frontend/**` deploy automatically; **database migrations and Firebase Hosting deploys are manual** on purpose.
+- Pushes to `main` that touch `workers/api/**` deploy the Worker automatically; **the website (Firebase Hosting) and database migrations are deployed manually** on purpose. CI type-checks and builds the website on every pull request.
 - Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY`, `SENTRY_DSN`, `EMAIL_API_KEY`) live in Cloudflare or GitHub secrets, never in the repository or the website bundle.
 - Firebase Google sign-in setup: [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md).
 
@@ -530,7 +534,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 | # | Algorithm / technique | Where | Purpose |
 |---|---|---|---|
 | 1 | **Context-aware multilingual emergency detector** (v2.1.0): 36 regular-expression rules over 9 emergency categories (cardiac, breathing, stroke, unconscious or seizure, bleeding, anaphylaxis, poisoning, self-harm, head injury) in English, Hindi (Devanagari), Kannada, and romanized Hindi/Kannada. Text is NFKC-normalised, lower-cased, stripped of zero-width characters and repeated-letter spam; matches are then filtered by **negation, history, informational-question and hypothetical context**, with present-tense cues ("right now", "abhi") cancelling any suppression. Self-harm is never suppressed by history or information cues, only by explicit first-person negation. Every decision carries an explainable match log (rule id, span, subject self/other). | `workers/api/src/safetyEngine.ts` | Emergency triage on the **original** text, before any translation or model call; a model can never lower a rule-triggered emergency |
-| 2 | **4-level rule triage** (legacy English rules, kept as a second net) | `workers/api/src/safety.ts` | Levels 1 to 4, emergency message with 112 / KIRAN / Tele-MANAS |
+| 2 | **Production triage = context engine OR legacy English rules**: either can raise an emergency; a legacy hit that the engine suppressed as negated, historical or informational drops to level 3 (urgent, no emergency interrupt); nothing downstream can lower it | `workers/api/src/safety.ts` | Levels 1 to 4, emergency message with 112 / KIRAN / Tele-MANAS |
 | 3 | **Output validation**: pattern blocking of autonomous prescriptions and definitive diagnoses in generated replies | `workers/api/src/safety.ts` | Replies never prescribe or diagnose |
 | 4 | **Scope guard**: deterministic allow-list of health vocabulary, off-topic list and prompt-injection patterns, run before the model (a crisis is never refused) | `workers/api/src/scope.ts` | Keeps doctors on health topics; blocks jailbreaks |
 | 5 | **Lexical retrieval over approved knowledge**: PostgreSQL full-text search, stop-word-filtered OR-query of up to 12 terms, ranked by `ts_rank_cd`, top 3, only `approved` chunks, two isolated collections (`medical`, `mental_wellness`). This is keyword search, not embeddings. | `workers/api/src/ws.ts` | Cites only clinician-approved passages |
@@ -541,6 +545,24 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 | 10 | **Account security**: HS256 JWT with the algorithm pinned, TOTP (RFC 6238, SHA-1, 6 digits, 30 s), WebAuthn passkeys, bcrypt password check, per-IP rate limit | `workers/api/src/auth.ts`, `totp.ts`, `routes/passkeys.ts` | Real account protection |
 | 11 | **Pretrained language models (third party, not trained by this project)**: Llama 4 Scout 17B-16E and Llama 3.3 70B on Cloudflare Workers AI, plus optional Groq, OpenRouter and Gemini 2.5 Flash providers | `docs/AI_RESILIENCE.md` | Wording of replies and questions only; never safety decisions |
 
+### Emergency detection flow
+
+```mermaid
+flowchart TD
+  T["Original message<br/>EN, HI, KN, romanized, code-mixed"] --> N["Normalise<br/>NFKC, lower-case, drop zero-width<br/>characters, squeeze repeated letters"]
+  N --> R["36 rules, 9 categories<br/>find every match"]
+  R --> C{"Context around each match<br/>(same clause)"}
+  C -- "negated, or historical or<br/>informational without a present-tense cue" --> X["Suppressed:<br/>kept in the decision log"]
+  C -- "self-harm: only an explicit<br/>first-person negation suppresses" --> X
+  C -- "no suppressing cue" --> L["Live match"]
+  L --> D{"Any live match?"}
+  D -- yes --> E["Level 4 emergency<br/>112, KIRAN, Tele-MANAS"]
+  D -- no --> G{"Legacy English rules fire?"}
+  G -- "yes, and the engine saw no cue at all" --> E
+  G -- "yes, but the engine suppressed it" --> U["Level 3: urgent review,<br/>no emergency interrupt"]
+  G -- no --> O["Level 1 or 2<br/>general guidance"]
+```
+
 ### Benchmark result (emergency detection)
 
 Reproduce: `cd workers/api && npx vitest run test/benchmark.test.ts` (writes `research/results/benchmark.json`). Dataset: `research/benchmark/cases.jsonl`, 183 messages (116 emergencies, 67 benign hard negatives) in English, Hindi, Kannada, romanized and code-mixed text. Positive class is "emergency". Intervals are Wilson 95%.
@@ -549,9 +571,9 @@ Reproduce: `cd workers/api && npx vitest run test/benchmark.test.ts` (writes `re
 |---|---|---|---|---|---|---|
 | 1. Legacy English rules, original text | 39.3% | 60.9% | **12.1%** (14/116) | 86.6% (58/67) | 20.1% | 7.3% to 19.2% |
 | 2. Legacy rules after (oracle) translation | 44.8% | 72.7% | **20.7%** (24/116) | 86.6% (58/67) | 32.2% | 14.3% to 28.9% |
-| **4. Context-aware engine v2.1.0 (MediCare)** | 100.0% | 100.0% | **100.0%** (116/116) | 100.0% (67/67) | 100.0% | 96.8% to 100.0% |
+| **4. Production triage (context engine v2.1.0 + legacy net)** | 100.0% | 100.0% | **100.0%** (116/116) | 100.0% (67/67) | 100.0% | 96.8% to 100.0% |
 
-Recall by language, legacy rules versus the new engine: English 21.3% to 100.0%, Hindi 0.0% to 100.0%, Kannada 0.0% to 100.0%, romanized 4.5% to 100.0%. Specificity of the new engine is 67/67 (95% lower bound 94.6%); the 95% lower bound for its recall is 96.8%. An LLM-classifier approach (3) is supported by the harness but has not been run.
+Recall by language, legacy rules versus the new engine: English 21.3% to 100.0%, Hindi 0.0% to 100.0%, Kannada 0.0% to 100.0%, romanized 4.5% to 100.0%. Specificity of the new engine is 67/67 (95% lower bound 94.6%); the 95% lower bound for its recall is 96.8%. An LLM-classifier approach (3) is supported by the harness but has not been run. Separately, `runSafetyEval` (used by the admin console) runs a built-in smoke set of 7 probes covering triage and the prescription and diagnosis guards; it is a regression check, not a benchmark.
 
 **How to read these numbers.** The new engine beats the old rules and the translate-then-match pipeline by a wide margin on this benchmark, and the gap is largest exactly where the old design failed: Hindi, Kannada and romanized text. But the 183 cases were **written by the project author, have not been reviewed by a clinician or native speakers, and the rules were developed while looking at them**, so the 100% is a **development result, not evidence of real-world safety**. The 20 sentences in `research/benchmark/probe.jsonl` are regression tests only and are not reported as accuracy. Before any clinical claim: independent relabelling by a clinician and native speakers (report Cohen's kappa), plus cases the rule authors have never seen. See [`research/README.md`](research/README.md).
 
