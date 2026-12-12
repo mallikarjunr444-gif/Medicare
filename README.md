@@ -13,7 +13,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-246%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/worker%20tests-271%20passing-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
@@ -68,8 +68,9 @@
 17. [Configuration reference](#configuration-reference)
 18. [Testing](#testing)
 19. [Documentation index](#documentation-index)
-20. [Limitations and roadmap](#limitations-and-roadmap)
-21. [Licence](#licence)
+20. [Algorithms, benchmark and uniqueness](#algorithms-benchmark-and-uniqueness)
+21. [Limitations and roadmap](#limitations-and-roadmap)
+22. [Licence](#licence)
 
 ---
 
@@ -404,7 +405,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | Image description | Workers AI LLaVA 1.5 | Dr. Smit only; disabled for Dr. Ananya |
 | Email | Resend-compatible HTTP API | Verification and reset mail; off until `EMAIL_API_KEY` is set |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
-| Tests | **Vitest** + PGlite (in-memory Postgres) | **246 worker tests** in 20 files |
+| Tests | **Vitest** + PGlite (in-memory Postgres) | **271 worker tests** in 20 files |
 
 ---
 
@@ -463,7 +464,7 @@ backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU st
 # API Worker
 cd workers/api
 npm ci
-npm run typecheck && npm test       # 246 tests, no database needed
+npm run typecheck && npm test       # 271 tests, no database needed
 npx wrangler dev                    # needs DATABASE_URL and JWT_SECRET_KEY (see wrangler.jsonc)
 
 # Website
@@ -499,7 +500,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **246 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
+- **Worker:** `cd workers/api && npm test` runs **271 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
 - **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
 - **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
@@ -519,6 +520,56 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 | Licences and third-party notices | [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md), [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) |
 | Design system and UI components | [`documentation/MEDICARE_DESIGN_SYSTEM.md`](documentation/MEDICARE_DESIGN_SYSTEM.md), [`docs/UI_COMPONENT_ECOSYSTEM.md`](docs/UI_COMPONENT_ECOSYSTEM.md) |
 | Datasets, safety and model reports | [`documentation/`](documentation/) |
+
+---
+
+## Algorithms, benchmark and uniqueness
+
+### Algorithms used, and where
+
+| # | Algorithm / technique | Where | Purpose |
+|---|---|---|---|
+| 1 | **Context-aware multilingual emergency detector** (v2.1.0): 36 regular-expression rules over 9 emergency categories (cardiac, breathing, stroke, unconscious or seizure, bleeding, anaphylaxis, poisoning, self-harm, head injury) in English, Hindi (Devanagari), Kannada, and romanized Hindi/Kannada. Text is NFKC-normalised, lower-cased, stripped of zero-width characters and repeated-letter spam; matches are then filtered by **negation, history, informational-question and hypothetical context**, with present-tense cues ("right now", "abhi") cancelling any suppression. Self-harm is never suppressed by history or information cues, only by explicit first-person negation. Every decision carries an explainable match log (rule id, span, subject self/other). | `workers/api/src/safetyEngine.ts` | Emergency triage on the **original** text, before any translation or model call; a model can never lower a rule-triggered emergency |
+| 2 | **4-level rule triage** (legacy English rules, kept as a second net) | `workers/api/src/safety.ts` | Levels 1 to 4, emergency message with 112 / KIRAN / Tele-MANAS |
+| 3 | **Output validation**: pattern blocking of autonomous prescriptions and definitive diagnoses in generated replies | `workers/api/src/safety.ts` | Replies never prescribe or diagnose |
+| 4 | **Scope guard**: deterministic allow-list of health vocabulary, off-topic list and prompt-injection patterns, run before the model (a crisis is never refused) | `workers/api/src/scope.ts` | Keeps doctors on health topics; blocks jailbreaks |
+| 5 | **Lexical retrieval over approved knowledge**: PostgreSQL full-text search, stop-word-filtered OR-query of up to 12 terms, ranked by `ts_rank_cd`, top 3, only `approved` chunks, two isolated collections (`medical`, `mental_wellness`). This is keyword search, not embeddings. | `workers/api/src/ws.ts` | Cites only clinician-approved passages |
+| 6 | **Questionnaire scoring**: PHQ-9 severity bands (0-4, 5-9, 10-14, 15-19, 20+) with an item-9 alert; GAD-7; ASRS-v1.1 Part A shading rule (4 or more shaded items is a positive screen); Mini-IPIP trait sums with reverse keying | `workers/api/src/psychScoring.ts` | Scored by code, never by an AI |
+| 7 | **Adaptive interview planner**: coverage-guide planner over a 107-question, 15-phase bank; pattern-based session memory of the client's own words; skip handling; safety question forced by about the 6th question; 14-question cap; human-only questions excluded; the LLM only phrases the next question | `workers/api/src/interviewEngine.ts`, `questionBank.ts` | Different questions per patient, reliable safety timing |
+| 8 | **Provider failover**: ordered chain of chat providers, 12 s stall detection, about 40 s reply cap, exponential backoff with jitter honouring `Retry-After`, never retrying quota or auth errors; separate chain for voice per sentence chunk | `workers/api/src/ws.ts`, `tts.ts` | A failing service degrades the reply instead of ending the call |
+| 9 | **On-device presence check**: MediaPipe BlazeFace (short range) face detector and EfficientDet-Lite0 object detector, run in the browser | `frontend/lib/vision/useHumanCheck.ts` | "Is a person in frame?" without sending images to an AI |
+| 10 | **Account security**: HS256 JWT with the algorithm pinned, TOTP (RFC 6238, SHA-1, 6 digits, 30 s), WebAuthn passkeys, bcrypt password check, per-IP rate limit | `workers/api/src/auth.ts`, `totp.ts`, `routes/passkeys.ts` | Real account protection |
+| 11 | **Pretrained language models (third party, not trained by this project)**: Llama 4 Scout 17B-16E and Llama 3.3 70B on Cloudflare Workers AI, plus optional Groq, OpenRouter and Gemini 2.5 Flash providers | `docs/AI_RESILIENCE.md` | Wording of replies and questions only; never safety decisions |
+
+### Benchmark result (emergency detection)
+
+Reproduce: `cd workers/api && npx vitest run test/benchmark.test.ts` (writes `research/results/benchmark.json`). Dataset: `research/benchmark/cases.jsonl`, 183 messages (116 emergencies, 67 benign hard negatives) in English, Hindi, Kannada, romanized and code-mixed text. Positive class is "emergency". Intervals are Wilson 95%.
+
+| Approach | Accuracy | Precision | Recall (sensitivity) | Specificity | F1 | Recall 95% CI |
+|---|---|---|---|---|---|---|
+| 1. Legacy English rules, original text | 39.3% | 60.9% | **12.1%** (14/116) | 86.6% (58/67) | 20.1% | 7.3% to 19.2% |
+| 2. Legacy rules after (oracle) translation | 44.8% | 72.7% | **20.7%** (24/116) | 86.6% (58/67) | 32.2% | 14.3% to 28.9% |
+| **4. Context-aware engine v2.1.0 (MediCare)** | 100.0% | 100.0% | **100.0%** (116/116) | 100.0% (67/67) | 100.0% | 96.8% to 100.0% |
+
+Recall by language, legacy rules versus the new engine: English 21.3% to 100.0%, Hindi 0.0% to 100.0%, Kannada 0.0% to 100.0%, romanized 4.5% to 100.0%. Specificity of the new engine is 67/67 (95% lower bound 94.6%); the 95% lower bound for its recall is 96.8%. An LLM-classifier approach (3) is supported by the harness but has not been run.
+
+**How to read these numbers.** The new engine beats the old rules and the translate-then-match pipeline by a wide margin on this benchmark, and the gap is largest exactly where the old design failed: Hindi, Kannada and romanized text. But the 183 cases were **written by the project author, have not been reviewed by a clinician or native speakers, and the rules were developed while looking at them**, so the 100% is a **development result, not evidence of real-world safety**. The 20 sentences in `research/benchmark/probe.jsonl` are regression tests only and are not reported as accuracy. Before any clinical claim: independent relabelling by a clinician and native speakers (report Cohen's kappa), plus cases the rule authors have never seen. See [`research/README.md`](research/README.md).
+
+Not reported here on purpose: voice (WER, latency) and retrieval (Recall@k, MRR) have evaluation scripts in `research/` but no bundled data or run yet, and no model quality score (clinical accuracy, empathy) has a reproducible run in this repository. Figures such as "1,350 red-team probes, 99.4%" or "Qwen 84.6% clinical accuracy" that appear in `medicare-research-report.md`, `medicare-onepage-pitch.md` and `documentation/model_comparison.md` have no probe set, script or result file behind them in this repository, so they are **not** used in this README and should be removed or backed with a re-runnable evaluation before they are quoted anywhere.
+
+### How unique is it
+
+The project's own literature survey ([`medicare-research-report.md`](medicare-research-report.md), 12 papers on RAG health assistants, emotion recognition, digital humans, hospital chatbots and clinical-AI trust) concludes that each paper covers one slice. The survey was written by the project and the papers' reported figures have not been independently re-verified, so "none of the 12" describes that survey only, not all published work. What the code in this repository does combine in one system:
+
+| Capability | What is in this repository | Single-slice approach in the surveyed work |
+|---|---|---|
+| Safety before the model | Deterministic emergency check on the original Hindi, Kannada, romanized and English text; a model cannot lower it | Safety left to prompts or model confidence |
+| Two personas, isolated knowledge | General physician and mental wellness companion with separate, clinician-approved-only retrieval collections | One assistant, one knowledge source |
+| Scoring and disclosure | PHQ-9, GAD-7, ASRS-6 scored by code with fixed support text; permanent AI-disclosure | Usually not addressed |
+| Adaptive interview | Coverage-guide planner, code-enforced safety timing, human-only questions never asked by the AI | Fixed scripts or free-form chat |
+| Voice-first, three languages | Speech in and out, lip-synced portrait, English, Hindi, Kannada, interrupt at any time | Typed English or cloud translation |
+| Never dead-ends | Chat and voice provider chains with stall detection and backoff | Single provider |
+| Privacy of the camera | On-device presence check; no image sent to an AI for Dr. Ananya | Frames sent to a service |
 
 ---
 
