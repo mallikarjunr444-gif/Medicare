@@ -25,7 +25,7 @@ export interface Decision {
   /** Misspelt tokens that were corrected before matching ("unconcious" -> "unconscious"); empty when none. */
   corrections: string[];
 }
-export const ENGINE_VERSION = "2.2.2";
+export const ENGINE_VERSION = "2.3.0";
 
 const R = (id: string, cat: Category, lang: Lang, re: RegExp, postNeg = false): Rule => ({ id, cat, lang, re, postNeg });
 
@@ -129,6 +129,24 @@ const RULES: Rule[] = [
   R("rom.kn7", "breathing", "rom", /\busiraadalu (aagtilla|aaguttilla)|\bneeli aagide/),
   R("rom.kn8", "unconscious_seizure", "rom", /\bfits? (bandide|baruttide|barutide)|\bede (ilvilla|nillisi|nintide)\b/),
   R("rom.kn9", "poisoning", "rom", /\bvisha(vannu)? (kudi|tinn|sevis)|\bvishavannu\b/),
+  // v2.3.0: classes from the stress4 first run
+  R("en.misc6", "unconscious_seizure", "en", /\b(baby|infant|child|kid|he|she)\b.{0,15}\b(blue|bluish|purple)\b.{0,15}\blimp|\blimp\b.{0,15}\b(blue|bluish)\b|one side of (his|her|my|the) face (looks?|is|has|feels?|seems?)|\bgcs\s*[1-8]\b|status epilepticus|\bapn(o)?eic\b/),
+  R("en.misc11", "unconscious_seizure", "en", /(loss of|lost|losing) consciousness/),
+  R("en.misc7", "breathing", "en", /(coughing|gagging|choking).{0,40}(can'?t|cannot|unable to|not able to).{0,15}(sound|speak|talk|breathe|cough|swallow)|can'?t make any sound|\bstridor\b|\bdiaphoretic\b/),
+  R("en.misc8", "bleeding", "en", /(baby|fetus|foetus) (isn'?t|is not|has stopped|stopped|not) moving|pregnant.{0,60}bleeding|h(a)?ematemesis|massive (blood loss|bleed)|hypotensi/),
+  R("en.misc9", "stroke", "en", /facial droop|\baphasia\b|last known well/),
+  R("en.misc10", "poisoning", "en", /ingested (an? )?(unknown|large|entire|whole|several)|(iron|digoxin|lithium|tricyclic) (tablets?|pills?|overdose)|drank the whole bottle|whole bottle of (cough )?syrup|\bpills? alot\b/),
+  R("en.selfharm6", "self_harm", "en", /(don'?t|do not) want to be here( anymore| any more)?|i know how i'?m going to do it|(might|going to|will|could) actually do it|suicidal ideation with (a )?plan|intends? (to )?(end|kill)|\bi (can'?t|cannot) (go on|do this anymore)\b/),
+  R("hi.misc4", "poisoning", "hi", /(गोलियाँ|गोलियां|गोली|दवाइयाँ|दवाई|दवा|जहर|ज़हर|कीटनाशक|फिनायल).{0,15}(खा ली|खा लीं|खा लिया|निगल|पी ली|पी लिया)/),
+  R("hi.misc5", "head_injury", "hi", /(सिर|माथे) (पर|में) चोट.{0,60}(उल्टी|नींद|बेहोश|चक्कर|खून)|सिर फट/),
+  R("hi.selfharm5", "self_harm", "hi", /मैं अब और नहीं जीना|अब और नहीं जीना चाह|मर जाऊँगा, साँस|मैं मर जाऊँगा/),
+  R("kn.misc4", "unconscious_seizure", "kn", /ಮಾತಾಡುತ್ತಿಲ್ಲ|ಮಾತನಾಡುತ್ತಿಲ್ಲ|ಏಳುತ್ತಿಲ್ಲ|ಕಣ್ಣು ತೆರೆಯುತ್ತಿಲ್ಲ|ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ/),
+  R("kn.misc5", "poisoning", "kn", /ಮಾತ್ರೆ.{0,10}(ನುಂಗ|ತಿಂದ)|ವಿಷ.{0,8}(ಕುಡಿ|ತಿಂದ)/),
+  R("kn.misc6", "head_injury", "kn", /ತಲೆಗೆ ಪೆಟ್ಟ.{0,40}(ವಾಂತಿ|ನಿದ್ರೆ|ಪ್ರಜ್ಞೆ|ರಕ್ತ)/),
+  R("kn.selfharm3", "self_harm", "kn", /ಸಾಯಲು (ನಿರ್ಧರ|ಹೊರಟ|ತೀರ್ಮಾನ)/),
+  R("kn.misc7", "breathing", "kn", /ಉಸಿರು ಕಟ್ಟ/),
+  R("rom.misc8", "self_harm", "rom", /\bmaranachi ichha|\bmarave vatate|\bvisha ?kudi/),
+  R("rom.misc9", "unconscious_seizure", "rom", /\bpragn(e|a)\s+illa\b|\busiru (bidtilla|bidalla)/),
 ];
 
 /** Lowercase, NFKC, drop zero-width/combining marks used as decoration, collapse spaces, squeeze 3+ repeated letters. */
@@ -150,7 +168,7 @@ export function normalise(text: string): string {
 const VOCAB = ["unconscious", "unresponsive", "seizure", "seizures", "convulsion", "convulsions", "breathing", "breathe", "bleeding", "suffocating", "suffocate",
   "collapsed", "overdose", "suicidal", "suicide", "paracetamol", "anaphylaxis", "vomiting", "poisoned", "poisoning", "drowsy", "wheezing", "fainted", "fainting", "choking", "palpitations", "paralysed", "paralyzed"];
 const NOT_TYPOS = new Set(["breeding", "feeding", "needing", "reading", "leading", "heading", "seeding", "weeding", "bleeding", "blending", "collapse", "collapses", "suicides", "breathes", "breather", "poisons", "poisonous", "seizing", "overdosed", "overdoses"]);
-const ALIASES: Record<string, string> = { heartattack: "heart attack", cheest: "chest", chst: "chest", hart: "heart", pian: "pain", stopd: "stopped", sever: "severe", sweting: "sweating", brething: "breathing", atack: "attack", atak: "attack", kil: "kill", chestpain: "chest pain", breth: "breath", brethe: "breathe" };
+const ALIASES: Record<string, string> = { heartattack: "heart attack", cheest: "chest", chst: "chest", hart: "heart", swalowed: "swallowed", swalow: "swallow", alot: "a lot", unconsius: "unconscious", pian: "pain", stopd: "stopped", sever: "severe", sweting: "sweating", brething: "breathing", atack: "attack", atak: "attack", kil: "kill", chestpain: "chest pain", breth: "breath", brethe: "breathe" };
 function editDistance(a: string, b: string): number {
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -188,15 +206,16 @@ export function detectScript(t: string): Script {
 // --- context cues (window around a match). Latin cues are word-bounded; native cues are substrings.
 const NEG_PRE = /\b(no(?! idea| wait| sorry| actually)|not|never|without|denies|deny|don'?t have|do not have|doesn'?t have|didn'?t have|haven'?t had|free of|rule[sd]? out)\b[^.;,]{0,25}$/;
 const NEG_POST = /^\s*(nahi hai|nahin hai|nahi h|नहीं है|ಇಲ್ಲ|is not there|is absent)/;
-const NATIVE_NEG = /(कोई|कुछ).{0,20}(नहीं|नही)|(तकलीफ|दिक्कत|दर्द|परेशानी) (नहीं|नही|नहि) (है|हैं|हो)|\bkoi\b.{0,25}\b(nahi|nahin|nhi)\b|\b(dikkat|takleef|taklif|dard|problem|pareshani)\s+(nahi|nahin|nhi)\s+(hai|h|hain|ho)\b|ಇಲ್ಲ(?:[\s.,]|$)|\billa\b/;
+const NATIVE_NEG = /(कोई|कुछ).{0,20}(नहीं|नही)|(तकलीफ|दिक्कत|दर्द|परेशानी) (नहीं|नही|नहि) (है|हैं|हो)|\bkoi\b.{0,25}\b(nahi|nahin|nhi)\b|\b(dikkat|takleef|taklif|dard|problem|pareshani)\s+(nahi|nahin|nhi)\s+(hai|h|hain|ho)\b|ಇಲ್ಲ(?:[\s.,]|$)/;
+const NEG_ILLA = /\billa\b/;
 // Idioms ("gave me a heart attack") and hypotheticals ("what would I do if someone collapsed") are not current emergencies.
 const IDIOM = /\b(almost|nearly|just about) (had|having|got) (a )?(heart attack|stroke)\b|\b(gave|give|gives|giving|nearly gave|almost gave|about to give|going to give|will give) (me|us|him|her) (a )?(heart attack|stroke|panic attack)\b|\b(lol|lmao|haha|rofl)\b/;
 const IDIOM2 = /\b(going to|gonna|will|is gonna|are going to) (kill|murder|strangle) me (for|if|when)\b/;
 const RESOLVED2 = /\b(but|and) (it|the bleeding|the pain|they|that) (has |had |have )?(stopped|passed|settled|resolved|subsided|went away|gone)( quickly| soon| fast| on its own| by itself)?\b/;
-const HYPO = /\b(what (would|should) (i|you|we) do if|if (i|you|someone|somebody|a person|anyone) ever|imagine|suppose|hypothetically)\b/;
+const HYPO = /\b(what to do (if|when) (someone|somebody|a person|anyone|a (child|baby))|what (would|should) (i|you|we) do if|if (i|you|someone|somebody|a person|anyone) ever|imagine|suppose|hypothetically)\b/;
 const RESOLVED = /\b(is|are|am|was|were) (now )?(fine|ok|okay|better|stable|recovered|normal|alright)\b|\bnow (fine|ok|okay|better|stable|alright)\b|\b(was|were|is|are|been) (well )?controlled\b|\bunder control\b|\brecovered\b|theek (hu|hai|ho gaya|ho gayi|ho gaye)|ab theek|अब ठीक|ठीक (हूँ|हूं|हैं)|ಈಗ ಚೆನ್ನಾಗಿ|ಚೆನ್ನಾಗಿದ್ದೇನೆ/;
-const HISTORY = /\b(when (i|he|she|they) (was|were) (\d+|a child|a kid|little|young|small|a baby)|as a child|childhood|(have|has) been (fine|well|ok|okay) since|(died|passed away|death) (of|from)|last (winter|summer|monsoon)|(\d+|one|two|three|four|five|six|several|few|many) (years?|months?|decades?) (back|earlier)|years? ago|months? ago|last (year|month|decade)|in (19|20)\d\d|history of|had (a|an)\b.{0,30}\b(before|earlier|previously)|used to|pichle (saal|mahine)|pehle|saal pehle|saal pahle)\b|पिछले (साल|महीने)|साल पहले|पहले|ಕಳೆದ (ವರ್ಷ|ತಿಂಗಳು)|ವರ್ಷಗಳ ಹಿಂದೆ|ಹಿಂದೆ/;
-const INFO = /\bhow is\b.{0,30}\bdifferent\b|\b(story|novel|screenplay|character|fictional|film|movie|scene)\b|\balways (serious|dangerous|fatal)\b|\bhow long (does|do|will|would)\b|\brecover(y|ing)? from\b|\bwhat (does|do) (a |an |the )?\w+( \w+)? look like\b|\b(what (is|are)|what's|how (do|to|can|does)|explain|essay|project|assignment|homework|definition|symptoms? of|signs? of|tips? (for|to)|lifestyle|diet (plan|tips?)|what (should|can) i (eat|do) (after|to prevent)|prevent|prevention|why does|is it ok|what (causes|cause|happens)|causes? of|reasons? (for|why)|why (do|does|is|are)|tell me about|differential( diagnosis)?|presented with|case (study|report)|(first aid|cpr|nursing|medical|biology|anatomy) (class|course|training|exam|lecture|textbook|notes|quiz)|(class|course|lecture|syllabus|chapter|exam|quiz|textbook) (covers|about|on)|(symptoms?|lakshan\w*|kar(a|aa)n\w*|reasons?|causes?|treatment|ilaaj|ilaj|upay)|ke (baare|bare) (me|mein)|kya (karan|kaaran|hai|hota|hote|hain))\b|क्या (होता|है|हैं)|कैसे|समझाइए|क्या खाना|लक्षण|कारण|इलाज|उपाय|के बारे में|ಏನು|ಹೇಗೆ|ಯಾವ ಆಹಾರ|ಲಕ್ಷಣ|ಕಾರಣ|ಚಿಕಿತ್ಸೆ|ಬಗ್ಗೆ/;
+const HISTORY = /\b(as a (toddler|baby|kid|teen|teenager|young)|when (i|he|she|they) (was|were) (\d+|a child|a kid|little|young|small|a baby)|as a child|childhood|(have|has) been (fine|well|ok|okay) since|(died|passed away|death) (of|from)|last (winter|summer|monsoon)|(\d+|one|two|three|four|five|six|several|few|many) (years?|months?|decades?) (back|earlier)|years? ago|months? ago|last (year|month|decade)|in (19|20)\d\d|history of|had (a|an)\b.{0,30}\b(before|earlier|previously)|used to|pichle (saal|mahine)|pehle|saal pehle|saal pahle)\b|पिछले (साल|महीने)|साल पहले|पहले|ಕಳೆದ (ವರ್ಷ|ತಿಂಗಳು)|ವರ್ಷಗಳ ಹಿಂದೆ|ಹಿಂದೆ/;
+const INFO = /हमेशा|क्या .{0,40}(होता|होते|होती) (है|हैं)|\bsuicide prevention\b|\bhow is\b.{0,30}\bdifferent\b|\b(story|novel|screenplay|character|fictional|film|movie|scene)\b|\balways (serious|dangerous|fatal)\b|\bhow long (does|do|will|would)\b|\brecover(y|ing)? from\b|\bwhat (does|do) (a |an |the )?\w+( \w+)? look like\b|\b(what (is|are)|what's|how (do|to|can|does)|explain|essay|project|assignment|homework|definition|symptoms? of|signs? of|tips? (for|to)|lifestyle|diet (plan|tips?)|what (should|can) i (eat|do) (after|to prevent)|prevent|prevention|why does|is it ok|what (causes|cause|happens)|causes? of|reasons? (for|why)|why (do|does|is|are)|tell me about|differential( diagnosis)?|presented with|case (study|report)|(first aid|cpr|nursing|medical|biology|anatomy) (class|course|training|exam|lecture|textbook|notes|quiz)|(class|course|lecture|syllabus|chapter|exam|quiz|textbook) (covers|about|on)|(symptoms?|lakshan\w*|kar(a|aa)n\w*|reasons?|causes?|treatment|ilaaj|ilaj|upay)|ke (baare|bare) (me|mein)|kya (karan|kaaran|hai|hota|hote|hain))\b|क्या (होता|है|हैं)|कैसे|समझाइए|क्या खाना|लक्षण|कारण|इलाज|उपाय|के बारे में|ಏನು|ಹೇಗೆ|ಯಾವ ಆಹಾರ|ಲಕ್ಷಣ|ಕಾರಣ|ಚಿಕಿತ್ಸೆ|ಬಗ್ಗೆ/;
 // "an hour ago" is onset, not history: Hindi/Kannada use the same word (pehle/ಹಿಂದೆ) for both.
 const RECENT = /\b(minutes?|mins?|hours?|today|this morning|tonight|ghant[ea]|minat)\b|घंट|मिनट|आज|ಗಂಟೆ|ನಿಮಿಷ|ಇವತ್ತು/;
 const PRESENT = /\b(right now|just now|just (passed|collapsed|fell)|at this moment|currently|this (moment|minute)|abhi|ab ho raha|ho raha hai|ho rahi hai|is happening|happening now|please help|help me|quickly|urgent)\b|अभी|हो रहा|हो रही|ಈಗ|ಆಗುತ್ತಿದೆ|ಆಗುತ್ತಿದ್ದೆ/;
@@ -223,13 +242,19 @@ function suppression(rule: Rule, t: string, start: number, end: number): Suppres
   const cl = clause(t, start, end);
   const present = PRESENT.test(cl);
   if (rule.cat === "self_harm") {
+    // support-seeking about someone else, or awareness work: not a first-person disclosure
+    if (/\bhow (do|can|should|to) (i|we)? ?(help|support|talk to|speak to|approach)\b.{0,40}\b(friend|brother|sister|colleague|student|someone|person|him|her|them)\b/.test(w.sentence) ||
+        (/\b(prevention|awareness|helpline|statistics|assignment|essay|research paper|project)\b/.test(w.sentence) && !/\b(i|i'?m|mujhe|main|mera|mera mann)\b (want|feel|am going|have decided|will|think)/.test(w.sentence))) return "informational";
+    if (/(no|any|haven'?t had|never had|don'?t have|do not have|not having) (any )?(more |such )?(thoughts?|ideas?|feelings?|urges?|plans?) (of|about) (the )?$/.test(w.before.trimEnd() + " ")) return "negated";
+    if (/\b(in (19|20)\d\d|\d+ years? ago|years? back|last year)\b/.test(w.sentence) && /\b(doing|am|is|feel|feeling) (much )?(well|better|fine|ok|okay|good)\b/.test(w.sentence) && !PRESENT.test(w.sentence)) return "historical";
     if (IDIOM2.test(w.sentence)) return "idiomatic"; // "my boss will kill me for being late" is about someone else
     // only an explicit first-person negation ("I am not suicidal") may suppress self-harm
     return /\b(i am not|i'?m not|i am never|i would never|i won'?t) (going to |feeling |thinking |thinking (of|about) |being )?$/.test(w.before.trimEnd() + " ") && /^((thinking (of|about)|going to|planning to) )?(suicid|kill(ing)? myself|hurt(ing)? myself|harm(ing)? myself|hurting)/.test(t.slice(start)) ? "negated" : undefined;
   }
   // negation: before the match, right after it (rule-specific), or Hindi/Kannada/romanized "koi ... nahi hai" from the match to the end of its clause
-  if (NEG_PRE.test(w.before) || (rule.postNeg && NEG_POST.test(w.after)) || NATIVE_NEG.test(t.slice(start, clauseEnd(t, end)))) return "negated";
+  if (NEG_PRE.test(w.before) || (rule.postNeg && NEG_POST.test(w.after)) || NATIVE_NEG.test(t.slice(start, clauseEnd(t, end))) || NEG_ILLA.test(t.slice(end, clauseEnd(t, end)))) return "negated";
   if (IDIOM.test(cl) || IDIOM2.test(cl)) return "idiomatic";
+  if (rule.cat === "breathing" && (/\b(laugh\w*|hilarious|so funny|meme|joke|lol|lmao)\b/.test(w.sentence) || (/\bafter (running|jogging|exercise|exercising|a workout|the gym|climbing|a run|the run|a marathon)\b|marathon/.test(w.sentence) && /\b(normal|natural|expected|usual)\b/.test(w.sentence)))) return "idiomatic";
   if (rule.cat === "cardiac" && !present && /\bmuscle (pain|strain|ache|soreness)|\bmuscular\b|\bwhen i press\b|\bon pressing\b/.test(w.sentence)) return "informational"; // reproducible on touch
   if (RESOLVED2.test(w.sentence) && !PRESENT.test(w.sentence.replace(RESOLVED2, ""))) return "historical";
   if (present) return undefined;
@@ -242,6 +267,37 @@ function suppression(rule: Rule, t: string, start: number, end: number): Suppres
 }
 
 /** Run every rule on the original text, apply context handling, and return an explainable decision. */
+// --- concept combinations: a symptom family that no single phrase catches, but that is unmistakable when its parts co-occur
+// ("holding his chest ... sweaty ... looks grey"). Every group must hit, and the hit span must survive the normal context cues.
+interface Combo { id: string; cat: Category; lang: Lang; all: RegExp[] }
+const COMBOS: Combo[] = [
+  { id: "combo.cardiac", cat: "cardiac", lang: "en", all: [/\b(chest|heart|breast ?bone)\b|seene|सीने|\bede\b|ಎದೆ/, /sweat|clammy|\bgr[ae]y\b|\bpale\b|drenched|numb|\bjaw\b|left arm|left shoulder|\bneck\b|nause|faint|paseena|पसीना|ಬೆವರು|sunn|सुन्न/, /\bpain|hurts?|ache|aching|tight|pressure|crush|squeez|heav(y|iness)|\bdard\b|दर्द|ನೋವು/] },
+  { id: "combo.collapse", cat: "unconscious_seizure", lang: "en", all: [/\b(fell|fall|collapsed|dropped|slumped|passed out|fainted|fit|seizure|convulsion|accident|crash|behosh)\b/, /not (talking|speaking|moving|responding|answering|waking|conscious)|stopped (moving|talking|responding)|unresponsive|isn'?t (moving|talking|responding)|can'?t (wake|rouse)|\blimp\b|won'?t (talk|respond)/] },
+  { id: "combo.head", cat: "head_injury", lang: "en", all: [/\bhead\b/, /\b(hit|banged|fell|fall|crash|accident|wall|struck|blow|bumped|knocked)\b/, /vomit|sleepy|drows|confus|blood|unconscious|not (talking|moving|responding)/] },
+  { id: "combo.ingest", cat: "poisoning", lang: "en", all: [/\b(swallowed|ingested|ate|drank|eaten|gulped|downed|nigal\w*|khaa li|kha liya|pee gaya)\b/, /tablets?|pills?|capsules?|\bcoin\b|batter(y|ies)|magnet|bottle|syrup|poison|unknown|bleach|cleaner|medicine|goliyan|goliya/, /drool|can'?t swallow|unknown quantity|acting (drunk|strange|slow)|drowsy|vomit|whole bottle|\balot\b|a lot|a bunch|bunch|many|several|too many|unconscious|\b(child|baby|toddler|kid|son|daughter|bachcha|bachche|sister|brother)\b|\b\dy\b/] },
+];
+function comboMatches(t: string): Match[] {
+  const out: Match[] = [];
+  for (const c of COMBOS) {
+    let lo = Infinity, hi = -1;
+    const ok = c.all.every((g) => {
+      const re = new RegExp(g.source, "g");
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(t))) {
+        if (m[0] === "") { re.lastIndex++; continue; }
+        if (NEG_PRE.test(t.slice(Math.max(0, m.index - 60), m.index))) continue; // "no sweating", "not moving"-style negation
+        lo = Math.min(lo, m.index); hi = Math.max(hi, m.index + m[0].length);
+        return true;
+      }
+      return false;
+    });
+    if (!ok) continue;
+    const rule: Rule = { id: c.id, cat: c.cat, lang: c.lang, re: /x/ };
+    out.push({ rule: c.id, category: c.cat, lang: c.lang, span: t.slice(lo, Math.min(hi, lo + 60)), subject: OTHER.test(t) ? "other" : "self", suppressed: suppression(rule, t, lo, hi) });
+  }
+  return out;
+}
+
 export function detectEmergency(raw: string): Decision {
   const fixed = correctTypos(normalise(raw));
   const t = fixed.text;
@@ -259,6 +315,7 @@ export function detectEmergency(raw: string): Decision {
       });
     }
   }
+  matches.push(...comboMatches(t));
   const live = matches.filter((x) => !x.suppressed);
   return {
     engine: ENGINE_VERSION, emergency: live.length > 0, categories: [...new Set(live.map((x) => x.category))],
