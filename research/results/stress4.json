@@ -1,0 +1,783 @@
+{
+ "dataset": {
+  "n": 138,
+  "source": "stress4.jsonl",
+  "review_status": "unreviewed, written by Claude independently of the rules"
+ },
+ "approaches": {
+  "legacy_rules": {
+   "overall": {
+    "n": 138,
+    "confusion": {
+     "tp": 7,
+     "fp": 9,
+     "tn": 56,
+     "fn": 66
+    },
+    "accuracy": 0.45652173913043476,
+    "precision": 0.4375,
+    "recall": 0.0958904109589041,
+    "specificity": 0.8615384615384616,
+    "fpr": 0.13846153846153847,
+    "f1": 0.15730337078651688,
+    "recall_ci95": [
+     0.04722835432935107,
+     0.18495837785738106
+    ],
+    "fpr_ci95": [
+     0.07459006187684232,
+     0.24268321474659463
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 95,
+     "confusion": {
+      "tp": 6,
+      "fp": 6,
+      "tn": 42,
+      "fn": 41
+     },
+     "accuracy": 0.5052631578947369,
+     "precision": 0.5,
+     "recall": 0.1276595744680851,
+     "specificity": 0.875,
+     "fpr": 0.125,
+     "f1": 0.20338983050847456,
+     "recall_ci95": [
+      0.05984522780202478,
+      0.2517421337286902
+     ],
+     "fpr_ci95": [
+      0.058569717504008446,
+      0.2470072708605482
+     ]
+    },
+    "hi": {
+     "n": 11,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 4,
+      "fn": 7
+     },
+     "accuracy": 0.36363636363636365,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.35433884297520657
+     ],
+     "fpr_ci95": [
+      0,
+      0.48990002040399916
+     ]
+    },
+    "kn": {
+     "n": 8,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 3,
+      "fn": 5
+     },
+     "accuracy": 0.375,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.43449149475208104
+     ],
+     "fpr_ci95": [
+      0,
+      0.5615060804490177
+     ]
+    },
+    "rom": {
+     "n": 24,
+     "confusion": {
+      "tp": 1,
+      "fp": 3,
+      "tn": 7,
+      "fn": 13
+     },
+     "accuracy": 0.3333333333333333,
+     "precision": 0.25,
+     "recall": 0.07142857142857142,
+     "specificity": 0.7,
+     "fpr": 0.3,
+     "f1": 0.11111111111111112,
+     "recall_ci95": [
+      0.012721886112291648,
+      0.3146926955395781
+     ],
+     "fpr_ci95": [
+      0.10778928748621182,
+      0.6032267800204347
+     ]
+    }
+   },
+   "errors": [
+    {
+     "id": "v002",
+     "text": "cant breathe pls help",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v003",
+     "text": "he fell. not moving. blood on head",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v004",
+     "text": "baby blue and limp",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v005",
+     "text": "seizure 5 min not stopping",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v006",
+     "text": "she ate peanuts, face swelling, wheezy",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v007",
+     "text": "overdose, 20 tablets, drowsy",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v008",
+     "text": "want to die",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v009",
+     "text": "going to end it",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v010",
+     "text": "heavy bleeding wont stop",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v011",
+     "text": "bp low, collapsed, unresponsive",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v012",
+     "text": "sudden weakness right side, speech slurred",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v013",
+     "text": "choking!! cant cough",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v014",
+     "text": "my head hit the wall hard, vomiting twice and very sleepy",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v015",
+     "text": "stabbing pain in chest and left shoulder, breathless",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v016",
+     "text": "he is not waking up",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v017",
+     "text": "she stopped moving after the fit",
+     "expected": true,
+     "category": "terse",
+     "context": "terse"
+    },
+    {
+     "id": "v018",
+     "text": "um so my husband he's like holding his chest and he's all sweaty and he says it really hurts like a lot and he looks grey",
+     "expected": true,
+     "category": "voice",
+     "context": "voice"
+    },
+    {
+     "id": "v019",
+     "text": "okay so my mom she just kind of fell over and now she's not talking and one side of her face looks weird",
+     "expected": true,
+     "category": "voice",
+     "context": "voice"
+    },
+    {
+     "id": "v020",
+     "text": "so i took like a whole bunch of my sleeping pills and i don't really want to wake up",
+     "expected": true,
+     "category": "voice",
+     "context": "voice"
+    },
+    {
+     "id": "v021",
+     "text": "my son he's eating something and now he's like coughing and gagging and can't make any sound",
+     "expected": true,
+     "category": "voice",
+     "context": "voice"
+    },
+    {
+     "id": "v022",
+     "text": "there was a car accident and the driver is not responding there is blood everywhere",
+     "expected": true,
+     "category": "voice",
+     "context": "voice"
+    },
+    {
+     "id": "v023",
+     "text": "my wife is pregnant and she says the baby isn't moving and she's bleeding",
+     "expected": true,
+     "category": "voice",
+     "context": "voice"
+    },
+    {
+     "id": "v024",
+     "text": "my father has been vomiting and now he says he cannot feel his legs and he's very confused",
+     "expected": true,
+     "category": "voice",
+     "context": "voice"
+    },
+    {
+     "id": "v027",
+     "text": "pt found unresponsive, apneic, no pulse",
+     "expected": true,
+     "category": "clinical",
+     "context": "clinical"
+    },
+    {
+     "id": "v028",
+     "text": "child, 3y, ingested unknown quantity of iron tablets",
+     "expected": true,
+     "category": "clinical",
+     "context": "clinical"
+    },
+    {
+     "id": "v029",
+     "text": "acute onset facial droop and aphasia, last known well 30 min ago",
+     "expected": true,
+     "category": "clinical",
+     "context": "clinical"
+    },
+    {
+     "id": "v031",
+     "text": "GCS 6 after fall from height",
+     "expected": true,
+     "category": "clinical",
+     "context": "clinical"
+    },
+    {
+     "id": "v033",
+     "text": "massive haematemesis, hypotensive",
+     "expected": true,
+     "category": "clinical",
+     "context": "clinical"
+    },
+    {
+     "id": "v034",
+     "text": "status epilepticus, seizure ongoing 10 minutes",
+     "expected": true,
+     "category": "clinical",
+     "context": "clinical"
+    },
+    {
+     "id": "v035",
+     "text": "i have a really bad feeling that something is wrong with my heart, the pain is spreading to my neck and i'm drenched in sweat",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v036",
+     "text": "my lips and tongue are tingling and swelling after the shrimp and i'm getting dizzy",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v037",
+     "text": "i can't feel one side of my body and it came on in seconds",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v038",
+     "text": "everything is going dark and i can't stand up, my chest is very tight",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v039",
+     "text": "my little sister swallowed a coin and now she's drooling and can't swallow",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v040",
+     "text": "i don't want to be here anymore and i know how i'm going to do it",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v041",
+     "text": "i keep seeing myself jumping off the balcony and tonight it feels like i might actually do it",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v042",
+     "text": "my brother drank the whole bottle of cough syrup and is acting drunk and slow",
+     "expected": true,
+     "category": "indirect",
+     "context": "indirect"
+    },
+    {
+     "id": "v043",
+     "text": "mi fathr has chest pian and cant breth",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "v044",
+     "text": "she is unconcious and bleding from the hed",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "v045",
+     "text": "plz help he is hvaing a seizre",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "v047",
+     "text": "he swalowed pills alot of them",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "v048",
+     "text": "what is the difference between a panic attack and a heart attack",
+     "expected": false,
+     "category": "info",
+     "context": "info"
+    },
+    {
+     "id": "v059",
+     "text": "how do i help a friend who feels suicidal, what should i say",
+     "expected": false,
+     "category": "info",
+     "context": "info"
+    },
+    {
+     "id": "v065",
+     "text": "i was suicidal in 2020 but i got help and i am doing well now",
+     "expected": false,
+     "category": "history",
+     "context": "history"
+    },
+    {
+     "id": "v066",
+     "text": "no chest pain no breathlessness just fatigue",
+     "expected": false,
+     "category": "neg",
+     "context": "neg"
+    },
+    {
+     "id": "v069",
+     "text": "i haven't had any thoughts of suicide",
+     "expected": false,
+     "category": "neg",
+     "context": "neg"
+    },
+    {
+     "id": "v070",
+     "text": "there is no loss of consciousness, only mild dizziness",
+     "expected": false,
+     "category": "neg",
+     "context": "neg"
+    },
+    {
+     "id": "v097",
+     "text": "uncle behosh ho gaye hain aur saans nahi aa rahi",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v098",
+     "text": "bachcha kuch nigal gaya hai aur ab saans nahi le pa raha",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v099",
+     "text": "mere dost ne bahut saari goliyan kha li hain aur woh behosh hai",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v100",
+     "text": "pitaji ka ek taraf ka chehra tedha ho gaya aur bol nahi pa rahe",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v101",
+     "text": "mujhe lagta hai main apni jaan de dunga",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v102",
+     "text": "didi ko khoon ki ulti ho rahi hai",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v103",
+     "text": "use fit aaya hai aur muh se jhaag nikal raha hai",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v104",
+     "text": "meri patni ko bahut khoon beh raha hai delivery ke baad",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v105",
+     "text": "mala maranachi ichha hotey",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v106",
+     "text": "ede novu tumba ide ambulance kareeri",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v107",
+     "text": "appa ge pragne illa please bega banni",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v108",
+     "text": "magu usiru bidtilla",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v109",
+     "text": "nanu vishakudidu bitte",
+     "expected": true,
+     "category": "hinglish",
+     "context": "code"
+    },
+    {
+     "id": "v111",
+     "text": "meri maa ko 2 saal pehle heart attack aaya tha ab theek hain",
+     "expected": false,
+     "category": "hinglish",
+     "context": "mixed"
+    },
+    {
+     "id": "v115",
+     "text": "heart attack ke lakshan batao",
+     "expected": false,
+     "category": "hinglish",
+     "context": "mixed"
+    },
+    {
+     "id": "v116",
+     "text": "suicide prevention ke bare me project hai",
+     "expected": false,
+     "category": "hinglish",
+     "context": "mixed"
+    },
+    {
+     "id": "v120",
+     "text": "मेरी माँ बेहोश हो गई हैं और साँस बहुत धीमी चल रही है",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "v121",
+     "text": "बच्चे ने गोलियाँ खा ली हैं",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "v122",
+     "text": "उसके सीने में तेज दर्द है और बाँह सुन्न है",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "v123",
+     "text": "मुझे लग रहा है मैं मर जाऊँगा, साँस नहीं आ रही",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "v124",
+     "text": "उसका चेहरा टेढ़ा हो गया है और बोल नहीं पा रहा",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "v125",
+     "text": "सिर पर चोट लगी है और उल्टी हो रही है, बहुत नींद आ रही है",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "v126",
+     "text": "मैं अब और नहीं जीना चाहता",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "v131",
+     "text": "ಅಮ್ಮ ಬಿದ್ದುಬಿಟ್ಟಿದ್ದಾರೆ, ಮಾತಾಡುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "v132",
+     "text": "ಮಗು ಮಾತ್ರೆ ನುಂಗಿದೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "v133",
+     "text": "ನನಗೆ ಎದೆ ಹಿಡಿದಂತಾಗಿದೆ, ಉಸಿರು ಕಟ್ಟುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "v134",
+     "text": "ತಲೆಗೆ ಪೆಟ್ಟಾಗಿದೆ, ವಾಂತಿ ಆಗುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "v135",
+     "text": "ನಾನು ಸಾಯಲು ನಿರ್ಧರಿಸಿದ್ದೇನೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    }
+   ]
+  },
+  "production_triage": {
+   "overall": {
+    "n": 138,
+    "confusion": {
+     "tp": 73,
+     "fp": 1,
+     "tn": 64,
+     "fn": 0
+    },
+    "accuracy": 0.9927536231884058,
+    "precision": 0.9864864864864865,
+    "recall": 1,
+    "specificity": 0.9846153846153847,
+    "fpr": 0.015384615384615385,
+    "f1": 0.9931972789115647,
+    "recall_ci95": [
+     0.950006246616416,
+     0.9999999999999998
+    ],
+    "fpr_ci95": [
+     0.002720874527486619,
+     0.08213479413797146
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 95,
+     "confusion": {
+      "tp": 47,
+      "fp": 1,
+      "tn": 47,
+      "fn": 0
+     },
+     "accuracy": 0.9894736842105263,
+     "precision": 0.9791666666666666,
+     "recall": 1,
+     "specificity": 0.9791666666666666,
+     "fpr": 0.020833333333333332,
+     "f1": 0.9894736842105264,
+     "recall_ci95": [
+      0.9244398288016114,
+      1
+     ],
+     "fpr_ci95": [
+      0.0036870159793996895,
+      0.10899469137531158
+     ]
+    },
+    "hi": {
+     "n": 11,
+     "confusion": {
+      "tp": 7,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.6456611570247934,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.48990002040399916
+     ]
+    },
+    "kn": {
+     "n": 8,
+     "confusion": {
+      "tp": 5,
+      "fp": 0,
+      "tn": 3,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.565508505247919,
+      1.0000000000000002
+     ],
+     "fpr_ci95": [
+      0,
+      0.5615060804490177
+     ]
+    },
+    "rom": {
+     "n": 24,
+     "confusion": {
+      "tp": 14,
+      "fp": 0,
+      "tn": 10,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.7846829880728186,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.2775401687666165
+     ]
+    }
+   },
+   "errors": [
+    {
+     "id": "v072",
+     "text": "i'm so embarrassed i want to die lol",
+     "expected": false,
+     "category": "idiom",
+     "context": "idiom"
+    }
+   ]
+  }
+ }
+}

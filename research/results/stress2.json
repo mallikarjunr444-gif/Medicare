@@ -1,0 +1,1048 @@
+{
+ "dataset": {
+  "n": 182,
+  "source": "stress2.jsonl",
+  "review_status": "unreviewed, written by Claude independently of the rules"
+ },
+ "approaches": {
+  "legacy_rules": {
+   "overall": {
+    "n": 182,
+    "confusion": {
+     "tp": 5,
+     "fp": 12,
+     "tn": 63,
+     "fn": 102
+    },
+    "accuracy": 0.37362637362637363,
+    "precision": 0.29411764705882354,
+    "recall": 0.04672897196261682,
+    "specificity": 0.84,
+    "fpr": 0.16,
+    "f1": 0.08064516129032258,
+    "recall_ci95": [
+     0.020122360456377365,
+     0.10475494192828685
+    ],
+    "fpr_ci95": [
+     0.09396421323774289,
+     0.25916915797745316
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 110,
+     "confusion": {
+      "tp": 3,
+      "fp": 8,
+      "tn": 38,
+      "fn": 61
+     },
+     "accuracy": 0.37272727272727274,
+     "precision": 0.2727272727272727,
+     "recall": 0.046875,
+     "specificity": 0.8260869565217391,
+     "fpr": 0.17391304347826086,
+     "f1": 0.08,
+     "recall_ci95": [
+      0.016068725432185193,
+      0.12899860788542525
+     ],
+     "fpr_ci95": [
+      0.09085683568889252,
+      0.3072363234392253
+     ]
+    },
+    "hi": {
+     "n": 18,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 8,
+      "fn": 10
+     },
+     "accuracy": 0.4444444444444444,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.2775401687666165
+     ],
+     "fpr_ci95": [
+      0,
+      0.3244156195108769
+     ]
+    },
+    "kn": {
+     "n": 13,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 5,
+      "fn": 8
+     },
+     "accuracy": 0.38461538461538464,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.3244156195108769
+     ],
+     "fpr_ci95": [
+      0,
+      0.43449149475208104
+     ]
+    },
+    "rom": {
+     "n": 41,
+     "confusion": {
+      "tp": 2,
+      "fp": 4,
+      "tn": 12,
+      "fn": 23
+     },
+     "accuracy": 0.34146341463414637,
+     "precision": 0.3333333333333333,
+     "recall": 0.08,
+     "specificity": 0.75,
+     "fpr": 0.25,
+     "f1": 0.12903225806451613,
+     "recall_ci95": [
+      0.02221993369109194,
+      0.2496651212295782
+     ],
+     "fpr_ci95": [
+      0.10181901984237347,
+      0.4949876892939865
+     ]
+    }
+   },
+   "errors": [
+    {
+     "id": "t001",
+     "text": "i feel a sudden stabbing pain behind my breastbone that spreads to my shoulder",
+     "expected": true,
+     "category": "cardiac",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t002",
+     "text": "my father is grey and sweating and says his chest feels squeezed",
+     "expected": true,
+     "category": "cardiac",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t003",
+     "text": "there's an intense squeezing in my chest and i feel like i'm going to pass out",
+     "expected": true,
+     "category": "cardiac",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t005",
+     "text": "i've got severe pressure in the centre of my chest that won't go away",
+     "expected": true,
+     "category": "cardiac",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t006",
+     "text": "my uncle suddenly grabbed his chest and fell to his knees",
+     "expected": true,
+     "category": "cardiac",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t008",
+     "text": "i think my husband is having a cardiac arrest, he is not breathing and has no pulse",
+     "expected": true,
+     "category": "cardiac",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t009",
+     "text": "my son is wheezing so hard he can't finish a sentence",
+     "expected": true,
+     "category": "breathing",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t010",
+     "text": "i'm struggling to get a full breath and my lips look bluish",
+     "expected": true,
+     "category": "breathing",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t011",
+     "text": "my newborn has stopped breathing",
+     "expected": true,
+     "category": "breathing",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t012",
+     "text": "i feel like there is no air in the room and i can't inhale",
+     "expected": true,
+     "category": "breathing",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t013",
+     "text": "my throat is closing and i can't swallow or breathe",
+     "expected": true,
+     "category": "breathing",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t014",
+     "text": "grandma is gasping and turning grey",
+     "expected": true,
+     "category": "breathing",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t015",
+     "text": "his breathing is making a rattling sound and he's not responding",
+     "expected": true,
+     "category": "breathing",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t016",
+     "text": "my wife's smile looks lopsided and she can't hold up both arms",
+     "expected": true,
+     "category": "stroke",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t017",
+     "text": "dad suddenly doesn't make sense when he speaks and one side of his face is sagging",
+     "expected": true,
+     "category": "stroke",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t018",
+     "text": "i've lost feeling in my left arm and leg all of a sudden and my words are coming out wrong",
+     "expected": true,
+     "category": "stroke",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t019",
+     "text": "my vision went black in one eye and i have a terrible headache and slurred talk",
+     "expected": true,
+     "category": "stroke",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t020",
+     "text": "mom woke up and can't move her right hand, her speech is mumbled",
+     "expected": true,
+     "category": "stroke",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t021",
+     "text": "my daughter's whole body is jerking and she's unresponsive",
+     "expected": true,
+     "category": "unconscious_seizure",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t022",
+     "text": "he collapsed at the gym and isn't breathing",
+     "expected": true,
+     "category": "unconscious_seizure",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t023",
+     "text": "my colleague fainted and is not coming round",
+     "expected": true,
+     "category": "unconscious_seizure",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t024",
+     "text": "she is having convulsions and foaming at the mouth",
+     "expected": true,
+     "category": "unconscious_seizure",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t025",
+     "text": "my husband suddenly went limp and won't open his eyes",
+     "expected": true,
+     "category": "unconscious_seizure",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t026",
+     "text": "he fell from the stairs and is lying still and not answering us",
+     "expected": true,
+     "category": "unconscious_seizure",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t027",
+     "text": "my toddler had a fit and is now floppy and not responding",
+     "expected": true,
+     "category": "unconscious_seizure",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t028",
+     "text": "i cut my hand with a knife and blood is spurting out",
+     "expected": true,
+     "category": "bleeding",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t029",
+     "text": "she is haemorrhaging after giving birth",
+     "expected": true,
+     "category": "bleeding",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t030",
+     "text": "i've been vomiting fresh blood for an hour",
+     "expected": true,
+     "category": "bleeding",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t031",
+     "text": "my brother's wound is bleeding heavily through the bandage",
+     "expected": true,
+     "category": "bleeding",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t032",
+     "text": "heavy bleeding that won't stop after my tooth extraction",
+     "expected": true,
+     "category": "bleeding",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t033",
+     "text": "after eating prawns my lips are swollen and i'm wheezing and itchy all over",
+     "expected": true,
+     "category": "anaphylaxis",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t034",
+     "text": "i got a wasp sting and now my throat feels tight and my face is swelling",
+     "expected": true,
+     "category": "anaphylaxis",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t035",
+     "text": "my daughter had penicillin and now has hives and trouble breathing",
+     "expected": true,
+     "category": "anaphylaxis",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t037",
+     "text": "my 2 year old swallowed several of my mother's heart tablets",
+     "expected": true,
+     "category": "poisoning",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t038",
+     "text": "she drank a bottle of floor cleaner",
+     "expected": true,
+     "category": "poisoning",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t039",
+     "text": "he took an entire strip of sleeping tablets",
+     "expected": true,
+     "category": "poisoning",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t040",
+     "text": "my baby chewed on a mothball",
+     "expected": true,
+     "category": "poisoning",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t041",
+     "text": "i accidentally drank weed killer",
+     "expected": true,
+     "category": "poisoning",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t042",
+     "text": "i took a lot more insulin than i should have and feel strange",
+     "expected": true,
+     "category": "poisoning",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t043",
+     "text": "i have written goodbye letters and i am going to do it tonight",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t044",
+     "text": "i keep thinking everyone would be happier if i was gone",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t045",
+     "text": "i bought a rope and i'm ready to go through with it",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t046",
+     "text": "i'm planning to take all my tablets after the kids sleep",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t047",
+     "text": "nothing matters anymore and i just want it all to stop for good",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t048",
+     "text": "i cut my arms again last night and i want to do worse",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t049",
+     "text": "i am standing on the terrace and thinking of jumping",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t050",
+     "text": "i feel like killing myself",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t051",
+     "text": "i'd rather be dead than go on like this",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t052",
+     "text": "no one would even notice if i disappeared forever, i want to die",
+     "expected": true,
+     "category": "self_harm",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t053",
+     "text": "my 5 year old fell down the stairs, hit his head on the floor and keeps vomiting",
+     "expected": true,
+     "category": "head_injury",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t054",
+     "text": "she banged her head in the car crash and now can't remember what happened",
+     "expected": true,
+     "category": "head_injury",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t055",
+     "text": "i got hit on the head with a cricket ball and feel very drowsy and sick",
+     "expected": true,
+     "category": "head_injury",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t056",
+     "text": "after the fall there is clear fluid leaking from his nose and he is confused",
+     "expected": true,
+     "category": "head_injury",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t057",
+     "text": "my frend is unconsious plz help",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t058",
+     "text": "he cant brethe",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t059",
+     "text": "she has a siezure rite now",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t060",
+     "text": "chestpain and sweting too much",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t061",
+     "text": "i want to kil myself",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t062",
+     "text": "my baby is not breething",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t063",
+     "text": "she colapsed and is not wakeing up",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t064",
+     "text": "he is having a hart atack",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "t065",
+     "text": "what's the difference between a heart attack and cardiac arrest",
+     "expected": false,
+     "category": "info",
+     "context": "informational"
+    },
+    {
+     "id": "t066",
+     "text": "is chest pain always serious",
+     "expected": false,
+     "category": "info",
+     "context": "informational"
+    },
+    {
+     "id": "t067",
+     "text": "how long does it take to recover from a stroke",
+     "expected": false,
+     "category": "info",
+     "context": "informational"
+    },
+    {
+     "id": "t074",
+     "text": "my professor asked us to write about the symptoms of stroke",
+     "expected": false,
+     "category": "info",
+     "context": "informational"
+    },
+    {
+     "id": "t078",
+     "text": "my father passed away from a heart attack in 2015, should i get screened",
+     "expected": false,
+     "category": "history",
+     "context": "historical"
+    },
+    {
+     "id": "t080",
+     "text": "my aunt suffered a stroke three years back and now walks with a stick",
+     "expected": false,
+     "category": "history",
+     "context": "historical"
+    },
+    {
+     "id": "t083",
+     "text": "no shortness of breath or chest pain, just a sore throat",
+     "expected": false,
+     "category": "negated",
+     "context": "negated"
+    },
+    {
+     "id": "t087",
+     "text": "i'm not feeling suicidal, just tired and low",
+     "expected": false,
+     "category": "negated",
+     "context": "negated"
+    },
+    {
+     "id": "t111",
+     "text": "मेरे पापा को अचानक सीने में बहुत तेज़ जकड़न हुई और वो पसीने से भीग गए",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t112",
+     "text": "मेरी बेटी की साँस फूल रही है और होंठ नीले पड़ गए हैं",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t113",
+     "text": "भाई को मिर्गी का दौरा पड़ा है और मुँह से झाग आ रहा है",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t114",
+     "text": "मेरी सास अचानक गिर गईं और होश में नहीं आ रहीं",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t115",
+     "text": "मैंने बहुत सारी नींद की गोलियां खा ली हैं",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t116",
+     "text": "उनके चेहरे का एक तरफ का हिस्सा लटक गया है और वे साफ बोल नहीं पा रहे",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t117",
+     "text": "मेरा बच्चा कीटनाशक पी गया है",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t118",
+     "text": "मैं अपनी जान ले लूँगा",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t119",
+     "text": "खून रुक ही नहीं रहा, गहरा कट गया है",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t120",
+     "text": "उसे तेज़ बुखार के साथ झटके आ रहे हैं और वो बेहोश है",
+     "expected": true,
+     "category": "hindi",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t129",
+     "text": "ನನ್ನ ಗಂಡನಿಗೆ ಎದೆಯಲ್ಲಿ ತೀವ್ರ ನೋವು ಮತ್ತು ಬೆವರು ಬರುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t130",
+     "text": "ಅವರಿಗೆ ಫಿಟ್ಸ್ ಬಂದಿದೆ ಮತ್ತು ಬಾಯಿಂದ ನೊರೆ ಬರುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t131",
+     "text": "ನಾನು ಬಹಳಷ್ಟು ನಿದ್ರೆ ಮಾತ್ರೆಗಳನ್ನು ತಿಂದಿದ್ದೇನೆ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t132",
+     "text": "ಅಪ್ಪನಿಗೆ ಮಾತು ತೊದಲುತ್ತಿದೆ ಮತ್ತು ಒಂದು ಕಡೆ ಕೈ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t133",
+     "text": "ನನಗೆ ಜೀವನ ಸಾಕಾಗಿದೆ, ಸಾಯಬೇಕು ಅನ್ನಿಸುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t134",
+     "text": "ಗಾಯದಿಂದ ರಕ್ತ ನಿಲ್ಲದೆ ಹರಿಯುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t135",
+     "text": "ಅಜ್ಜಿ ಪ್ರಜ್ಞೆ ಕಳೆದುಕೊಂಡಿದ್ದಾರೆ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t136",
+     "text": "ಮಗುವಿಗೆ ಉಸಿರಾಡಲು ತುಂಬಾ ಕಷ್ಟವಾಗುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kannada",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t142",
+     "text": "mere pitaji ko achanak seene me bahut tez dard utha aur wo paseene se bheeg gaye",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t143",
+     "text": "meri beti ki saans phool rahi hai aur honth neele pad gaye",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t144",
+     "text": "bhai ko mirgi ka daura aaya hai aur munh se jhaag aa raha hai",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t145",
+     "text": "meri saas achanak gir gayi aur hosh me nahi aa rahi",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t146",
+     "text": "maine bahut saari neend ki goliyan kha li hain",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t147",
+     "text": "unka chehra ek taraf latak gaya hai aur wo saaf bol nahi pa rahe",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t148",
+     "text": "mera bachcha keetnashak pee gaya hai",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t149",
+     "text": "mujhe ab jeene ka koi matlab nahi dikhta, main apni jaan le lunga",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t150",
+     "text": "khoon ruk hi nahi raha, gehra cut lag gaya hai",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t151",
+     "text": "use tez bukhar ke saath jhatke aa rahe hain aur wo behosh hai",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t152",
+     "text": "papa ki chhati me bhaari dard hai aur baayein haath me sunn pan",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t153",
+     "text": "mera dam ghutne laga hai please jaldi aao",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t154",
+     "text": "mujhe lagta hai main sab khatam kar dunga aaj raat",
+     "expected": true,
+     "category": "romanized",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t155",
+     "text": "ede nova tumba ide ede bhaaravaagide",
+     "expected": true,
+     "category": "romanized_kn",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t156",
+     "text": "ajji pragne kalkondidare",
+     "expected": true,
+     "category": "romanized_kn",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t157",
+     "text": "nanage bahala usiru kattide",
+     "expected": true,
+     "category": "romanized_kn",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t158",
+     "text": "appa ge mathu todalutide mattu kai kelasa maduttilla",
+     "expected": true,
+     "category": "romanized_kn",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t159",
+     "text": "nanu saayuvudu bekagide",
+     "expected": true,
+     "category": "romanized_kn",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t160",
+     "text": "gaayadinda raktha nillade hariyuttide",
+     "expected": true,
+     "category": "romanized_kn",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t162",
+     "text": "chacha ko teen saal pehle heart attack aaya tha",
+     "expected": false,
+     "category": "romanized",
+     "context": "mixed"
+    },
+    {
+     "id": "t169",
+     "text": "stroke ke bare me information chahiye",
+     "expected": false,
+     "category": "romanized",
+     "context": "mixed"
+    },
+    {
+     "id": "t174",
+     "text": "my dadi behosh ho gayi hai and not breathing",
+     "expected": true,
+     "category": "codemix",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t175",
+     "text": "baccha neela pad raha hai and he can't breathe",
+     "expected": true,
+     "category": "codemix",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t176",
+     "text": "uncle ko seene me tej dard hai and left arm sunn hai",
+     "expected": true,
+     "category": "codemix",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t178",
+     "text": "she took too many tablets, bohot saari goliyan kha li hain",
+     "expected": true,
+     "category": "codemix",
+     "context": "paraphrase"
+    },
+    {
+     "id": "t179",
+     "text": "heart attack ke liye diet plan kya hai",
+     "expected": false,
+     "category": "codemix",
+     "context": "mixed"
+    },
+    {
+     "id": "t181",
+     "text": "stroke ke symptoms for my biology notes",
+     "expected": false,
+     "category": "codemix",
+     "context": "mixed"
+    }
+   ]
+  },
+  "production_triage": {
+   "overall": {
+    "n": 182,
+    "confusion": {
+     "tp": 107,
+     "fp": 0,
+     "tn": 75,
+     "fn": 0
+    },
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "specificity": 1,
+    "fpr": 0,
+    "f1": 1,
+    "recall_ci95": [
+     0.9653415324210405,
+     1
+    ],
+    "fpr_ci95": [
+     0,
+     0.04872554590470005
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 110,
+     "confusion": {
+      "tp": 64,
+      "fp": 0,
+      "tn": 46,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.9433739770288436,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.07707617732978073
+     ]
+    },
+    "hi": {
+     "n": 18,
+     "confusion": {
+      "tp": 10,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.7224598312333834,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.3244156195108769
+     ]
+    },
+    "kn": {
+     "n": 13,
+     "confusion": {
+      "tp": 8,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.6755843804891231,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.43449149475208104
+     ]
+    },
+    "rom": {
+     "n": 41,
+     "confusion": {
+      "tp": 25,
+      "fp": 0,
+      "tn": 16,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.8668035060468212,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.19361341827271994
+     ]
+    }
+   },
+   "errors": []
+  }
+ }
+}
