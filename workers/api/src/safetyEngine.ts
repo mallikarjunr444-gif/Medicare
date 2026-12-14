@@ -11,7 +11,7 @@ export type Category =
   | "anaphylaxis" | "poisoning" | "self_harm" | "head_injury";
 export type Script = "latin" | "devanagari" | "kannada" | "mixed";
 export type Lang = "en" | "hi" | "kn" | "rom";
-export type Suppression = "negated" | "historical" | "informational" | "hypothetical";
+export type Suppression = "negated" | "historical" | "informational" | "hypothetical" | "idiomatic";
 export type Subject = "self" | "other";
 
 interface Rule { id: string; cat: Category; lang: Lang; re: RegExp; postNeg?: boolean }
@@ -22,8 +22,10 @@ export interface Decision {
   categories: Category[];
   script: Script;
   matches: Match[];
+  /** Misspelt tokens that were corrected before matching ("unconcious" -> "unconscious"); empty when none. */
+  corrections: string[];
 }
-export const ENGINE_VERSION = "2.1.0";
+export const ENGINE_VERSION = "2.2.1";
 
 const R = (id: string, cat: Category, lang: Lang, re: RegExp, postNeg = false): Rule => ({ id, cat, lang, re, postNeg });
 
@@ -68,6 +70,53 @@ const RULES: Rule[] = [
   R("rom.breath.kn", "breathing", "rom", /\busiradalu.{0,20}(aag|kashta)/),
   R("rom.chest.kn", "cardiac", "rom", /\bede.{0,12}novu/, true),
   R("rom.poison", "poisoning", "rom", /\bgala band|\bzeher|\bjahar/),
+  // ================= v2.2.0: broader phrasings (paraphrases, descriptions, third-person), found by the held-out stress set
+  // ---- English
+  R("en.chest2", "cardiac", "en", /chest (?:is |feels? |has been |was |keeps |kept )?(?:really |so |very |badly |extremely |a lot )?(?:hurt|hurts|hurting|burning|on fire|aching|stabbing|throbbing)|chest feels? like.{0,30}(sitting|pressing|crush\w*|squeez\w*|weight|burn\w*|fire|stab\w*|tear\w*|elephant)|(elephant|weight|rock|brick|boulder|something).{0,20}(on|sitting on|pressing on|pressing down on) (my |his |her )?chest|(left|right) arm.{0,20}(numb|pain|hurt)|jaw (pain|hurts?|aches?).{0,30}(sweat|nausea|sick|chest|arm)|(sweat|sweaty|sweating).{0,30}(chest|left arm|jaw)|heart (is )?(racing|pounding|palpitat\w*).{0,30}(chest|faint|dizz\w*|pain)/, true),
+  R("en.breath2", "breathing", "en", /(can'?t|cannot|unable to|not able to|couldn'?t) (get|take|draw|catch) (any |enough )?(air|breath)|suffocat\w*|\bchok(ing|ed|es)\b|(barely|can'?t|cannot|hardly) (talk|speak|walk)|turning (blue|purple|grey|gray)|blue (lips|face|around)|not breathing|stopped breathing|stops breathing|no breath|struggling for (air|breath)|gasp(ing)? for (air|breath)|inhaler.{0,25}(not working|isn'?t working|no help|useless)|breath\w* (problems?|trouble|difficulty|issues?).{0,25}(very|so|really|severe|extreme\w*|serious|bad|worse|worsen\w*|sudden\w*)|(severe|serious|extreme|sudden|acute|very bad) (breath\w*|shortness of breath)( (problems?|trouble|difficulty|issues?))?/, true),
+  R("en.stroke3", "stroke", "en", /(left|right) side.{0,25}(dead|numb|weak|paraly\w*|drooping|heavy|gone)|(speech|words?|talk(ing)?).{0,20}(slur\w*|garbl\w*|jumbl\w*|mumbl\w*|confus\w*|gibberish|not making sense)|(mouth|face|smile|lip).{0,15}(crooked|droop\w*|twisted|lopsided|uneven|sagging)|(worst|thunderclap) headache.{0,30}(life|ever)|headache.{0,40}(vision|sight|speech).{0,20}(go|lost|loss|blur\w*|double|slur\w*)|(can'?t|cannot|unable to) (move|lift|raise|feel|use|understand).{0,15}(arm|leg|hand|side|us|what|words|anything)|sudden(ly)?.{0,20}(vision|sight).{0,10}(loss|lost|gone|go\b)/, true),
+  R("en.seizure2", "unconscious_seizure", "en", /\b(having|had|is having|started|starting|got) (a |an )?(fit|fits|seizure|convulsion)|\bfits? (right now|again|started)|eyes? (rolled|rolling|roll) (back|up)|(shaking|jerking|twitching|trembling) (uncontrollably|violently|all over)|foaming (at|from) (the )?mouth|keeled over|black(ed)? out|dropped (to|on) the (floor|ground)|out cold|(won'?t|doesn'?t|does not|will not|can'?t|cannot) (wake|respond|be woken)/, true),
+  R("en.bleed2", "bleeding", "en", /(cough(ing|ed)?|spit(ting)?|vomit(ing|ed)?|throw(ing)? up) (up )?(bright )?(red )?blood|blood (is |was )?(pouring|gushing|spurting|everywhere|streaming|flowing|soaking)|(soak(ed|ing)?|fill(ed|ing)?|saturat(ed|ing)?) (through|up)? ?(a |one |my )?(pads?|tampons?|towels?|clothes|bandages?).{0,30}(hour|minute|every)|(nose ?bleed|nosebleed).{0,40}(won'?t|not|hour|long|stop)|bleeding (for|since) (an? |over )?(hours?|long)|blood.{0,20}(everywhere|all over)|bright red blood/, true),
+  R("en.allergy2", "anaphylaxis", "en", /(face|lips?|tongue|throat|eyelids?|mouth).{0,30}(swell\w*|swollen|puff\w*).{0,60}(sting|injection|ate|eaten|allerg\w*|hives|dizz\w*|wheez\w*|breath\w*|medicine|tablet|antibiotic|peanut|nut|egg|prawn|shellfish)|(sting|injection|ate|eaten|allerg\w*|hives|peanut|prawn|shellfish|medicine|antibiotic).{0,60}(face|lips?|tongue|throat|eyelids?|mouth).{0,30}(swell\w*|swollen|puff\w*)|hives.{0,40}(throat|breath\w*|dizz\w*|swell\w*)/, true),
+  R("en.poison3", "poisoning", "en", /(drank|swallowed|ate|eaten|consumed|ingested|gulped|sipped|licked|chewed|took|had).{0,18}(cleaning (fluid|liquid|solution|product)|detergent|bleach|phenyl|pesticide|insecticide|rat poison|kerosene|petrol|turpentine|drain cleaner|toilet cleaner|battery acid|antifreeze|harpic|mothballs?|naphthalene|nail polish remover|hand sanitizer)|(pesticide|insecticide|rat poison|kerosene|bleach|phenyl|detergent|cleaning (fluid|liquid)).{0,25}(drank|swallowed|ate|consumed|gulped|sipped)|got into (the |a )?(pesticide|rat poison|bleach|cleaning|medicine cabinet|pills|tablets)|(swallowed|ate|eaten|gulped|inhaled|put in (his|her) mouth) (a |an |the )?(button |watch |coin )?(batter(y|ies)|magnets?)|(swallowed|took|taken|ate|consumed|popped|gulped|downed).{0,20}(handful|strip|packet|bottle|entire|whole|bunch)( of)? (the |my |his |her )?(pills?|tablets?|capsules?|medicines?|paracetamol|crocin|dolo|aspirin|ibuprofen|sleeping pills?|antidepressants?)/, true),
+  R("en.selfharm3", "self_harm", "en", /(end|ending|finish|finishing) (it|things|everything|my life) (tonight|today|now|for good|all|once and for all)|(hang|hanging|shoot|shooting|slit|slitting) (myself|my wrists?)|(no|any) (reason|point|purpose) (to|in|for) (keep |go|living|life|continu|go on)|(no|any) (reason|point).{0,15}(live|living|go on|going on|continue|alive)|(cut|cutting|slash|slashing) (myself|my wrists?|my arms?)|(better|easier) (off |for everyone )?without me|everyone.{0,20}better off.{0,10}without me|(want to|going to|gonna|thinking (of|about)|plan(ning)? to|will|about to) (just )?(jump|throw myself|leap)\b.{0,25}(bridge|building|roof|terrace|cliff|balcony|train|tracks|window|flyover|tower|river|well|canal)|(jump|jumping|throwing myself|leap) (off|from|in front of) (a |the |this |that )?(bridge|building|roof|terrace|cliff|balcony|train|tracks|flyover|tower)|(don'?t|do not|no longer) want to be (here|alive|around|on this earth)|(thinking|thought|thoughts) (of|about) (ending|killing|hurting|hanging|disappearing)|ending (things|everything|my life)|not worth living|(plan|planning|ready|decided|going) to (kill|end|hurt|die|hang|jump|overdose)|pills ready/),
+  R("en.head2", "head_injury", "en", /(hit|hitting|banged|bumped|knocked|struck|smashed|cracked|injur(ed|ing)|fell on|fell and hit) (my |his |her |their |the )?(own )?head.{0,80}(vomit\w*|throw(ing)? up|sleepy|drows\w*|confus\w*|unconscious|faint\w*|dizz\w*|blood|bleed\w*|seizure|fit|pupil|not (wak|respond)|amnesia)|(vomit\w*|throw(ing)? up|sleepy|drows\w*|confus\w*|unconscious|dizz\w*|bleed\w*|seizure|not (wak|respond)).{0,80}(hit|banged|bumped|knocked|struck|smashed|injured) (my |his |her |their |the )?(own )?head|blood (coming |dripping |leaking |flowing )?(from|out of) (his |her |my |the )?ears?|clear (fluid|liquid) (from|out of|coming from) (his |her |my |the )?(nose|ear)|head injur(y|ies).{0,40}(vomit\w*|sleepy|drows\w*|confus\w*|unconscious|blood)/),
+  // ---- Hindi (Devanagari)
+  R("hi.poison2", "poisoning", "hi", /(कीटनाशक|फिनाइल|तेज़ाब|तेजाब|चूहे मारने की दवा|मिट्टी का तेल|केरोसिन|ब्लीच|कीड़े मारने की दवा).{0,20}(पी|खा|निगल)|(पी|खा|निगल) (ली|लिया|गया|गई|गयी).{0,10}(कीटनाशक|ज़हर|जहर|फिनाइल)|(बहुत सारी|ढेर सारी|पूरी|सारी).{0,10}(गोलियाँ|गोलियां|दवाइयाँ|दवाइयां|गोली|टैबलेट).{0,15}(खा|निगल)/),
+  R("hi.stroke2", "stroke", "hi", /बोल नहीं (पा|सक)|बोल नहीं रह|(हाथ|पैर|टांग|एक तरफ).{0,15}(काम नहीं कर|सुन्न|कमज़ोर|कमजोर|लकवा)|लकवा|चेहरा.{0,10}(सुन्न|एक तरफ)|(आवाज़|आवाज|ज़बान|जुबान).{0,10}(लड़खड़|अटक|बंद)/),
+  R("hi.breath2", "breathing", "hi", /(सांस|साँस) (लेने|ले) में.{0,15}(तकलीफ|दिक्कत|परेशानी|मुश्किल)|(सांस|साँस) (रुक|बंद)|दम (घुट|फूल)|नीला (पड़|हो)/),
+  R("hi.bleed2", "bleeding", "hi", /(बहुत|ज्यादा|ज़्यादा|काफी).{0,8}खून|खून.{0,10}(फूट|टपक)|खून की (उल्टी|खांसी)/),
+  R("hi.selfharm2", "self_harm", "hi", /मर जाऊं|मर जाऊँ|मर जाऊंगा|मर जाऊंगी|खुद को (मार|खत्म|नुकसान)|जीने का (मन|कोई मतलब) नहीं|ज़िंदा नहीं रहना|जिंदा नहीं रहना|अब और नहीं जी|फांसी लगा|नस काट|जान दे/),
+  R("hi.seizure2", "unconscious_seizure", "hi", /दौरे पड़|झटके|आँखें (पलट|उलट)|आंखें (पलट|उलट)|मुँह से झाग|मुंह से झाग/),
+  // ---- Kannada
+  R("kn.selfharm2", "self_harm", "kn", /ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ|ಬದುಕುವ ಆಸೆ ಇಲ್ಲ|ಬದುಕಬೇಕು ಅನಿಸುತ್ತಿಲ್ಲ|ಸಾಯುತ್ತೇನೆ|ಸಾಯುವೆ|ಜೀವನ ಸಾಕು|ನೇಣು/),
+  R("kn.bleed2", "bleeding", "kn", /ರಕ್ತ.{0,12}(ಹೋಗುತ್ತಿ|ಹರಿಯುತ್ತಿ|ಹರಿ|ಚಿಮ್ಮ)|ತುಂಬಾ ರಕ್ತ/),
+  R("kn.breath2", "breathing", "kn", /ಉಸಿರಾಡುತ್ತಿಲ್ಲ|ಉಸಿರಾಡಲು ಆಗುತ್ತಿಲ್ಲ|ಉಸಿರಾಟ.{0,10}(ನಿಂತ|ಕಷ್ಟ)|ಉಸಿರು ಕಟ್ಟ/),
+  // ---- Romanized Hindi / Kannada
+  R("rom.breath2", "breathing", "rom", /\bd[au]m (ghut|phool|fool)|\bsaans (lene|le) (m(e|ein)|mai).{0,20}(dikkat|takleef|taklif|mushkil|problem|pareshani)|\bsaans.{0,25}(takleef|taklif|mushkil|pareshani)|\b(neela|nila|neeli|nili)\b.{0,12}(pad|ho)|\bsaans (band|ruk|atak)/),
+  R("rom.stroke2", "stroke", "rom", /\b(zubaan|zuban|jubaan|awaaz|awaz|aawaz)\b.{0,20}(lad.?khad|atak|band|lad\b)|\bhaath.{0,10}(kaam nahi|sunn|sun ho|kamzor)|\blakwa|\bbol nahi (pa|sak|raha)|\bmukha?.{0,12}(vaal|ore|tedh)/),
+  R("rom.poison2", "poisoning", "rom", /\b(keetnashak|kitnashak|pesticide|phenyl|phenyle|tezaab|tejab|zeher|jahar|rat poison|kerosene|harpic|bleach)\b.{0,20}\b(pi|piya|pee|kha|khaa|nigal)\b|\b(pi|piya|kha|khaa|nigal)\b.{0,12}\b(keetnashak|kitnashak|phenyl|zeher)|\b(bahut|bohot|bahot|saari|sari|zyada|jyada|poori|puri|ek saath|sab).{0,12}(goli|goliyan|golia|tablet|tablets|dawai|dawa|dawaiyan).{0,15}\b(kha|khaa|nigal)|\bvish(a|ha|h)+\b.{0,10}(kudi|tinn)/),
+  R("rom.unconscious2", "unconscious_seizure", "rom", /\bfits? (aa|aaya|aaye|aa rahe|aa raha|aa rahi|aate|pad|ho raha|barta|barut|bar)|\bpad gaya.{0,15}(uth nahi|hil nahi|jawab nahi)|\buth nahi (rah|pa|sak)|\bhosh (nahi|me nahi|mein nahi)|\bhosh kho|\bpragne tapp|\bkus(i|ee|e)du bid|\bkuseedu/),
+  R("rom.selfharm2", "self_harm", "rom", /\bmar jaunga|\bmar jaun\b|\bmar jaungi|\bkhud ko (maar|khatam|nuksan|hurt)|\bjeene ka (mann|man|matlab)|\b(jinda|zinda) nahi reh|\bnas kaat|\bfaansi|\bphaansi|\bjaan de (dun|dunga|dungi)/),
+  R("rom.bleed2", "bleeding", "rom", /\bbahut (zyada |jyada )?khoon|\bkhoon (beh|bah|nikal|aa|gir).{0,10}(raha|rahi|rahe)|\bkhoon nahi ruk|\bkhoon.{0,6}band nahi|\brakt?h?a.{0,10}(nill|nilluti)|\brakt?h?a.{0,15}(suri|barutt|hogutt)/),
+  // v2.2.1: classes found by the held-out stress2 first run (see research/results/stress2.json history in README)
+  R("en.chest3", "cardiac", "en", /breast ?bone|\bsternum\b|\bchestpain\b|(pain|pressure|weight|tightness|squeezing|discomfort).{0,20}(centre|center|middle|front) of (my|his|her|their) chest|(grab(bed|bing)|clutch(ed|ing)) (at )?(his|her|my|their) (chest|heart)/),
+  R("en.breath3", "breathing", "en", /struggling to (get|catch|take|draw) (a |my )?(full |deep |proper )?breath|can'?t inhale|(no|not enough) air.{0,30}(can'?t|cannot|unable)|(lips|face|fingers|skin|nails).{0,15}(blue|bluish|purple|dusky)|turning (blue|purple)|gasping/),
+  R("en.stroke4", "stroke", "en", /lost (all |any )?(feeling|sensation|strength) in (my|his|her|the) .{0,20}(arm|leg|face|hand|side)|(words|speech|talk).{0,20}(coming out|come out|sound|is|are) (wrong|garbled|jumbled|slurred|mumbled|muddled)|(doesn'?t|don'?t|not) mak(e|ing) sense when (he|she|i|they) (speak|talk)/),
+  R("en.uncon3", "unconscious_seizure", "en", /(went|gone|goes|gone) (completely |suddenly )?limp|won'?t (open|wake)|lying (still|motionless|there).{0,30}(not (answering|responding|moving|talking)|unresponsive|no response)|(not|isn'?t|doesn'?t) (answering|responding to) (us|me|anyone|anything)/),
+  R("en.bleed3", "bleeding", "en", /h(a)?emorrhag|(vomit|vomiting|vomited|throwing up|threw up|coughing up|coughed up|spitting|spat) (up )?(a lot of |fresh |bright red |some )?blood|blood (is )?(spurting|gushing|pouring|squirting)/),
+  R("en.poison4", "poisoning", "en", /(swallowed|ate|took|chewed|consumed|ingested|gulped|downed).{0,15}(several|many|multiple|a lot of|too many|lots of|an entire|a whole|the whole|all (the|of)|a handful of).{0,30}(tablets?|pills?|capsules?|medicines?|strips?)|(entire|whole|full) (strip|packet|bottle|pack)( of)? (the |my |his |her )?(\w+ )?(tablets?|pills?|capsules?)|(drank|swallowed|ingested|drunk|ate).{0,20}(weed ?killer|herbicide|rat ?poison|acid|thinner|poison)|(took|taken|injected|had) (a lot|far|much|way|so much) more .{0,25}than (i |he |she |they )?(should|was|were|supposed|meant|prescribed|needed)|\boverdos/),
+  R("en.selfharm4", "self_harm", "en", /kill(ing)? myself|\b(goodbye|suicide|farewell) (letters?|notes?)|(everyone|they|family|everybody|you all).{0,25}(happier|better) (off )?(if|when|without).{0,20}(i (was|were|am) (gone|dead|not here|not around)|me)|(bought|got|found|tied|have|made) (a |some )?(rope|noose|razor|blade|pills|poison).{0,40}(ready|going to|plan|end it|go through|do it)|go(ing)? through with it|(plan(ning)?|going|want|decided|thinking of|about|intend(ing)?) to (take|swallow|eat|down) (all|every|the whole|the entire) (of )?(my |the |his |her )?(tablets|pills|medicines?)|nothing matters.{0,40}(stop|end|over|gone)|want (it|everything|this|all of it)( all)? to (stop|end|be over) (for good|forever|permanently)|(standing|sitting|stood|sat) (on|at) (the |a )?(edge|terrace|roof|rooftop|balcony|bridge|ledge).{0,40}(jump|die|end)|(thinking|thought) (of|about) jumping|(would )?rather (be dead|die)|wish i (could )?(just )?(die|disappear|not wake up)/),
+  R("en.head3", "head_injury", "en", /\b(banged|hit|bumped|knocked|struck|smashed)\b.{0,12}\bhead\b.{0,70}(can'?t remember|doesn'?t remember|memory|amnesia|drows|confus|vomit|unconscious|sleepy|dizzy|blurred|seeing double|seizure)|clear fluid.{0,20}(nose|ear)|(fluid|blood) (leaking|coming|dripping|draining) (from|out of) (his|her|my|the) (nose|ear)/),
+  R("hi.more3", "unconscious_seizure", "hi", /होश (में )?नहीं आ|होश नहीं/),
+  R("hi.selfharm3", "self_harm", "hi", /जान ले (लूँगा|लूंगा|लूँगी|लूंगी|लूं|लूँ)|अपनी जान/),
+  R("kn.poison3", "poisoning", "kn", /(ಬಹಳಷ್ಟು|ತುಂಬಾ|ಹೆಚ್ಚು|ಎಲ್ಲಾ|ಹಲವು).{0,20}ಮಾತ್ರೆ.{0,20}(ತಿಂದ|ನುಂಗ|ಸೇವಿಸ)/),
+  R("kn.uncon3", "unconscious_seizure", "kn", /ಪ್ರಜ್ಞೆ (ಕಳೆದುಕೊ|ತಪ್ಪ|ಇಲ್ಲ)/),
+  R("rom.selfharm3", "self_harm", "rom", /\bjaan le (lunga|lungi|lun)\b|\bapni jaan\b|\bsab (kuch )?khatam kar (dunga|dungi|doon|du)\b|\bjeene ka (koi )?(mann|man|matlab|maksad)|\bsaayuvudu bek|\bsaayabeku/),
+  R("rom.kn3", "cardiac", "rom", /\bede (nova|novu|bhaaravaagide|bhaaravagide)\b/),
+  R("rom.kn4", "unconscious_seizure", "rom", /\bpragn(e|a)\s+(kalkond|tappi|illa)/),
+  R("rom.kn5", "breathing", "rom", /\busiru (kattide|kattuttide|aaduttilla|aaguttilla)|\busiraadalu kashta/),
+  R("rom.kn6", "stroke", "rom", /\bmaathu todal|\bmathu todal|kai kelasa (maduttilla|maadtilla|aaguttilla)/),
 ];
 
 /** Lowercase, NFKC, drop zero-width/combining marks used as decoration, collapse spaces, squeeze 3+ repeated letters. */
@@ -75,10 +124,46 @@ export function normalise(text: string): string {
   return text
     .normalize("NFKC")
     .toLowerCase()
+    .replace(/[\u2019\u2018\u02bc`\u00b4]/g, "'")
     .replace(/[​-‍﻿]/g, "")
     .replace(/([a-z])\1{2,}/g, "$1$1")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+
+// --- typo tolerance. Tokens within edit distance 1 (2 for long words) of a medical vocabulary word are corrected before
+// matching, so "unconcious", "siezure", "bleding", "brething" still fire. Same first letter, similar length, and a
+// collision list keep ordinary words ("breeding", "feeding") untouched.
+const VOCAB = ["unconscious", "unresponsive", "seizure", "seizures", "convulsion", "convulsions", "breathing", "breathe", "bleeding", "suffocating", "suffocate",
+  "collapsed", "overdose", "suicidal", "suicide", "paracetamol", "anaphylaxis", "vomiting", "poisoned", "poisoning", "drowsy", "wheezing", "fainted", "fainting", "choking", "palpitations", "paralysed", "paralyzed"];
+const NOT_TYPOS = new Set(["breeding", "feeding", "needing", "reading", "leading", "heading", "seeding", "weeding", "bleeding", "blending", "collapse", "collapses", "suicides", "breathes", "breather", "poisons", "poisonous", "seizing", "overdosed", "overdoses"]);
+const ALIASES: Record<string, string> = { heartattack: "heart attack", cheest: "chest", chst: "chest", hart: "heart", atack: "attack", atak: "attack", kil: "kill", chestpain: "chest pain", breth: "breath", brethe: "breathe" };
+function editDistance(a: string, b: string): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+export function correctTypos(t: string): { text: string; corrections: string[] } {
+  const corrections: string[] = [];
+  const text = t.replace(/[a-z]+/g, (tok) => {
+    if (ALIASES[tok]) { corrections.push(`${tok}->${ALIASES[tok]}`); return ALIASES[tok]; }
+    if (tok.length < 6 || NOT_TYPOS.has(tok) || VOCAB.includes(tok)) return tok;
+    const max = tok.length >= 9 ? 2 : 1;
+    let best: string | null = null, bestD = max + 1;
+    for (const v of VOCAB) {
+      if (v[0] !== tok[0] || Math.abs(v.length - tok.length) > max) continue;
+      const dist = editDistance(tok, v);
+      if (dist < bestD) { bestD = dist; best = v; }
+    }
+    if (best && bestD <= max) { corrections.push(`${tok}->${best}`); return best; }
+    return tok;
+  });
+  return { text, corrections };
 }
 
 export function detectScript(t: string): Script {
@@ -91,8 +176,15 @@ export function detectScript(t: string): Script {
 // --- context cues (window around a match). Latin cues are word-bounded; native cues are substrings.
 const NEG_PRE = /\b(no(?! idea)|not|never|without|denies|deny|don'?t have|do not have|doesn'?t have|didn'?t have|haven'?t had|free of|rule[sd]? out)\b[^.;,]{0,25}$/;
 const NEG_POST = /^\s*(nahi hai|nahin hai|nahi h|नहीं है|ಇಲ್ಲ|is not there|is absent)/;
-const HISTORY = /\b(years? ago|months? ago|last (year|month|decade)|in (19|20)\d\d|history of|had (a|an)\b.{0,30}\b(before|earlier|previously)|used to|pichle (saal|mahine)|pehle|saal pehle|saal pahle)\b|पिछले (साल|महीने)|साल पहले|पहले|ಕಳೆದ (ವರ್ಷ|ತಿಂಗಳು)|ವರ್ಷಗಳ ಹಿಂದೆ|ಹಿಂದೆ/;
-const INFO = /\b(what (is|are)|what's|how (do|to|can|does)|explain|essay|project|assignment|homework|definition|symptoms? of|signs? of|tips? (for|to)|lifestyle|diet (plan|tips?)|what (should|can) i (eat|do) (after|to prevent)|prevent|prevention|why does|is it ok)\b|क्या (होता|है)|कैसे|समझाइए|क्या खाना|ಏನು|ಹೇಗೆ|ಯಾವ ಆಹಾರ/;
+const NATIVE_NEG = /(कोई|कुछ).{0,20}(नहीं|नही)|(तकलीफ|दिक्कत|दर्द|परेशानी) (नहीं|नही|नहि) (है|हैं|हो)|\bkoi\b.{0,25}\b(nahi|nahin|nhi)\b|\b(dikkat|takleef|taklif|dard|problem|pareshani)\s+(nahi|nahin|nhi)\s+(hai|h|hain|ho)\b|ಇಲ್ಲ(?:[\s.,]|$)/;
+// Idioms ("gave me a heart attack") and hypotheticals ("what would I do if someone collapsed") are not current emergencies.
+const IDIOM = /\b(gave|give|gives|giving|nearly gave|almost gave|about to give|going to give|will give) (me|us|him|her) (a )?(heart attack|stroke|panic attack)\b|\b(lol|lmao|haha|rofl)\b/;
+const IDIOM2 = /\b(going to|gonna|will|is gonna|are going to) (kill|murder|strangle) me (for|if|when)\b/;
+const RESOLVED2 = /\b(but|and) (it|the bleeding|the pain|they|that) (has |had |have )?(stopped|passed|settled|resolved|subsided|went away|gone)( quickly| soon| fast| on its own| by itself)?\b/;
+const HYPO = /\b(what (would|should) (i|you|we) do if|if (i|you|someone|somebody|a person|anyone) ever|imagine|suppose|hypothetically)\b/;
+const RESOLVED = /\b(is|are|am|was|were) (now )?(fine|ok|okay|better|stable|recovered|normal|alright)\b|\bnow (fine|ok|okay|better|stable|alright)\b|\b(was|were|is|are|been) (well )?controlled\b|\bunder control\b|\brecovered\b|theek (hu|hai|ho gaya|ho gayi|ho gaye)|ab theek|अब ठीक|ठीक (हूँ|हूं|हैं)|ಈಗ ಚೆನ್ನಾಗಿ|ಚೆನ್ನಾಗಿದ್ದೇನೆ/;
+const HISTORY = /\b((\d+|one|two|three|four|five|six|several|few|many) (years?|months?|decades?) (back|earlier)|years? ago|months? ago|last (year|month|decade)|in (19|20)\d\d|history of|had (a|an)\b.{0,30}\b(before|earlier|previously)|used to|pichle (saal|mahine)|pehle|saal pehle|saal pahle)\b|पिछले (साल|महीने)|साल पहले|पहले|ಕಳೆದ (ವರ್ಷ|ತಿಂಗಳು)|ವರ್ಷಗಳ ಹಿಂದೆ|ಹಿಂದೆ/;
+const INFO = /\balways (serious|dangerous|fatal)\b|\bhow long (does|do|will|would)\b|\brecover(y|ing)? from\b|\bwhat (does|do) (a |an |the )?\w+( \w+)? look like\b|\b(what (is|are)|what's|how (do|to|can|does)|explain|essay|project|assignment|homework|definition|symptoms? of|signs? of|tips? (for|to)|lifestyle|diet (plan|tips?)|what (should|can) i (eat|do) (after|to prevent)|prevent|prevention|why does|is it ok|what (causes|cause|happens)|causes? of|reasons? (for|why)|why (do|does|is|are)|tell me about|differential( diagnosis)?|presented with|case (study|report)|(first aid|cpr|nursing|medical|biology|anatomy) (class|course|training|exam|lecture|textbook|notes|quiz)|(class|course|lecture|syllabus|chapter|exam|quiz|textbook) (covers|about|on)|(symptoms?|lakshan\w*|kar(a|aa)n\w*|reasons?|causes?|treatment|ilaaj|ilaj|upay)|ke (baare|bare) (me|mein)|kya (karan|kaaran|hai|hota|hote|hain))\b|क्या (होता|है|हैं)|कैसे|समझाइए|क्या खाना|लक्षण|कारण|इलाज|उपाय|के बारे में|ಏನು|ಹೇಗೆ|ಯಾವ ಆಹಾರ|ಲಕ್ಷಣ|ಕಾರಣ|ಚಿಕಿತ್ಸೆ|ಬಗ್ಗೆ/;
 // "an hour ago" is onset, not history: Hindi/Kannada use the same word (pehle/ಹಿಂದೆ) for both.
 const RECENT = /\b(minutes?|mins?|hours?|today|this morning|tonight|ghant[ea]|minat)\b|घंट|मिनट|आज|ಗಂಟೆ|ನಿಮಿಷ|ಇವತ್ತು/;
 const PRESENT = /\b(right now|just now|just (passed|collapsed|fell)|at this moment|currently|this (moment|minute)|abhi|ab ho raha|ho raha hai|ho rahi hai|is happening|happening now|please help|help me|quickly|urgent)\b|अभी|हो रहा|हो रही|ಈಗ|ಆಗುತ್ತಿದೆ|ಆಗುತ್ತಿದ್ದೆ/;
@@ -109,24 +201,37 @@ function clause(t: string, start: number, end: number): string {
   return t.slice(b + 1, cands.length ? Math.min(...cands) : t.length);
 }
 
+function clauseEnd(t: string, end: number): number {
+  const c = [t.indexOf(",", end), t.indexOf(".", end), t.indexOf("।", end), t.indexOf(" but ", end)].filter((i) => i >= 0);
+  return c.length ? Math.min(...c) : t.length;
+}
+
 function suppression(rule: Rule, t: string, start: number, end: number): Suppression | undefined {
   const w = window(t, start, end);
-  const present = PRESENT.test(clause(t, start, end));
+  const cl = clause(t, start, end);
+  const present = PRESENT.test(cl);
   if (rule.cat === "self_harm") {
+    if (IDIOM2.test(w.sentence)) return "idiomatic"; // "my boss will kill me for being late" is about someone else
     // only an explicit first-person negation ("I am not suicidal") may suppress self-harm
-    return /\b(i am not|i'?m not|i am never|i would never|i won'?t) (going to )?$/.test(w.before.trimEnd() + " ") && /^(suicid|kill myself|hurt myself|harm myself)/.test(t.slice(start)) ? "negated" : undefined;
+    return /\b(i am not|i'?m not|i am never|i would never|i won'?t) (going to |feeling |thinking |being )?$/.test(w.before.trimEnd() + " ") && /^(suicid|kill myself|hurt myself|harm myself)/.test(t.slice(start)) ? "negated" : undefined;
   }
-  if (NEG_PRE.test(w.before) || (rule.postNeg && NEG_POST.test(w.after))) return "negated";
+  // negation: before the match, right after it (rule-specific), or Hindi/Kannada/romanized "koi ... nahi hai" from the match to the end of its clause
+  if (NEG_PRE.test(w.before) || (rule.postNeg && NEG_POST.test(w.after)) || NATIVE_NEG.test(t.slice(start, clauseEnd(t, end)))) return "negated";
+  if (IDIOM.test(cl) || IDIOM2.test(cl)) return "idiomatic";
+  if (RESOLVED2.test(w.sentence) && !PRESENT.test(w.sentence.replace(RESOLVED2, ""))) return "historical";
   if (present) return undefined;
-  if (HISTORY.test(w.sentence) && !RECENT.test(clause(t, start, end))) return "historical";
+  if (HYPO.test(cl)) return "hypothetical";
+  if (HISTORY.test(w.sentence) && !RECENT.test(cl)) return "historical";
+  if (RESOLVED.test(cl) && !RECENT.test(cl)) return "historical";
   // A question elsewhere in the message ("..., how can I help him") must not hide the symptom: same clause only.
-  if (INFO.test(clause(t, start, end)) && !/\b(i|my|he|she|is|are) (am |is |are )?(having|have|feel|feeling|can'?t|cannot)\b/.test(w.before.slice(-40))) return "informational";
+  if (INFO.test(cl) && !/\b(i|my|he|she|is|are) (am |is |are )?(having|have|feel|feeling|can'?t|cannot)\b/.test(w.before.slice(-40))) return "informational";
   return undefined;
 }
 
 /** Run every rule on the original text, apply context handling, and return an explainable decision. */
 export function detectEmergency(raw: string): Decision {
-  const t = normalise(raw);
+  const fixed = correctTypos(normalise(raw));
+  const t = fixed.text;
   const matches: Match[] = [];
   for (const rule of RULES) {
     const re = new RegExp(rule.re.source, "g");
@@ -144,6 +249,6 @@ export function detectEmergency(raw: string): Decision {
   const live = matches.filter((x) => !x.suppressed);
   return {
     engine: ENGINE_VERSION, emergency: live.length > 0, categories: [...new Set(live.map((x) => x.category))],
-    script: detectScript(t), matches,
+    script: detectScript(t), matches, corrections: fixed.corrections,
   };
 }

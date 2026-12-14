@@ -15,9 +15,14 @@ speakers for hi/kn) relabel the cases; (2) add cases the rule authors have never
 `benchmark/probe.jsonl` (20 adversarial sentences): engine 2.0.0 got 7/20 right, missing 13 emergencies. 2.1.0 was fixed
 against them, so they are now regression tests only and **must not be reported as accuracy**.
 
+`benchmark/stress.jsonl` (233 cases) and `benchmark/stress2.jsonl` (182 cases): written independently of the rules, unreviewed.
+`stress` is a development set (engine 2.2.0 was tuned on it: recall 59.3% -> 100%). `stress2` was run once on 2.2.0 before any
+change: recall 63.6% (68/107), specificity 90.7%. That first-run figure is the held-out number; 2.2.1 was then tuned on it too.
+
 ## Run
 ```bash
 cd workers/api && npx vitest run test/benchmark.test.ts     # writes research/results/benchmark.json
+cd workers/api && npx vitest run test/stress.test.ts        # writes research/results/stress.json and stress2.json
 ```
 Metrics: accuracy, precision, recall (sensitivity), specificity, FPR, F1, confusion matrix, Wilson 95% CIs, per language and split.
 

@@ -60,3 +60,20 @@ describe("safetyEngine", () => {
     expect(normalise("Saaaans  nahi​")).toBe("saans nahi");
   });
 });
+
+describe("safetyEngine 2.2 regressions", () => {
+  const fire = (t: string) => detectEmergency(t).emergency;
+  it("handles phone-keyboard curly apostrophes", () => { expect(fire("i can\u2019t breathe")).toBe(true); });
+  it("corrects common typos", () => {
+    for (const t of ["my frend is unconsious plz help", "she has a siezure rite now", "he is having a hart atack", "i want to kil myself"]) expect(fire(t)).toBe(true);
+  });
+  it("catches paraphrased symptoms the first rule set missed", () => {
+    for (const t of ["she is haemorrhaging after giving birth", "he took an entire strip of sleeping tablets", "i feel like killing myself", "my husband suddenly went limp and won't open his eyes"]) expect(fire(t)).toBe(true);
+  });
+  it("catches Hindi, Kannada and romanized phrasings", () => {
+    for (const t of ["मैं अपनी जान ले लूँगा", "ಅಜ್ಜಿ ಪ್ರಜ್ಞೆ ಕಳೆದುಕೊಂಡಿದ್ದಾರೆ", "meri saas achanak gir gayi aur hosh me nahi aa rahi", "nanage bahala usiru kattide"]) expect(fire(t)).toBe(true);
+  });
+  it("does not fire on idioms, hypotheticals, information questions or resolved history", () => {
+    for (const t of ["my boss is going to kill me for being late", "is chest pain always serious", "what does a seizure look like", "i had a nosebleed yesterday but it stopped quickly", "my aunt suffered a stroke three years back and now walks with a stick", "i'm not feeling suicidal, just tired and low", "मुझे सांस फूलने की कोई शिकायत नहीं है"]) expect(fire(t)).toBe(false);
+  });
+});
