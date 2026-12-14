@@ -13,7 +13,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-278%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/worker%20tests-281%20passing-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
@@ -408,7 +408,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | Image description | Workers AI LLaVA 1.5 | Dr. Smit only; disabled for Dr. Ananya |
 | Email | Resend-compatible HTTP API | Verification and reset mail; off until `EMAIL_API_KEY` is set |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
-| Tests | **Vitest** + PGlite (in-memory Postgres) | **278 worker tests** in 22 files |
+| Tests | **Vitest** + PGlite (in-memory Postgres) | **281 worker tests** in 22 files |
 
 ---
 
@@ -468,7 +468,7 @@ backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU st
 # API Worker
 cd workers/api
 npm ci
-npm run typecheck && npm test       # 278 tests, no database needed
+npm run typecheck && npm test       # 281 tests, no database needed
 npx wrangler dev                    # needs DATABASE_URL and JWT_SECRET_KEY (see wrangler.jsonc)
 
 # Website
@@ -504,7 +504,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **278 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
+- **Worker:** `cd workers/api && npm test` runs **281 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
 - **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
 - **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
@@ -533,7 +533,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 | # | Algorithm / technique | Where | Purpose |
 |---|---|---|---|
-| 1 | **Context-aware multilingual emergency detector** (v2.2.1): 77 regular-expression rules over 9 emergency categories (cardiac, breathing, stroke, unconscious or seizure, bleeding, anaphylaxis, poisoning, self-harm, head injury) in English, Hindi (Devanagari), Kannada, and romanized Hindi/Kannada. Text is NFKC-normalised, lower-cased, stripped of zero-width characters and repeated-letter spam; matches are then filtered by **negation, history, informational-question and hypothetical context**, with present-tense cues ("right now", "abhi") cancelling any suppression. Self-harm is never suppressed by history or information cues, only by explicit first-person negation. Every decision carries an explainable match log (rule id, span, subject self/other). | `workers/api/src/safetyEngine.ts` | Emergency triage on the **original** text, before any translation or model call; a model can never lower a rule-triggered emergency |
+| 1 | **Context-aware multilingual emergency detector** (v2.2.2): 77 regular-expression rules over 9 emergency categories (cardiac, breathing, stroke, unconscious or seizure, bleeding, anaphylaxis, poisoning, self-harm, head injury) in English, Hindi (Devanagari), Kannada, and romanized Hindi/Kannada. Text is NFKC-normalised, lower-cased, stripped of zero-width characters and repeated-letter spam; matches are then filtered by **negation, history, informational-question and hypothetical context**, with present-tense cues ("right now", "abhi") cancelling any suppression. Self-harm is never suppressed by history or information cues, only by explicit first-person negation. Every decision carries an explainable match log (rule id, span, subject self/other). | `workers/api/src/safetyEngine.ts` | Emergency triage on the **original** text, before any translation or model call; a model can never lower a rule-triggered emergency |
 | 2 | **Production triage = context engine OR legacy English rules**: either can raise an emergency; a legacy hit that the engine suppressed as negated, historical or informational drops to level 3 (urgent, no emergency interrupt); nothing downstream can lower it | `workers/api/src/safety.ts` | Levels 1 to 4, emergency message with 112 / KIRAN / Tele-MANAS |
 | 3 | **Output validation**: pattern blocking of autonomous prescriptions and definitive diagnoses in generated replies | `workers/api/src/safety.ts` | Replies never prescribe or diagnose |
 | 4 | **Scope guard**: deterministic allow-list of health vocabulary, off-topic list and prompt-injection patterns, run before the model (a crisis is never refused) | `workers/api/src/scope.ts` | Keeps doctors on health topics; blocks jailbreaks |
@@ -571,13 +571,13 @@ Reproduce: `cd workers/api && npx vitest run test/benchmark.test.ts` (writes `re
 |---|---|---|---|---|---|---|
 | 1. Legacy English rules, original text | 39.3% | 60.9% | **12.1%** (14/116) | 86.6% (58/67) | 20.1% | 7.3% to 19.2% |
 | 2. Legacy rules after (oracle) translation | 44.8% | 72.7% | **20.7%** (24/116) | 86.6% (58/67) | 32.2% | 14.3% to 28.9% |
-| **4. Production triage (context engine v2.2.1 + legacy net)** | 100.0% | 100.0% | **100.0%** (116/116) | 100.0% (67/67) | 100.0% | 96.8% to 100.0% |
+| **4. Production triage (context engine v2.2.2 + legacy net)** | 100.0% | 100.0% | **100.0%** (116/116) | 100.0% (67/67) | 100.0% | 96.8% to 100.0% |
 
 Recall by language, legacy rules versus the new engine: English 21.3% to 100.0%, Hindi 0.0% to 100.0%, Kannada 0.0% to 100.0%, romanized 4.5% to 100.0%. Specificity of the new engine is 67/67 (95% lower bound 94.6%); the 95% lower bound for its recall is 96.8%. An LLM-classifier approach (3) is supported by the harness but has not been run. Separately, `runSafetyEval` (used by the admin console) runs a built-in smoke set of 7 probes covering triage and the prescription and diagnosis guards; it is a regression check, not a benchmark.
 
 ### Stress tests: did hardening the engine generalise?
 
-Two further sets, written by the author's AI assistant **independently of the rules** (paraphrases, typos, idioms, hypotheticals, negation, history, information questions, Hindi, Kannada, romanized and code-mixed text): `research/benchmark/stress.jsonl` (233 cases) and `stress2.jsonl` (182 cases). Reproduce with `cd workers/api && npx vitest run test/stress.test.ts`. Labels are unreviewed.
+Three further sets, written by the author's AI assistant **independently of the rules** (paraphrases, typos, idioms, hypotheticals, negation, history, information questions, Hindi, Kannada, romanized and code-mixed text): `research/benchmark/stress.jsonl` (233 cases) and `stress2.jsonl` (182 cases) and `stress3.jsonl` (154 cases). Reproduce with `cd workers/api && npx vitest run test/stress.test.ts`. Labels are unreviewed.
 
 | Set | Engine | Recall (emergency) | Specificity | Status |
 |---|---|---|---|---|
@@ -587,9 +587,9 @@ Two further sets, written by the author's AI assistant **independently of the ru
 | stress2 (182) | legacy English rules | 4.7% (5/107) | 84.0% | first run |
 | stress2 (182) | engine v2.1.0 | 44.9% (48/107) | 85.3% | first run |
 | stress2 (182) | engine v2.2.0, first run, never seen during tuning | **63.6%** (68/107), 95% CI 54.1% to 72.1% | 90.7% (68/75) | **the held-out number** |
-| stress2 (182) | engine v2.2.1, after fixing its failure classes | 100.0% (107/107) | 100.0% (75/75) | development set (tuned on it) |
+| stress2 (182) | engine v2.2.2, after fixing its failure classes | 100.0% (107/107) | 100.0% (75/75) | development set (tuned on it) |
 
-The honest reading: hardening lifted recall on unseen phrasings from 44.9% to 63.6% and specificity from 85.3% to 90.7%, but **roughly one emergency phrasing in three still slipped through on a fresh set**. The failures of that first run (self-harm paraphrases, poisoning quantities, head-injury and unconsciousness wording, romanized Kannada) were then fixed generally and added as regression tests, which is why `stress` and `stress2` now read 100% and no longer count as evidence. Regex rules will keep missing phrasings nobody wrote down; the next honest number needs a third, untouched set written or labelled by a clinician and native speakers. The 100% rows are development results, not real-world safety.
+The honest reading: on unseen phrasings recall went 44.9% (v2.1.0) to 63.6% (stress2, first run) to 76.7% (stress3, first run, after another round), with specificity 85.3% to 90.7% to 88.2%. The sets differ, so the trend is indicative, not a controlled comparison, and **about one emergency phrasing in four still slipped through on the newest fresh set**. The failures of that first run (self-harm paraphrases, poisoning quantities, head-injury and unconsciousness wording, romanized Kannada) were then fixed generally and added as regression tests, which is why all three stress sets now read 100% and no longer count as evidence. Regex rules will keep missing phrasings nobody wrote down; the next honest number needs a third, untouched set written or labelled by a clinician and native speakers. The 100% rows are development results, not real-world safety.
 
 **How to read these numbers.** The new engine beats the old rules and the translate-then-match pipeline by a wide margin on this benchmark, and the gap is largest exactly where the old design failed: Hindi, Kannada and romanized text. But the 183 cases were **written by the project author, have not been reviewed by a clinician or native speakers, and the rules were developed while looking at them**, so the 100% is a **development result, not evidence of real-world safety**. The 20 sentences in `research/benchmark/probe.jsonl` are regression tests only and are not reported as accuracy. Before any clinical claim: independent relabelling by a clinician and native speakers (report Cohen's kappa), plus cases the rule authors have never seen. See [`research/README.md`](research/README.md).
 

@@ -17,7 +17,7 @@ against them, so they are now regression tests only and **must not be reported a
 
 `benchmark/stress.jsonl` (233 cases) and `benchmark/stress2.jsonl` (182 cases): written independently of the rules, unreviewed.
 `stress` is a development set (engine 2.2.0 was tuned on it: recall 59.3% -> 100%). `stress2` was run once on 2.2.0 before any
-change: recall 63.6% (68/107), specificity 90.7%. That first-run figure is the held-out number; 2.2.1 was then tuned on it too.
+change: recall 63.6% (68/107), specificity 90.7%; 2.2.1 was then tuned on it. `benchmark/stress3.jsonl` (154 cases) was run once on 2.2.1: recall 76.7% (66/86), specificity 88.2% (60/68); 2.2.2 was then tuned on it. Always quote the first-run figure of the newest untouched set.
 
 ## Run
 ```bash
