@@ -122,3 +122,6 @@ Thumbs.db
 
 # Firebase CLI cache
 .firebase/
+__pycache__/
+research/eval/results/
+research/eval/datasets/*.jsonl
