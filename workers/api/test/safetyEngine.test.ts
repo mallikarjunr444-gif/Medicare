@@ -101,3 +101,19 @@ describe("safetyEngine 2.3 regressions", () => {
   });
 });
 
+describe("safetyEngine 2.4 new categories", () => {
+  const cats = (x: string) => detectEmergency(x).categories;
+  it("recognises burns, drowning, electric shock, bites, diabetic, heat, abdominal, pregnancy, eye and trauma emergencies", () => {
+    const cases: [string, string][] = [
+      ["my son pulled a pot of boiling water on himself and his chest and arm are blistering badly", "burns"], ["my toddler was found at the bottom of the pool and isn't breathing", "drowning"],
+      ["my brother touched a live wire and is lying on the floor, can't move", "electric"], ["a snake bit my father on the foot and the leg is swelling fast", "bite"],
+      ["blood sugar reading says 38 and i feel faint and cannot think", "diabetic"], ["he was working in the sun all day, now has a temperature of 106, stopped sweating and is confused", "heat"],
+      ["my stomach pain is so bad i can't straighten up, belly is rock hard", "abdominal"], ["my water broke at 30 weeks and i'm having contractions every 3 minutes", "pregnancy"],
+      ["chemical splashed in my eye and it is burning terribly", "eye"], ["he fell off the roof, his leg is bent the wrong way and bone is sticking out", "trauma"]];
+    for (const [x, c] of cases) expect(cats(x)).toContain(c);
+  });
+  it("ignores mild or idiomatic uses", () => {
+    for (const x of ["i burnt my finger on the stove, a small red mark and it stings a bit", "i'm drowning in assignments", "my blood sugar is 110 after lunch", "i got a small static shock from the door handle", "i am 12 weeks pregnant with some morning sickness", "what is the first aid for a burn on the hand", "i had a snake bite as a kid and recovered fully"]) expect(detectEmergency(x).emergency).toBe(false);
+  });
+});
+

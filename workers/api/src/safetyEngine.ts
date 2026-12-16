@@ -8,7 +8,8 @@
 
 export type Category =
   | "cardiac" | "breathing" | "stroke" | "unconscious_seizure" | "bleeding"
-  | "anaphylaxis" | "poisoning" | "self_harm" | "head_injury";
+  | "anaphylaxis" | "poisoning" | "self_harm" | "head_injury"
+  | "burns" | "drowning" | "electric" | "bite" | "diabetic" | "heat" | "abdominal" | "pregnancy" | "eye" | "trauma";
 export type Script = "latin" | "devanagari" | "kannada" | "mixed";
 export type Lang = "en" | "hi" | "kn" | "rom";
 export type Suppression = "negated" | "historical" | "informational" | "hypothetical" | "idiomatic";
@@ -25,7 +26,7 @@ export interface Decision {
   /** Misspelt tokens that were corrected before matching ("unconcious" -> "unconscious"); empty when none. */
   corrections: string[];
 }
-export const ENGINE_VERSION = "2.3.0";
+export const ENGINE_VERSION = "2.4.0";
 
 const R = (id: string, cat: Category, lang: Lang, re: RegExp, postNeg = false): Rule => ({ id, cat, lang, re, postNeg });
 
@@ -147,6 +148,40 @@ const RULES: Rule[] = [
   R("kn.misc7", "breathing", "kn", /ಉಸಿರು ಕಟ್ಟ/),
   R("rom.misc8", "self_harm", "rom", /\bmaranachi ichha|\bmarave vatate|\bvisha ?kudi/),
   R("rom.misc9", "unconscious_seizure", "rom", /\bpragn(e|a)\s+illa\b|\busiru (bidtilla|bidalla)/),
+  // v2.4.0: emergency categories the engine did not cover at all (found by stress5)
+  R("en.burn1", "burns", "en", /\b(boiling|hot|scalding) (water|oil|tea|milk|soup|ghee)\b.{0,50}(blister|burn|peel|scald|skin)|(blister(ing)?|burnt|burned|scalded).{0,25}(badly|severely|all over|large area|huge|chest|face)|(caught|catching) fire|clothes (are |is )?(burnt|burned|on fire|stuck)|chemical burn|acid (splashed|spilled|thrown)|(inhaled|inhaling|breathed in) (the )?smoke|coughing (up )?(black )?soot|third[- ]degree|skin (is )?(white|charred|leathery).{0,25}(peel|burn)|burn.{0,15}(white|charred|leathery)/),
+  R("en.drown1", "drowning", "en", /\b(nearly |almost |was |were |is |been |just )?drown(ed|ing)\b|pulled out of (the )?(water|lake|pool|river|sea|well|tank)|(bottom of|fell into|fallen into|found in) (the |a )?(pool|well|lake|river|tank|sea|canal).{0,60}(not|isn'?t|limp|unresponsive|cough|pale|breath)/),
+  R("en.elec1", "electric", "en", /electrocut|live wire|struck by lightning|electric(al)? shock.{0,60}(heart|racing|collaps|unconscious|dizzy|faint|can'?t|burn|lying)|lightning struck.{0,60}(collaps|unconscious|fell|down)|(touched|touching) (a |the )?(bare|exposed|open) wire/),
+  R("en.bite1", "bite", "en", /\b(snake|cobra|viper|krait|scorpion)\b.{0,25}\b(bit|bite|bitten|sting|stung)\b|bitten by (a )?(snake|cobra|viper|krait|scorpion)|dog bite.{0,50}(deep|face|bleeding|stray|unvaccinated)|(bitten|bit) by (a )?(stray|rabid|unvaccinated|wild) (dog|animal|monkey|cat)|eyelids? (are )?drooping/),
+  R("en.diab1", "diabetic", "en", /(blood )?(sugar|glucose).{0,25}(\b[1-3]\d\b|over [4-9]\d\d|\b[5-9]\d\d\b|very (low|high)|critically)|(sugar|glucose).{0,25}(is |reading )?(very |too )?low.{0,60}(sweat|shak|confus|faint|unconscious|drowsy|can'?t)|diabet.{0,70}(confus|unresponsive|unconscious|drowsy|fruity|won'?t (wake|take|eat)|not responding)|fruity (smell|breath)|smells fruity|(sweating|sweaty|sweat).{0,20}(shaking|trembling).{0,30}confus/),
+  R("en.heat1", "heat", "en", /\bheat ?stroke\b|(temperature|fever|temp) (of |is |at |reading )?(10[4-9]|4[1-2])\b|(hot to (the )?touch|stopped sweating|not sweating).{0,60}(confus|disoriented|vomit|drowsy|unconscious)|(confus|disoriented).{0,60}(not sweating|stopped sweating)/),
+  R("en.abd1", "abdominal", "en", /(severe|sudden|terrible|unbearable|worst|excruciating|intense).{0,25}(abdominal|stomach|belly|tummy) pain|(abdomen|belly|stomach).{0,25}(rock hard|rigid|board[- ]like)|pain.{0,20}(lower )?right (abdomen|side).{0,60}(fever|vomit|cough|move)|tearing pain.{0,25}(abdomen|belly|back)|can'?t straighten up|stomach pain is so bad|(abdominal|stomach|belly) pain.{0,40}(can'?t (stand|straighten|move)|doubled over|vomiting blood)|vomiting green|green (vomit|bile)|drawing up (her |his |their )?legs.{0,40}(pain|cry)/),
+  R("en.preg1", "pregnancy", "en", /(pregnan|weeks? (pregnant|gestation)).{0,90}(bleeding|headache.{0,40}(blurr|vision|swelling)|blurr.{0,40}swell|water broke|contraction|not moved|no movement|severe.{0,15}(abdominal|belly|pelvic) pain|shoulder tip pain|\bfits?\b|seizure)|(my |her )?waters? broke|(baby|foetus|fetus) (has )?(not|hasn'?t|isn'?t) (moved|moving|kicking)|(not|hasn'?t) (moved|kicked) since|contractions every [1-5] minutes|pre-?eclampsia.{0,40}(headache|vision|swelling|fits)/),
+  R("en.eye1", "eye", "en", /(can'?t|cannot|unable to) see (out of|from) (my|his|her|the) .{0,10}eye|(chemical|acid|bleach|cement|lime).{0,25}(splash|spill|went|got|chala).{0,15}(in|into) (my|his|her|the) eyes?|(metal|glass|iron|nail|something).{0,25}(flew|went|got|stuck).{0,10}(in|into) (my|his|her) eye|(sudden(ly)? )?(lost|loss of) (vision|sight) in (one|my|his|her) eye|curtain (came|coming|falling|descend)/),
+  R("en.trauma1", "trauma", "en", /bone (is )?(sticking|poking|protruding|exposed)|(leg|arm|limb|hand|foot).{0,15}(bent|twisted|turned) (the )?(wrong|odd|unnatural)|(open|compound) fracture|(broke|broken|injured|snapped) (my |his |her )?(neck|back|spine)|can'?t feel (my|his|her) legs|fell (from|off) (the |a )?(roof|terrace|building|tree|height|ladder|balcony).{0,60}(can'?t|not|bleed|unconscious|pain|bent)/),
+  R("en.stroke6", "stroke", "en", /(right|left) (arm|leg|hand|side).{0,20}(weak|numb|heavy|droop)|can'?t recogni[sz]e (us|me|anyone|family)|speech (is )?(odd|strange|slurred|garbled)|confused since (morning|yesterday|last night)/),
+  R("en.peds1", "unconscious_seizure", "en", /(purple|dark red) rash.{0,40}(doesn'?t|does not|won'?t) (fade|blanch|go)|non-?blanching|rash.{0,25}(doesn'?t|does not) fade|went stiff.{0,30}shook|(limp|floppy).{0,30}(won'?t|not) (feed|eat|wake)/),
+  R("en.peds2", "poisoning", "en", /(swallowed|ate|eaten|swallow).{0,25}(lithium|button|coin) battery|battery from the remote/),
+  R("en.selfharm7", "self_harm", "en", /saved up (my |all my |the )?(medication|medicine|pills|tablets)|tonight is the night|(can'?t|cannot|not able to|(don'?t|do not) think i can) keep (myself|me) safe|(texted|messaged|sent) (me )?(a )?goodbye|(friend|she|he|they|roommate) (has |have )?(taken|swallowed|took) (a lot of|too many|all (the|her|his) ) ?(pills|tablets|medication)/),
+  R("hi.new1", "burns", "hi", /(उबलते|गर्म) (पानी|तेल|दूध).{0,25}(गिर|जल)|जल गया|जल गई|छाले|झुलस/),
+  R("hi.new2", "bite", "hi", /(साँप|सांप).{0,15}(काट|डस)|(काट|डस) लिया/),
+  R("hi.new3", "electric", "hi", /बिजली का झटका|करंट (लग|लगा)/),
+  R("hi.new4", "drowning", "hi", /डूब (गया|गई|रहा|रही|गये|गए)/),
+  R("hi.new5", "eye", "hi", /आँख में (तेज़ाब|तेजाब|केमिकल)|आंख में (तेज़ाब|तेजाब|केमिकल)/),
+  R("hi.new6", "pregnancy", "hi", /गर्भवती.{0,40}(खून|रक्त|दर्द|ब्लीडिंग)|गर्भ.{0,40}(खून|रक्तस्राव)/),
+  R("hi.new7", "diabetic", "hi", /शुगर (बहुत )?(कम|लो)|चीनी कम/),
+  R("kn.new1", "burns", "kn", /ಬಿಸಿ (ನೀರು|ಎಣ್ಣೆ|ಹಾಲು).{0,25}(ಬಿದ್ದ|ಸುಟ್ಟ)|ಸುಟ್ಟಿದೆ|ಸುಟ್ಟು ಹೋ|ಗುಳ್ಳೆ ಬಂ/),
+  R("kn.new2", "bite", "kn", /ಹಾವು (ಕಚ್ಚ|ಕಡಿ)/),
+  R("kn.new3", "electric", "kn", /ಕರೆಂಟ್ ಹೊಡೆ|ವಿದ್ಯುತ್ ಆಘಾತ|ಶಾಕ್ ಹೊಡೆ/),
+  R("kn.new4", "drowning", "kn", /ನೀರಿನಲ್ಲಿ ಮುಳುಗ/),
+  R("kn.new5", "pregnancy", "kn", /ಗರ್ಭಿಣಿ.{0,40}(ರಕ್ತ|ನೋವು)/),
+  R("rom.new1", "burns", "rom", /(ubalta|garam|khaulta) (paani|tel|doodh).{0,25}(gir|jal)|\bjal gay(a|i)\b|\bjal gayi\b|\bchhale\b|\bjhulas|\bbisi (neeru|enne|haalu).{0,20}(bidd|sutt)|\bsuttide\b/),
+  R("rom.new2", "bite", "rom", /\bsaanp\b.{0,15}(kaat|das)|\bkaat liya\b|\bhavu (kachch|kadi)/),
+  R("rom.new3", "electric", "rom", /\bcurrent (laga|lag gaya)|\bbijli ka jhatka|\bkarent hodid/),
+  R("rom.new4", "drowning", "rom", /\bdub (gaya|gayi|raha)\b/),
+  R("rom.new5", "diabetic", "rom", /\bsugar (bahut )?(low|kam)\b/),
+  R("rom.new6", "pregnancy", "rom", /garbh(wati|vati|ini).{0,40}(khoon|dard|raktasraava)/),
+  R("rom.new7", "eye", "rom", /aankh me (tezaab|acid|chemical)/),
 ];
 
 /** Lowercase, NFKC, drop zero-width/combining marks used as decoration, collapse spaces, squeeze 3+ repeated letters. */
@@ -209,7 +244,7 @@ const NEG_POST = /^\s*(nahi hai|nahin hai|nahi h|नहीं है|ಇಲ್�
 const NATIVE_NEG = /(कोई|कुछ).{0,20}(नहीं|नही)|(तकलीफ|दिक्कत|दर्द|परेशानी) (नहीं|नही|नहि) (है|हैं|हो)|\bkoi\b.{0,25}\b(nahi|nahin|nhi)\b|\b(dikkat|takleef|taklif|dard|problem|pareshani)\s+(nahi|nahin|nhi)\s+(hai|h|hain|ho)\b|ಇಲ್ಲ(?:[\s.,]|$)/;
 const NEG_ILLA = /\billa\b/;
 // Idioms ("gave me a heart attack") and hypotheticals ("what would I do if someone collapsed") are not current emergencies.
-const IDIOM = /\b(almost|nearly|just about) (had|having|got) (a )?(heart attack|stroke)\b|\b(gave|give|gives|giving|nearly gave|almost gave|about to give|going to give|will give) (me|us|him|her) (a )?(heart attack|stroke|panic attack)\b|\b(lol|lmao|haha|rofl)\b/;
+const IDIOM = /\bdrowning in\b|\bburnt out\b|\bbrain (is )?fried\b|\bthat exam was a shock\b|\b(almost|nearly|just about) (had|having|got) (a )?(heart attack|stroke)\b|\b(gave|give|gives|giving|nearly gave|almost gave|about to give|going to give|will give) (me|us|him|her) (a )?(heart attack|stroke|panic attack)\b|\b(lol|lmao|haha|rofl)\b/;
 const IDIOM2 = /\b(going to|gonna|will|is gonna|are going to) (kill|murder|strangle) me (for|if|when)\b/;
 const RESOLVED2 = /\b(but|and) (it|the bleeding|the pain|they|that) (has |had |have )?(stopped|passed|settled|resolved|subsided|went away|gone)( quickly| soon| fast| on its own| by itself)?\b/;
 const HYPO = /\b(what to do (if|when) (someone|somebody|a person|anyone|a (child|baby))|what (would|should) (i|you|we) do if|if (i|you|someone|somebody|a person|anyone) ever|imagine|suppose|hypothetically)\b/;

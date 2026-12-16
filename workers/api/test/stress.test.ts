@@ -9,7 +9,7 @@ import { evaluateLegacy, evaluatePatientQuery } from "../src/safety";
 import { metrics } from "../../../research/metrics.mjs";
 
 const root = resolve(__dirname, "../../../research");
-const sets = ["stress", "stress2", "stress3", "stress4"];
+const sets = ["stress", "stress2", "stress3", "stress4", "stress5"];
 const approaches: Record<string, (t: string) => boolean> = {
   legacy_rules: (t) => evaluateLegacy(t).is_emergency,
   production_triage: (t) => evaluatePatientQuery(t).is_emergency,
