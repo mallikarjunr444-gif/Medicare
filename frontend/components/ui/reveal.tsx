@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
 
-/** Fades a block in once as it scrolls into view. Pure CSS motion, disabled for reduced-motion users. */
-export function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
+/** Flips to true once the element first scrolls into view. */
+function useShown<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
   const [shown, setShown] = useState(false)
 
   useEffect(() => {
@@ -26,9 +26,30 @@ export function Reveal({ children, className = '' }: { children: ReactNode; clas
     return () => io.disconnect()
   }, [])
 
+  return [ref, shown] as const
+}
+
+/** Fades a block in once as it scrolls into view. Pure CSS motion, disabled for reduced-motion users. */
+export function Reveal({ children, className = '', as: Tag = 'div' }: { children: ReactNode; className?: string; as?: ElementType }) {
+  const [ref, shown] = useShown<HTMLElement>()
   return (
-    <div ref={ref} data-in={shown} className={`reveal ${className}`}>
+    <Tag ref={ref} data-in={shown} className={`reveal ${className}`}>
       {children}
-    </div>
+    </Tag>
+  )
+}
+
+/** Plain text that rises word by word, like Apple's headline entrances. */
+export function TextReveal({ children, className = '', as: Tag = 'div' }: { children: string; className?: string; as?: ElementType }) {
+  const [ref, shown] = useShown<HTMLElement>()
+  return (
+    <Tag ref={ref} data-in={shown} className={className}>
+      {children.split(' ').map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          <span className="word" style={{ '--d': `${i * 70}ms` } as CSSProperties}>{word}</span>
+        </Fragment>
+      ))}
+    </Tag>
   )
 }
