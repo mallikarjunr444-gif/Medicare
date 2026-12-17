@@ -102,7 +102,12 @@ export function Hero({ onStart }: { onStart: () => void }) {
   return (
     <section id="overview" className="relative scroll-mt-24 overflow-hidden bg-white pt-14 text-center sm:pt-20">
       <div className="relative mx-auto max-w-[980px] px-5">
-        <h1 className="text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] sm:text-[72px] lg:text-[88px]">
+        <motion.h1
+          initial={reduce ? false : { opacity: 0, y: 24, filter: 'blur(12px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          className="text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] sm:text-[72px] lg:text-[88px]"
+        >
           Talk to a doctor.
           <br />
           <span className="sr-only">In your language.</span>
@@ -114,7 +119,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
               className="pb-[0.12em] text-[#0071e3]"
             />
           </span>
-        </h1>
+        </motion.h1>
         <p className="mx-auto mt-5 max-w-[640px] text-[19px] leading-[1.3] text-[#6e6e73] sm:text-[24px]">
           Consult about symptoms, understand a report, or talk through what is on your mind — in Kannada, Hindi or English.
         </p>
