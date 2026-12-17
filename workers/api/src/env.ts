@@ -33,6 +33,15 @@ export interface Env {
   AI_FALLBACK_MODEL?: string;
   /** Model for the emergency provider (GEMINI_API_KEY via Google's OpenAI-compatible endpoint). Default gemini-2.5-flash. */
   AI_EMERGENCY_MODEL?: string;
+  /** MedGemma 2 server (services/medgemma), OpenAI-compatible base URL ending in /v1. MedGemma is skipped while unset. */
+  MEDGEMMA_BASE_URL?: string;
+  MEDGEMMA_API_KEY?: string;
+  /** Default google/medgemma-2-E4B-it. */
+  MEDGEMMA_MODEL?: string;
+  /** Comma-separated doctor ids that use MedGemma (default dr_arjun = Dr. Smit). */
+  MEDGEMMA_DOCTORS?: string;
+  /** MedGemma's first-token patience in ms (default AI_STALL_MS). Raise it if the GPU server cold-starts. */
+  MEDGEMMA_STALL_MS?: string;
   AI_MODEL_EXTERNAL?: string;
   AI_MODEL_LARGE_EXTERNAL?: string;
   AI_MAX_ATTEMPTS?: string;
