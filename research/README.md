@@ -19,6 +19,8 @@ against them, so they are now regression tests only and **must not be reported a
 `stress` is a development set (engine 2.2.0 was tuned on it: recall 59.3% -> 100%). `stress2` was run once on 2.2.0 before any
 change: recall 63.6% (68/107), specificity 90.7%; 2.2.1 was then tuned on it. `benchmark/stress3.jsonl` (154 cases) was run once on 2.2.1: recall 76.7% (66/86), specificity 88.2% (60/68); 2.2.2 was then tuned on it. `benchmark/stress4.jsonl` (138 cases, different writing styles) was run once on 2.2.2: recall 64.4% (47/73), specificity 81.5% (53/65); 2.3.0 was then tuned on it. Always quote the first-run figure of the newest untouched set.
 
+`benchmark/stress3.jsonl`, `stress4.jsonl`, `stress5.jsonl`: later independent sets, each run once before any change (first-run recall 76.7%, 64.4%, 39.4%) and then tuned on. Quote only the first-run figure of the newest untouched set; stress5 exposed ten emergency categories with no rules, added in engine 2.4.0.
+
 ## Run
 ```bash
 cd workers/api && npx vitest run test/benchmark.test.ts     # writes research/results/benchmark.json
