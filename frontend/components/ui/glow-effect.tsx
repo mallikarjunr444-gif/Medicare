@@ -24,7 +24,7 @@ const blurMap = {
 export function GlowEffect({
   className = '',
   style,
-  colors = ['#0f766e', '#0284c7', '#38bdf8', '#10b981'],
+  colors = ['#0071e3', '#d2d2d7', '#86868b', '#0071e3'],
   mode = 'rotate',
   blur = 'strong',
   scale = 1,

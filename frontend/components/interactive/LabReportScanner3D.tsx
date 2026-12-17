@@ -227,7 +227,7 @@ export function LabReportScanner3D() {
         <div className="lg:col-span-7 relative glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 overflow-hidden shadow-2xl">
           {/* Glowing Laser Scanline */}
           {isScanning && (
-            <div className="pointer-events-none absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_15px_#38bdf8] animate-laser z-20" />
+            <div className="pointer-events-none absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_15px_#0071e3] animate-laser z-20" />
           )}
 
           {/* Report Sheet Header */}

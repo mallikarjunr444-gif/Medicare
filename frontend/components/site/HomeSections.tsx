@@ -101,11 +101,6 @@ export function Hero({ onStart }: { onStart: () => void }) {
 
   return (
     <section id="overview" className="relative scroll-mt-24 overflow-hidden bg-white pt-14 text-center sm:pt-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[560px]">
-        <motion.div className="absolute -left-24 top-0 h-[380px] w-[380px] rounded-full bg-[#0071e3]/20 blur-[100px]" />
-        <motion.div className="absolute right-0 top-10 h-[340px] w-[340px] rounded-full bg-[#bf5af2]/20 blur-[100px]" />
-        <motion.div className="absolute left-1/3 top-24 h-[300px] w-[300px] rounded-full bg-[#30d5c8]/20 blur-[100px]" />
-      </div>
       <div className="relative mx-auto max-w-[980px] px-5">
         <h1 className="text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] sm:text-[72px] lg:text-[88px]">
           Talk to a doctor.
@@ -116,7 +111,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
             <TextWordCarousel
               words={['your language.', 'ಕನ್ನಡ.', 'हिन्दी.', 'English.']}
               interval={2600}
-              className="bg-gradient-to-r from-[#0071e3] via-[#7a5cff] to-[#30b8d5] bg-clip-text pb-[0.12em] text-transparent"
+              className="pb-[0.12em] text-[#0071e3]"
             />
           </span>
         </h1>

@@ -137,7 +137,7 @@ export function useVisionTracking(opts: VisionOptions) {
               drawing = drawing ?? new vision.DrawingUtils(ctx)
               const D = drawing
               D.drawConnectors(lm, C.oval, { color: 'rgba(255,255,255,0.45)', lineWidth: 1 })
-              D.drawConnectors(lm, C.leftEye, { color: '#5eead4', lineWidth: 1.5 }); D.drawConnectors(lm, C.rightEye, { color: '#5eead4', lineWidth: 1.5 })
+              D.drawConnectors(lm, C.leftEye, { color: '#d2d2d7', lineWidth: 1.5 }); D.drawConnectors(lm, C.rightEye, { color: '#d2d2d7', lineWidth: 1.5 })
               D.drawConnectors(lm, C.leftBrow, { color: '#a7f3d0', lineWidth: 1.5 }); D.drawConnectors(lm, C.rightBrow, { color: '#a7f3d0', lineWidth: 1.5 })
               D.drawConnectors(lm, C.lips, { color: '#fda4af', lineWidth: 1.5 })
               D.drawConnectors(lm, C.leftIris, { color: '#fde68a', lineWidth: 1.5 }); D.drawConnectors(lm, C.rightIris, { color: '#fde68a', lineWidth: 1.5 })

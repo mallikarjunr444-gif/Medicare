@@ -33,7 +33,7 @@ const BIOMARKERS: BiomarkerData[] = [
     category: 'Heart & Hemodynamics',
     description: 'Autonomous rhythm analysis with synchronized QRS waveform and cardiac output.',
     color: 0x38bdf8,
-    hexColor: '#38bdf8',
+    hexColor: '#0071e3',
   },
   {
     id: 'neural',
