@@ -20,7 +20,7 @@ export function BorderBeam({
   duration = 12,
   anchor = 90,
   borderWidth = 1.5,
-  colorFrom = '#38bdf8',
+  colorFrom = '#0071e3',
   colorTo = '#818cf8',
   delay = 0,
 }: BorderBeamProps) {

@@ -1155,7 +1155,7 @@ export function DoctorVideoCall({
                 {voiceInput.isEnabled ? (
                   <VoiceOrb
                     activity={Math.min(1, Math.max(0.2, audioLevel * 2))}
-                    colors={['#e6fffb', '#5eead4', '#0c6e70']}
+                    colors={['#f5f5f7', '#d2d2d7', '#86868b']}
                     className="h-7 w-7 shrink-0"
                     speed={1.5}
                   />

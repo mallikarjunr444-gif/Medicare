@@ -59,7 +59,7 @@ export function DoctorShowcaseSection({ onSelectDoctor }: DoctorShowcaseSectionP
               const glowColors =
                 card.id === 'dr_ananya'
                   ? ['#7c3aed', '#2563eb', '#06b6d4']
-                  : ['#0f766e', '#0284c7', '#10b981']
+                  : ['#0071e3', '#0071e3', '#86868b']
 
               return (
                 <div key={card.id} className="group relative rounded-[1.75rem]">

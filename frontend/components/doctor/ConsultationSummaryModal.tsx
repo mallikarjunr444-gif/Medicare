@@ -114,12 +114,12 @@ function buildPrintHtml(s: ConsultationSummaryData): string {
   @page { margin: 18mm; }
   * { box-sizing: border-box; }
   body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #183331; margin: 0; font-size: 13px; line-height: 1.5; }
-  .head { border-bottom: 2.5px solid #0f7565; padding-bottom: 12px; margin-bottom: 18px; }
+  .head { border-bottom: 2.5px solid #0071e3; padding-bottom: 12px; margin-bottom: 18px; }
   h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }
   .meta { color: #5c716b; font-size: 11.5px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; margin: 16px 0 6px; }
-  .grid b { display: block; color: #0f7565; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1px; }
-  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: #0f7565; margin: 20px 0 7px; border-bottom: 1px solid #e1e9e4; padding-bottom: 4px; }
+  .grid b { display: block; color: #0071e3; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: #0071e3; margin: 20px 0 7px; border-bottom: 1px solid #e1e9e4; padding-bottom: 4px; }
   .chip { display: inline-block; border: 1px solid #cfe3da; background: #f1f8f4; border-radius: 999px; padding: 2px 9px; margin: 2px 5px 2px 0; font-size: 11.5px; }
   ul { margin: 4px 0; padding-left: 18px; }
   li { margin: 3px 0; }

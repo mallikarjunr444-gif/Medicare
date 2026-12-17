@@ -8,7 +8,7 @@ import { Activity, Brain, FileText, Pill, ShieldAlert } from 'lucide-react'
 import { MotionButton } from '@/components/ui/motion-button'
 import { TextWordCarousel } from '@/components/ui/text-word-carousel'
 import { TiltSpotlightCard } from '@/components/ui/tilt-spotlight-card'
-import { Reveal } from '@/components/ui/reveal'
+import { Reveal, TextReveal } from '@/components/ui/reveal'
 import { DOCTORS } from '@/lib/doctorTypes'
 import type { DoctorId } from '@/lib/doctorTypes'
 import { lineText, type LandingLang } from '@/lib/landingVoice'
@@ -101,13 +101,13 @@ export function Hero({ onStart }: { onStart: () => void }) {
 
   return (
     <section id="overview" className="relative scroll-mt-24 overflow-hidden bg-white pt-14 text-center sm:pt-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[560px]">
-        <motion.div className="absolute -left-24 top-0 h-[380px] w-[380px] rounded-full bg-[#0071e3]/20 blur-[100px]" />
-        <motion.div className="absolute right-0 top-10 h-[340px] w-[340px] rounded-full bg-[#bf5af2]/20 blur-[100px]" />
-        <motion.div className="absolute left-1/3 top-24 h-[300px] w-[300px] rounded-full bg-[#30d5c8]/20 blur-[100px]" />
-      </div>
       <div className="relative mx-auto max-w-[980px] px-5">
-        <h1 className="text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] sm:text-[72px] lg:text-[88px]">
+        <motion.h1
+          initial={reduce ? false : { opacity: 0, y: 24, filter: 'blur(12px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          className="text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] sm:text-[72px] lg:text-[88px]"
+        >
           Talk to a doctor.
           <br />
           <span className="sr-only">In your language.</span>
@@ -116,10 +116,10 @@ export function Hero({ onStart }: { onStart: () => void }) {
             <TextWordCarousel
               words={['your language.', 'ಕನ್ನಡ.', 'हिन्दी.', 'English.']}
               interval={2600}
-              className="bg-gradient-to-r from-[#0071e3] via-[#7a5cff] to-[#30b8d5] bg-clip-text pb-[0.12em] text-transparent"
+              className="pb-[0.12em] text-[#0071e3]"
             />
           </span>
-        </h1>
+        </motion.h1>
         <p className="mx-auto mt-5 max-w-[640px] text-[19px] leading-[1.3] text-[#6e6e73] sm:text-[24px]">
           Consult about symptoms, understand a report, or talk through what is on your mind — in Kannada, Hindi or English.
         </p>
@@ -184,7 +184,7 @@ export function DoctorTiles({ onSelectDoctor }: { onSelectDoctor: (id: DoctorId)
     <section id="doctor-selection" className="scroll-mt-24 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-[1240px] px-3 sm:px-5">
         <div className="mx-auto max-w-[760px] px-2 text-center">
-          <h2 className={H2}>Meet your doctors.</h2>
+          <TextReveal as="h2" className={H2}>Meet your doctors.</TextReveal>
           <p className={`${LEAD} mt-4`}>Two AI physicians who listen, ask the right follow-up questions, and always say what they are.</p>
         </div>
 
@@ -233,9 +233,9 @@ const LANGUAGES = [
 export function LanguagesBand() {
   return (
     <section className="bg-black px-5 py-24 text-center sm:py-32">
-      <h2 className="mx-auto max-w-[760px] text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#f5f5f7] sm:text-[48px] lg:text-[56px]">
+      <TextReveal as="h2" className="mx-auto max-w-[760px] text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#f5f5f7] sm:text-[48px] lg:text-[56px]">
         Speaks the way you do.
-      </h2>
+      </TextReveal>
       <p className="mx-auto mt-4 max-w-[560px] text-[19px] leading-[1.4] text-[#a1a1a6] sm:text-[21px]">
         Ask in one language, switch to another halfway through. The doctor keeps up, and so do the subtitles.
       </p>
@@ -286,7 +286,7 @@ export function FeatureTiles() {
     <section id="how-it-works-features" className="bg-[#f5f5f7] py-20 sm:py-28">
       <div className="mx-auto max-w-[1240px] px-3 sm:px-5">
         <div className="mx-auto max-w-[760px] px-2 text-center">
-          <h2 className={H2}>Everything before you see a clinician.</h2>
+          <TextReveal as="h2" className={H2}>Everything before you see a clinician.</TextReveal>
         </div>
         <div className="mt-12 grid gap-4 sm:mt-16 sm:gap-5 md:grid-cols-2">
           {FEATURES.map(({ icon: Icon, title, body }) => (
@@ -318,7 +318,7 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" className="scroll-mt-24 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-[1080px] px-5">
-        <h2 className={`${H2} mx-auto max-w-[760px] text-center`}>Three steps. About five minutes.</h2>
+        <TextReveal as="h2" className={`${H2} mx-auto max-w-[760px] text-center`}>Three steps. About five minutes.</TextReveal>
         <ol className="mt-12 grid gap-10 sm:mt-16 md:grid-cols-3 md:gap-8">
           {STEPS.map((step, i) => (
             <li key={step.title} className="border-t border-[#d2d2d7] pt-6">
@@ -349,7 +349,7 @@ export function Safety() {
     <section id="trust" className="scroll-mt-24 bg-[#f5f5f7] py-20 sm:py-28">
       <div className="mx-auto grid max-w-[1080px] gap-12 px-5 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
         <div>
-          <h2 className={H2}>Honest about what this is.</h2>
+          <TextReveal as="h2" className={H2}>Honest about what this is.</TextReveal>
         </div>
         <dl className="space-y-7">
           {SAFETY.map((item) => (
@@ -386,7 +386,7 @@ export function Faq() {
   return (
     <section id="faq" className="scroll-mt-24 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-[820px] px-5">
-        <h2 className={`${H2} text-center`}>Questions, answered.</h2>
+        <TextReveal as="h2" className={`${H2} text-center`}>Questions, answered.</TextReveal>
         <div className="mt-8 flex justify-end">
           <button type="button" onClick={() => setOpen(allOpen ? new Set() : new Set(FAQ.map((_, i) => i)))} className="inline-flex min-h-11 items-center rounded px-2 text-[14px] text-[#0071e3] hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30">
             {allOpen ? 'Collapse all' : 'Expand all'}
@@ -423,9 +423,9 @@ export function ClosingCta({ onStart }: { onStart: () => void }) {
         <div className="absolute left-1/2 top-1/2 h-[860px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.04]" />
       </div>
       <Reveal className="relative">
-        <h2 className="mx-auto max-w-[820px] bg-gradient-to-b from-white to-[#8e8e93] bg-clip-text text-[44px] font-semibold leading-[1.03] tracking-[-0.04em] text-transparent sm:text-[84px]">
+        <TextReveal as="h2" className="mx-auto max-w-[820px] bg-gradient-to-b from-white to-[#8e8e93] bg-clip-text text-[44px] font-semibold leading-[1.03] tracking-[-0.04em] text-transparent sm:text-[84px]">
           Start with what is on your mind.
-        </h2>
+        </TextReveal>
         <p className="mx-auto mt-6 max-w-[520px] text-[19px] leading-[1.4] text-[#a1a1a6] sm:text-[21px]">Free, private, and in the language you think in.</p>
         <div className="mt-10">
           <PillButton onClick={onStart} large>
