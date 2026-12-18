@@ -101,6 +101,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
 
   return (
     <section id="overview" className="relative scroll-mt-24 overflow-hidden bg-white pt-14 text-center sm:pt-20">
+      <div aria-hidden="true" className="hero-ambient pointer-events-none absolute left-1/2 top-10 -ml-[410px] h-[520px] w-[820px] rounded-full bg-[#0071e3]/10 blur-[120px]" />
       <div className="relative mx-auto max-w-[980px] px-5">
         <motion.h1
           initial={reduce ? false : { opacity: 0, y: 24, filter: 'blur(12px)' }}
@@ -120,20 +121,35 @@ export function Hero({ onStart }: { onStart: () => void }) {
             />
           </span>
         </motion.h1>
-        <p className="mx-auto mt-5 max-w-[640px] text-[19px] leading-[1.3] text-[#6e6e73] sm:text-[24px]">
+        <motion.p
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="mx-auto mt-5 max-w-[640px] text-[19px] leading-[1.3] text-[#6e6e73] sm:text-[24px]"
+        >
           Consult about symptoms, understand a report, or talk through what is on your mind — in Kannada, Hindi or English.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+        </motion.p>
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
+        >
           <PillButton onClick={onStart} large>
             Start a conversation
           </PillButton>
           <TextLink href="#how-it-works">See how it works</TextLink>
-        </div>
+        </motion.div>
         <p className="mt-4 text-[14px] text-[#6e6e73]">No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></p>
       </div>
 
       <div className="mx-auto mt-12 max-w-[1240px] px-3 sm:mt-16 sm:px-5">
-        <motion.figure ref={figureRef} style={{ scale: figureScale }} className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[#f5f5f7] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)] sm:aspect-[16/9] lg:aspect-[2/1]">
+        <motion.figure
+          ref={figureRef}
+          style={{ scale: figureScale }}
+          initial={reduce ? false : { opacity: 0, y: 48 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }} className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[#f5f5f7] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)] sm:aspect-[16/9] lg:aspect-[2/1]">
           {/* The still photo shows instantly; the living portrait paints over it once it is ready. */}
           <Image
             src="/doctor/dr_ananya.webp"
