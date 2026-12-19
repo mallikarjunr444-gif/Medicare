@@ -1,3 +1,4 @@
+import { detectEmergency } from "./safetyEngine";
 // Deterministic clinical safety layer.
 //
 // Architecture: two-stage pre-translation safety check.
@@ -432,6 +433,20 @@ export function validateAiResponse(text: string): string {
 // ─── Main evaluation function ─────────────────────────────────────────────────
 
 export function evaluatePatientQuery(query: string): TriageResult {
+  // Newer engine (safetyEngine.ts) runs first; the legacy rules below only add to its matches.
+  const d = detectEmergency(query);
+  if (d.emergency) {
+    const crisis = d.categories.includes("self_harm");
+    return {
+      triage_level: 4,
+      is_emergency: true,
+      emergency_message:
+        "EMERGENCY WARNING: Your reported symptoms indicate a potentially critical condition requiring immediate emergency care. " +
+        "Please immediately call Emergency Services at 112 or go to the nearest emergency department. Do not drive yourself." +
+        (crisis ? " For urgent emotional crisis support, call the National Mental Health Helpline (KIRAN) at 1800-599-0019 (24×7, free, multilingual)." : ""),
+      warning_signs: [`Emergency symptom detected (${d.categories.join(", ")})`],
+    };
+  }
   const q = query; // keep original for script detection; lowercase only for EN patterns
 
   // Collect all pattern tables
