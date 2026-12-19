@@ -24,6 +24,10 @@ export interface Env {
   GUEST_ACCOUNTS_ENABLED: string;
   AI_MODEL?: string;
   AI_MODEL_LARGE?: string;
+  /** Local OpenAI-compatible MedGemma endpoint; used only for Dr. Smit sessions. */
+  DR_SMIT_AI_BASE_URL?: string;
+  DR_SMIT_AI_API_KEY?: string;
+  DR_SMIT_AI_MODEL?: string;
   // Optional OpenAI-compatible provider (Groq/Gemini/OpenRouter free tiers): larger limits than Workers AI.
   AI_API_KEY?: string;
   AI_BASE_URL?: string;

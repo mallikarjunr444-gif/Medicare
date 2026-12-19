@@ -24,6 +24,27 @@ describe("streamAi", () => {
   it("fails clearly without the AI binding", async () => {
     await expect(streamAi({} as any, [], "en", () => {}, { aborted: false })).rejects.toThrow("ai_not_configured");
   });
+  it("routes only Dr. Smit to the configured LiteRT endpoint", async () => {
+    const originalFetch = globalThis.fetch;
+    const urls: string[] = [];
+    try {
+      globalThis.fetch = (async (url: string) => {
+        urls.push(url);
+        return new Response('data: {"choices":[{"delta":{"content":"MedGemma"}}]}\n\ndata: [DONE]\n');
+      }) as any;
+      const env: any = {
+        DR_SMIT_AI_BASE_URL: "http://127.0.0.1:9379/v1",
+        DR_SMIT_AI_MODEL: "medgemma-dr-smit",
+        AI: { run: async () => sse(['data: {"response":"Workers AI"}', "data: [DONE]"]) },
+      };
+      expect(await streamAi(env, [], "en", () => {}, { aborted: false }, "dr_arjun")).toBe("MedGemma");
+      expect(urls).toEqual(["http://127.0.0.1:9379/v1/chat/completions"]);
+      expect(await streamAi(env, [], "en", () => {}, { aborted: false }, "dr_ananya")).toBe("Workers AI");
+      expect(urls).toHaveLength(1);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
 
 describe("modelFor", () => {

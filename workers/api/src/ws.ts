@@ -265,6 +265,16 @@ async function streamBackup(env: Env, messages: Chat[], language: string, onToke
   }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
 }
 
+/** Local LiteRT-LM endpoint, enabled only for Dr. Smit and only when configured. */
+async function streamDrSmit(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
+  return streamOpenAiCompatible({
+    base: env.DR_SMIT_AI_BASE_URL!,
+    key: env.DR_SMIT_AI_API_KEY || "litert-lm",
+    model: env.DR_SMIT_AI_MODEL || "medgemma-dr-smit",
+    maxTokens: maxTokensFor(language),
+  }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
+}
+
 /**
  * Gemini primary provider — Google's OpenAI-compatible endpoint using gemini-2.0-flash-lite (fast, free-tier).
  * Used as the first provider when no AI_API_KEY is set, so the app works out-of-the-box with just a GEMINI_API_KEY.
@@ -361,6 +371,7 @@ async function streamWatsonx(env: Env, messages: Chat[], language: string, onTok
 
 /** Human-readable name for each provider, used in error logs. */
 function providerName(fn: Function): string {
+  if (fn === streamDrSmit) return "dr_smit_litert";
   if (fn === streamExternal) return "external";
   if (fn === streamBackup) return "backup";
   if (fn === streamGemini) return "gemini";
@@ -385,8 +396,10 @@ export async function streamAi(
   language: string,
   onToken: (t: string) => void,
   signal: { aborted: boolean },
+  doctorId?: string,
 ): Promise<string> {
   const order: Array<typeof streamWorkersAi> = [];
+  if (doctorId === "dr_arjun" && env.DR_SMIT_AI_BASE_URL) order.push(streamDrSmit);
   if (env.AI_API_KEY) order.push(streamExternal);
   if (env.GEMINI_API_KEY) order.push(streamGemini);           // primary Gemini (fast, free-tier)
   if (env.AI_FALLBACK_API_KEY) order.push(streamBackup);
@@ -681,7 +694,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       ).reverse() as Chat[];
       const lang = LANGS[language] ?? language;
       const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-2 short sentences, no markdown.\nYou can see the patient on camera. A camera check noted (it may be wrong): "${seen}". Gently mention what you noticed and ask how they are feeling or if something hurts. Never state a diagnosis. Do not mention cameras or AI analysis.`;
-      const reply = await streamAi(env, [{ role: "system", content: sys }, ...normaliseHistory([...hist, { role: "user", content: "(The patient is quietly on camera.)" }])], language, (t) => send({ type: "token", token: t }), mine);
+      const reply = await streamAi(env, [{ role: "system", content: sys }, ...normaliseHistory([...hist, { role: "user", content: "(The patient is quietly on camera.)" }])], language, (t) => send({ type: "token", token: t }), mine, doctorId);
       const content = validateAiResponse(reply.trim());
       if (!content) return;
       await sendVoice(content, mine);
@@ -797,7 +810,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       planned = planFor(statements, clientText);
       justReturned = false; // the welcome-back is delivered by this turn
       const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-3 short sentences, no markdown or lists.${refs}\n${planned.directive}`;
-      const reply = await streamAi(env, [{ role: "system", content: sys }, ...hist], language, (t) => ((partial += t), send({ type: "token", token: t })), mine);
+      const reply = await streamAi(env, [{ role: "system", content: sys }, ...hist], language, (t) => ((partial += t), send({ type: "token", token: t })), mine, doctorId);
       if (mine.aborted) return;
       const content = validateAiResponse(guardReply(reply, language)) || "I'm here. Could you tell me a little more?";
       if (planned.topic) asked.add(planned.topic.key);
