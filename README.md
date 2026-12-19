@@ -133,11 +133,10 @@
 18. [Live code metrics](#live-code-metrics)
 19. [Web performance benchmark](#web-performance-benchmark)
 20. [Quick start](#quick-start)
-21. [Configuration reference](#configuration-reference)
-22. [Testing](#testing)
-23. [Documentation index](#documentation-index)
-24. [Limitations and roadmap](#limitations-and-roadmap)
-25. [Licence](#licence)
+21. [Testing](#testing)
+22. [Documentation index](#documentation-index)
+23. [Limitations and roadmap](#limitations-and-roadmap)
+24. [Licence](#licence)
 
 ---
 
@@ -660,28 +659,6 @@ npm run dev                         # http://localhost:3000
 ```
 
 Requires Node 20+. Next.js 16 differs from older releases: read [`frontend/AGENTS.md`](frontend/AGENTS.md) before changing framework APIs.
-
----
-
-## Configuration reference
-
-![Environment](https://img.shields.io/badge/config-worker%20%7C%20Firebase%20%7C%20AI-4B5563?style=flat-square&logo=dotenv&logoColor=white)
-
-| Name | Kind | Purpose |
-|---|---|---|
-| `DATABASE_URL`, `JWT_SECRET_KEY` | secret | Required. Neon connection string; token signing key (32+ chars) |
-| `FIREBASE_PROJECT_ID` | var | Firebase project whose ID tokens the API accepts |
-| `CORS_ORIGINS` | var | Exact allowed website origins (no wildcards) |
-| `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY` | secret | Main, backup and emergency chat providers; Gemini also powers voice |
-| `TTS_PROVIDER`, `TTS_VOICE_MALE`, `TTS_VOICE_FEMALE` | var | Voice engine and doctor voices |
-| `INDIC_TTS_URL`, `INDIC_TTS_API_KEY` | var / secret | Optional self-hosted Hindi and Kannada voice |
-| `EMAIL_API_KEY`, `EMAIL_FROM`, `APP_URL` | secret / var | Verification and reset email |
-| `SENTRY_DSN` | secret | Error reporting |
-| `PSYCHOLOGIST_EMAILS` | var | Emails granted the psychologist role |
-| `AI_USER_HOURLY_CAP`, `AI_DAILY_CAP` | var | Per-user and global AI usage caps |
-| `MFA_ENC_KEY` | secret | Optional dedicated key for encrypting two-step secrets |
-
-Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker secrets with `npx wrangler secret put <NAME>`.
 
 ---
 

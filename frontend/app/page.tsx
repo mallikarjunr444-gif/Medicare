@@ -24,7 +24,8 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { ClosingCta, DoctorTiles, Faq, FeatureTiles, Hero, HowItWorks, Safety, SiteFooter } from '@/components/site/HomeSections'
 import { CompareDoctors, HighlightChips, HighlightsGallery, LanguageViewer, LocalNav } from '@/components/site/ProductSections'
-import { SpecialistBookingModal, type AppointmentRequestResult } from '@/components/doctor/SpecialistBookingModal'
+import type { AppointmentRequestResult } from '@/components/doctor/SpecialistBookingModal'
+const SpecialistBookingModal = dynamic(() => import('@/components/doctor/SpecialistBookingModal').then((m) => m.SpecialistBookingModal), { ssr: false })
 import type { DoctorId } from '@/lib/doctorTypes'
 
 const DoctorVideoCall = dynamic(
@@ -260,11 +261,13 @@ export default function Home() {
       {signInOpen && <SignInDialog onClose={closeSignIn} />}
       <PasskeyPrompt />
 
-      <SpecialistBookingModal
-        isOpen={appointmentDialogOpen}
-        onClose={() => setAppointmentDialogOpen(false)}
-        onAppointmentBooked={(request) => setLatestAppointmentRequest(request)}
-      />
+      {appointmentDialogOpen && (
+        <SpecialistBookingModal
+          isOpen
+          onClose={() => setAppointmentDialogOpen(false)}
+          onAppointmentBooked={(request) => setLatestAppointmentRequest(request)}
+        />
+      )}
     </div>
   )
 }
