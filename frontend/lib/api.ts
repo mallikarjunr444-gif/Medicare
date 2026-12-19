@@ -145,6 +145,7 @@ export const api = {
   listPasskeys: async () => (await apiClient.get('/api/v1/passkeys')).data as Passkey[],
   /** Runs the whole registration: server challenge, device prompt, server verification. */
   addPasskey: async (password?: string) => {
+    ensurePasskeySupported()
     const { startRegistration } = await import('@simplewebauthn/browser')
     const optionsJSON = (await apiClient.post('/api/v1/passkeys/register/options', { password })).data
     const response = await startRegistration({ optionsJSON })
@@ -152,6 +153,7 @@ export const api = {
     rememberPasskey(true)
   },
   passkeyLogin: async () => {
+    ensurePasskeySupported()
     const { startAuthentication } = await import('@simplewebauthn/browser')
     const optionsJSON = (await apiClient.post('/api/v1/passkeys/login/options', {})).data
     const response = await startAuthentication({ optionsJSON })
@@ -181,6 +183,12 @@ export const api = {
   },
 
   getMyProfile: async (): Promise<UserProfile> => {
+    const response = await apiClient.get('/api/v1/profile')
+    return response.data
+  },
+
+  updateMyProfile: async (data: ProfileUpdate): Promise<UserProfile> => {
+    const response = await apiClient.put('/api/v1/profile', data)
     return response.data
   },
 

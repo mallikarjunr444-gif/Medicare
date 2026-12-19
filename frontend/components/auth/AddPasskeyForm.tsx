@@ -25,6 +25,8 @@ export function AddPasskeyForm({ onAdded }: Readonly<{ onAdded: () => unknown }>
       const name = (err as Error)?.name
       const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
       if (name === 'InvalidStateError') setError('This device already has a passkey for your account.')
+      else if (name === 'SecurityError') setError('Passkeys require a secure HTTPS page or localhost.')
+      else if (name === 'NotSupportedError') setError('This browser or device does not support passkeys.')
       else if (name !== 'NotAllowedError') setError(typeof detail === 'string' ? detail : 'That did not work. Please try again.')
     } finally {
       setBusy(false)

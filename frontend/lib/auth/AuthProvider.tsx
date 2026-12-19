@@ -290,8 +290,17 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
       useStore.getState().setAuth(res.access_token, { id: '', email: '', username: '', is_guest: false })
       await finishEmailSession()
     } catch (e) {
+      const name = (e as Error)?.name
       // Closing or timing out the device prompt is a choice, not an error.
-      if ((e as Error)?.name === 'NotAllowedError') return
+      if (name === 'NotAllowedError') return
+      if (name === 'SecurityError') {
+        setError('Passkeys require a secure HTTPS page or localhost.')
+        return
+      }
+      if (name === 'NotSupportedError') {
+        setError('This browser or device does not support passkeys.')
+        return
+      }
       const detail = (e as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
       setError(typeof detail === 'string' ? detail : 'Passkey sign-in did not work. Use Google or email instead.')
     }
