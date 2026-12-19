@@ -99,8 +99,9 @@ describe("emergency provider", () => {
     globalThis.fetch = (async (u: any, init: any) => {
       hosts.push(new URL(String(u)).host);
       if (String(u).includes("generativelanguage")) {
-        expect(JSON.parse(init.body).reasoning_effort).toBe("none");
-        return ok();
+        const body = JSON.parse(init.body);
+        expect(body.reasoning_effort).toBe("none");
+        if (body.model === "gemini-2.5-flash") return ok();
       }
       return new Response("bad request", { status: 400 });
     }) as any;

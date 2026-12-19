@@ -7,6 +7,11 @@ on:
     - cron: "17 3 * * 1"
 permissions:
   contents: read
+  security-events: write
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   gitleaks:
     runs-on: ubuntu-latest
@@ -16,7 +21,14 @@ jobs:
       - name: Gitleaks (secret scan, full history)
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz | tar xz gitleaks
-          ./gitleaks detect --source . --config .gitleaks.toml --redact --no-banner
+          ./gitleaks detect --source . --config .gitleaks.toml --redact --no-banner --report-format json --report-path gitleaks-report.json
+      - name: Upload Gitleaks report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
+          if-no-files-found: warn
   semgrep:
     runs-on: ubuntu-latest
     steps:
@@ -26,7 +38,20 @@ jobs:
           pip install semgrep==1.*
           semgrep scan --metrics=off --error --severity ERROR \
             --config p/owasp-top-ten --config p/typescript --config p/javascript \
+            --sarif --output semgrep-results.sarif \
             workers/api/src frontend/app frontend/lib frontend/components frontend/store
+      - name: Upload Semgrep SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep-results.sarif
+      - name: Upload Semgrep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-results.sarif
+          if-no-files-found: warn
   trivy:
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +64,20 @@ jobs:
           severity: CRITICAL
           exit-code: "1"
           ignore-unfixed: true
+          format: sarif
+          output: trivy-results.sarif
+      - name: Upload Trivy SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-results.sarif
+          if-no-files-found: warn
   api-tests:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: workers/api } }

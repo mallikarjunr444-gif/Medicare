@@ -151,3 +151,30 @@ admin.post("/safety/eval", async (c) => {
   const r = runSafetyEval(Number(b?.sample_size) || 20);
   return c.json({ suite: b?.benchmark_suite ?? "ALL", timestamp: new Date().toISOString(), ...r });
 });
+admin.get("/security/threats", async (c) => {
+  const limit = intParam(c.req.query("limit"), 100, 1, 500, "limit");
+  const rows = await c.var.query(
+    `SELECT id, domain, status, risk_score, categories, scan_status, external_scans, created_at
+     FROM url_threat_events ORDER BY created_at DESC LIMIT $1`, [limit],
+  ).catch(() => []);
+  return c.json({ total: rows.length, threats: rows });
+});
+
+admin.get("/security/summary", async (c) => {
+  const r = (await c.var.query(
+    `SELECT count(*)::int total,
+            count(*) FILTER (WHERE status='malicious')::int malicious,
+            count(*) FILTER (WHERE status='suspicious')::int suspicious,
+            count(*) FILTER (WHERE created_at >= now()-interval '24 hours')::int last_24h,
+            max(created_at) AS last_scan
+     FROM url_threat_events`,
+  ).catch(() => [{}]))[0] as Record<string, unknown>;
+  return c.json({
+    timestamp: new Date().toISOString(),
+    total: r.total ?? 0,
+    malicious: r.malicious ?? 0,
+    suspicious: r.suspicious ?? 0,
+    last_24h: r.last_24h ?? 0,
+    last_scan: iso(r.last_scan as Date | string | null),
+  });
+});

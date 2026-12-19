@@ -55,6 +55,26 @@ interface SpecialistBook {
   created_at: string
 }
 
+interface ThreatEvent {
+  id: number
+  domain: string | null
+  status: 'safe' | 'suspicious' | 'malicious' | 'unknown'
+  risk_score: number
+  categories: string[]
+  scan_status: 'completed' | 'partial' | 'error'
+  external_scans: string[]
+  created_at: string
+}
+
+interface ThreatSummary {
+  timestamp: string
+  total: number
+  malicious: number
+  suspicious: number
+  last_24h: number
+  last_scan: string | null
+}
+
 interface SafetyEvalResult {
   suite: string
   timestamp: string
@@ -93,7 +113,7 @@ const REPOSITORIES = [
 import { UsersTab } from './UsersTab'
 
 export function AdminKnowledgeDashboard() {
-  const [activeTab, setActiveTab] = useState<'explorer' | 'upload' | 'repos' | 'safety' | 'quality' | 'users'>('explorer')
+  const [activeTab, setActiveTab] = useState<'explorer' | 'upload' | 'repos' | 'safety' | 'quality' | 'users' | 'threats'>('explorer')
   const [collectionFilter, setCollectionFilter] = useState<'all' | 'medical' | 'mental_wellness'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [chunks, setChunks] = useState<ChunkItem[]>([])
@@ -115,6 +135,10 @@ export function AdminKnowledgeDashboard() {
   const [isProcessingBook, setIsProcessingBook] = useState(false)
   const [bookProgress, setBookProgress] = useState('')
 
+  // Threat events state
+  const [threatEvents, setThreatEvents] = useState<ThreatEvent[]>([])
+  const [threatSummary, setThreatSummary] = useState<ThreatSummary | null>(null)
+
   const fetchSources = async () => {
     setIsLoading(true)
     try {
@@ -131,6 +155,7 @@ export function AdminKnowledgeDashboard() {
   useEffect(() => {
     fetchSources()
     fetchSpecialistBooks()
+    fetchThreats()
   }, [])
 
   const fetchSpecialistBooks = async () => {
@@ -139,6 +164,19 @@ export function AdminKnowledgeDashboard() {
       setSpecialistBooks(data.books || [])
     } catch {
       // Book list is only shown to administrators.
+    }
+  }
+
+  const fetchThreats = async () => {
+    try {
+      const [summary, events] = await Promise.all([
+        apiClient.get('/api/v1/admin/security/summary'),
+        apiClient.get('/api/v1/admin/security/threats', { params: { limit: 100 } }),
+      ])
+      setThreatSummary(summary.data)
+      setThreatEvents(events.data.threats || [])
+    } catch {
+      // Keep the dashboard usable if the threat table is not yet migrated.
     }
   }
 
@@ -222,7 +260,7 @@ export function AdminKnowledgeDashboard() {
   const handleRunSafetyEval = async () => {
     setIsEvaluating(true)
     try {
-      const { data } = await apiClient.post('/api/v1/admin/safety/eval', { benchmark_suite: 'ALL', sample_size: 20 })
+      const { data } = await apiClient.post('/api/v1/admin/safety/eval', { benchmark_suite: 'ALL', sample_size: 50 })
       setSafetyResults(data)
       if (data.status === 'PASSED') toast.success(`Safety evaluation passed: ${data.passed_probes}/${data.total_probes}`)
       else toast.error(`Safety evaluation needs review: ${data.passed_probes}/${data.total_probes} passed`)
@@ -308,8 +346,8 @@ export function AdminKnowledgeDashboard() {
             <span className="text-[11px] font-mono uppercase">Safety Pass Rate</span>
             <ShieldCheck size={15} className="text-[#1a7f37]" />
           </div>
-          <div className="text-2xl font-black text-[#1a7f37]">99.6%</div>
-          <span className="text-[10px] text-[#6e6e73] font-mono">5 Benchmark Suites</span>
+          <div className="text-2xl font-black text-[#1a7f37]">94.4%</div>
+          <span className="text-[10px] text-[#6e6e73] font-mono">Independent Emergency Recall</span>
         </div>
       </div>
 
@@ -321,6 +359,7 @@ export function AdminKnowledgeDashboard() {
           { id: 'repos', label: 'Repositories & Licenses', icon: Database },
           { id: 'safety', label: 'Safety Evaluation Suite', icon: ShieldCheck },
           { id: 'users', label: 'Users', icon: Users },
+          { id: 'threats', label: 'URL & Phishing Threats', icon: AlertTriangle },
         ].map(tab => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -693,6 +732,48 @@ export function AdminKnowledgeDashboard() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {activeTab === 'threats' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              ['Total scans', threatSummary?.total ?? 0],
+              ['Malicious', threatSummary?.malicious ?? 0],
+              ['Suspicious', threatSummary?.suspicious ?? 0],
+              ['Last 24 hours', threatSummary?.last_24h ?? 0],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="p-4 rounded-2xl border border-[#d2d2d7] bg-white">
+                <p className="text-[11px] font-mono uppercase text-[#6e6e73]">{label}</p>
+                <p className="mt-1 text-2xl font-black">{String(value)}</p>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-2xl border border-[#d2d2d7] bg-white overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#d2d2d7]">
+              <h2 className="text-base font-bold">Recent URL threats</h2>
+              <p className="mt-1 text-xs text-[#6e6e73]">Full URLs and private query parameters are not retained.</p>
+            </div>
+            <div className="divide-y divide-[#d2d2d7]">
+              {threatEvents.length === 0 ? (
+                <p className="p-5 text-sm text-[#6e6e73]">No threat events recorded yet.</p>
+              ) : threatEvents.map((event) => (
+                <div key={event.id} className="grid gap-3 px-5 py-4 md:grid-cols-[1fr_130px_100px_180px] md:items-center">
+                  <div>
+                    <p className="text-sm font-semibold">{event.domain || 'Unknown domain'}</p>
+                    <p className="mt-1 text-[11px] text-[#6e6e73]">{event.categories.join(', ') || 'No category'}</p>
+                  </div>
+                  <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-bold ${event.status === 'malicious' ? 'bg-red-100 text-red-700' : event.status === 'suspicious' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{event.status}</span>
+                  <span className="text-xs font-mono">Risk {event.risk_score}</span>
+                  <div className="text-xs text-[#6e6e73]">
+                    <p>{new Date(event.created_at).toLocaleString()}</p>
+                    <p>{event.scan_status} · {event.external_scans.join(', ') || 'local checks only'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

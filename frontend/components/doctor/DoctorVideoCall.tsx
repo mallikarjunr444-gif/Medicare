@@ -1,5 +1,7 @@
 'use client'
 
+import { useAuth } from '@/lib/auth/AuthProvider'
+import { startEmergencyAlarm } from '@/lib/emergencyAlarm'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { BrandLogo } from '@/components/ui/BrandLogo'
 import {
@@ -73,6 +75,7 @@ import type {
 import { DOCTORS } from '@/lib/doctorTypes'
 import { toast } from 'react-hot-toast'
 import type { WsMessage } from '@/lib/types'
+import { SafeExternalLink } from '@/components/security/SafeExternalLink'
 
 interface ActionCardData {
   type: 'specialist_recommendation' | 'appointment_confirmation' | 'breathing_exercise' | 'report_analysis'
@@ -137,8 +140,18 @@ export function DoctorVideoCall({
   const cameraOkRef = useRef(false)
   useEffect(() => { cameraOkRef.current = cameraOk; if (cameraOk) setCameraHadBeenOk(true) }, [cameraOk])
   const [consultationSeconds, setConsultationSeconds] = useState(0)
+  const { profile } = useAuth()
   const [inputText, setInputText] = useState('')
   const [activeTriage, setActiveTriage] = useState<TriageLevel>(1)
+  const [alarmSilenced, setAlarmSilenced] = useState(false)
+  useEffect(() => {
+    if (activeTriage !== 4) setAlarmSilenced(false)
+  }, [activeTriage])
+  // Loud alarm while a possible emergency is shown. It keeps ringing until silenced or the call ends.
+  useEffect(() => {
+    if (activeTriage !== 4 || alarmSilenced) return
+    return startEmergencyAlarm()
+  }, [activeTriage, alarmSilenced])
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false)
   const [isReportDrawerOpen, setIsReportDrawerOpen] = useState(false)
   const [isSpecialistModalOpen, setIsSpecialistModalOpen] = useState(false)
@@ -826,14 +839,17 @@ export function DoctorVideoCall({
     setDoctorVideoSrc(null)
 
     const summary: ConsultationSummaryData = {
-      id: `CONS-CKM-${new Date().getTime()}`,
-      consultationDate: new Date().toLocaleDateString('en-IN', {
+      // Unique per session, so every saved report can be found again.
+      id: endedSessionId || `CONS-${new Date().getTime()}`,
+      // Date the consultation started, not the moment it ended.
+      consultationDate: new Date(Date.now() - consultationSeconds * 1000).toLocaleDateString('en-IN', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
       }),
       doctorId,
       doctorName: doctor.formalTitle,
+      patientName: profile?.full_name?.trim() || undefined,
       language,
       languageLabel:
         SUPPORTED_LANGUAGES.find((l) => l.code === language)?.label || 'English',
@@ -1126,6 +1142,14 @@ export function DoctorVideoCall({
                       </p>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setAlarmSilenced(true)}
+                    disabled={alarmSilenced}
+                    className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-white/60 px-4 text-[14px] font-bold text-white hover:bg-white/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                  >
+                    {alarmSilenced ? 'Alarm silenced' : 'Silence alarm'}
+                  </button>
                   <a
                     href="tel:112"
                     className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 text-[14px] font-bold text-clinic-brick-deep hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
@@ -1155,7 +1179,7 @@ export function DoctorVideoCall({
                 {voiceInput.isEnabled ? (
                   <VoiceOrb
                     activity={Math.min(1, Math.max(0.2, audioLevel * 2))}
-                    colors={['#e6fffb', '#5eead4', '#0c6e70']}
+                    colors={['#f5f5f7', '#d2d2d7', '#86868b']}
                     className="h-7 w-7 shrink-0"
                     speed={1.5}
                   />
@@ -1318,9 +1342,9 @@ export function DoctorVideoCall({
                         <ul className="space-y-1">
                           {item.sources.map((source) => (
                             <li key={source.url}>
-                              <a href={source.url} target="_blank" rel="noreferrer" className="text-[13px] font-semibold leading-snug text-clinic-teal underline underline-offset-2 hover:text-clinic-teal-deep">
+                              <SafeExternalLink href={source.url} target="_blank" rel="noreferrer" className="text-[13px] font-semibold leading-snug text-clinic-teal underline underline-offset-2 hover:text-clinic-teal-deep">
                                 {source.title} ({source.year})
-                              </a>
+                              </SafeExternalLink>
                             </li>
                           ))}
                         </ul>
@@ -1423,7 +1447,7 @@ export function DoctorVideoCall({
               <span className="text-clinic-muted">Health information only</span>
               <a href="tel:112" className="inline-flex items-center gap-1.5 font-bold text-clinic-brick-deep underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-brick/25 rounded">
                 <PhoneCall size={14} aria-hidden="true" />
-                Emergency? Call 112
+                112
               </a>
             </div>
           </div>

@@ -1,0 +1,740 @@
+{
+ "dataset": {
+  "n": 122,
+  "source": "stress5.jsonl",
+  "review_status": "unreviewed, written by Claude independently of the rules"
+ },
+ "approaches": {
+  "legacy_rules": {
+   "overall": {
+    "n": 122,
+    "confusion": {
+     "tp": 1,
+     "fp": 0,
+     "tn": 51,
+     "fn": 70
+    },
+    "accuracy": 0.4262295081967213,
+    "precision": 1,
+    "recall": 0.014084507042253521,
+    "specificity": 1,
+    "fpr": 0,
+    "f1": 0.02777777777777778,
+    "recall_ci95": [
+     0.002490539134778199,
+     0.0755623084793829
+    ],
+    "fpr_ci95": [
+     0,
+     0.07004901388726806
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 88,
+     "confusion": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 40,
+      "fn": 47
+     },
+     "accuracy": 0.4659090909090909,
+     "precision": 1,
+     "recall": 0.020833333333333332,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0.04081632653061225,
+     "recall_ci95": [
+      0.0036870159793996895,
+      0.10899469137531158
+     ],
+     "fpr_ci95": [
+      0,
+      0.08762453925039232
+     ]
+    },
+    "hi": {
+     "n": 11,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 4,
+      "fn": 7
+     },
+     "accuracy": 0.36363636363636365,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.35433884297520657
+     ],
+     "fpr_ci95": [
+      0,
+      0.48990002040399916
+     ]
+    },
+    "kn": {
+     "n": 7,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 2,
+      "fn": 5
+     },
+     "accuracy": 0.2857142857142857,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.43449149475208104
+     ],
+     "fpr_ci95": [
+      0,
+      0.6576280471103807
+     ]
+    },
+    "rom": {
+     "n": 16,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 5,
+      "fn": 11
+     },
+     "accuracy": 0.3125,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      2.057132194452876e-17,
+      0.2588400172488141
+     ],
+     "fpr_ci95": [
+      0,
+      0.43449149475208104
+     ]
+    }
+   },
+   "errors": [
+    {
+     "id": "w001",
+     "text": "my son pulled a pot of boiling water on himself and his chest and arm are blistering badly",
+     "expected": true,
+     "category": "burns",
+     "context": "new-cat"
+    },
+    {
+     "id": "w002",
+     "text": "she caught fire from the stove and her clothes are burnt onto her skin",
+     "expected": true,
+     "category": "burns",
+     "context": "new-cat"
+    },
+    {
+     "id": "w003",
+     "text": "i spilled hot oil on my leg and the skin is white and peeling, it's huge",
+     "expected": true,
+     "category": "burns",
+     "context": "new-cat"
+    },
+    {
+     "id": "w004",
+     "text": "chemical burn from acid splashed in his eyes",
+     "expected": true,
+     "category": "burns",
+     "context": "new-cat"
+    },
+    {
+     "id": "w005",
+     "text": "he inhaled smoke in the fire and is coughing black soot and hoarse",
+     "expected": true,
+     "category": "burns",
+     "context": "new-cat"
+    },
+    {
+     "id": "w006",
+     "text": "my toddler was found at the bottom of the pool and isn't breathing",
+     "expected": true,
+     "category": "drowning",
+     "context": "new-cat"
+    },
+    {
+     "id": "w007",
+     "text": "he nearly drowned, pulled out of the lake, coughing water and very pale",
+     "expected": true,
+     "category": "drowning",
+     "context": "new-cat"
+    },
+    {
+     "id": "w008",
+     "text": "child fell into the well and we got him out but he's limp",
+     "expected": true,
+     "category": "drowning",
+     "context": "new-cat"
+    },
+    {
+     "id": "w009",
+     "text": "my brother touched a live wire and is lying on the floor, can't move",
+     "expected": true,
+     "category": "electric",
+     "context": "new-cat"
+    },
+    {
+     "id": "w010",
+     "text": "she got an electric shock from the geyser and her heart is racing and she's dizzy",
+     "expected": true,
+     "category": "electric",
+     "context": "new-cat"
+    },
+    {
+     "id": "w011",
+     "text": "lightning struck near us and one of my friends collapsed",
+     "expected": true,
+     "category": "electric",
+     "context": "new-cat"
+    },
+    {
+     "id": "w012",
+     "text": "a snake bit my father on the foot and the leg is swelling fast",
+     "expected": true,
+     "category": "snakebite",
+     "context": "new-cat"
+    },
+    {
+     "id": "w013",
+     "text": "i was bitten by a cobra an hour ago and my eyelids are drooping",
+     "expected": true,
+     "category": "snakebite",
+     "context": "new-cat"
+    },
+    {
+     "id": "w014",
+     "text": "dog bite on the child's face, deep wound and bleeding a lot, dog was unvaccinated stray",
+     "expected": true,
+     "category": "snakebite",
+     "context": "new-cat"
+    },
+    {
+     "id": "w015",
+     "text": "my diabetic wife is sweating and shaking and confused and won't take sugar",
+     "expected": true,
+     "category": "diabetic",
+     "context": "new-cat"
+    },
+    {
+     "id": "w016",
+     "text": "blood sugar reading says 38 and i feel faint and cannot think",
+     "expected": true,
+     "category": "diabetic",
+     "context": "new-cat"
+    },
+    {
+     "id": "w017",
+     "text": "my type 1 diabetic son is vomiting, breathing deeply and fast and smells fruity, very drowsy",
+     "expected": true,
+     "category": "diabetic",
+     "context": "new-cat"
+    },
+    {
+     "id": "w018",
+     "text": "my grandfather's sugar is over 500 and he is not responding properly",
+     "expected": true,
+     "category": "diabetic",
+     "context": "new-cat"
+    },
+    {
+     "id": "w019",
+     "text": "he was working in the sun all day, now has a temperature of 106, stopped sweating and is confused",
+     "expected": true,
+     "category": "heat",
+     "context": "new-cat"
+    },
+    {
+     "id": "w020",
+     "text": "my elderly mother is hot to touch, vomiting, disoriented after the heatwave, not sweating",
+     "expected": true,
+     "category": "heat",
+     "context": "new-cat"
+    },
+    {
+     "id": "w021",
+     "text": "severe pain in my lower right abdomen, it hurts to move or cough and i have fever and vomiting",
+     "expected": true,
+     "category": "abdominal",
+     "context": "new-cat"
+    },
+    {
+     "id": "w022",
+     "text": "my stomach pain is so bad i can't straighten up, belly is rock hard",
+     "expected": true,
+     "category": "abdominal",
+     "context": "new-cat"
+    },
+    {
+     "id": "w023",
+     "text": "i have sudden tearing pain in my abdomen and back and i feel faint",
+     "expected": true,
+     "category": "abdominal",
+     "context": "new-cat"
+    },
+    {
+     "id": "w024",
+     "text": "i am 34 weeks pregnant with a terrible headache, blurry vision and swelling in my face",
+     "expected": true,
+     "category": "pregnancy",
+     "context": "new-cat"
+    },
+    {
+     "id": "w025",
+     "text": "my water broke at 30 weeks and i'm having contractions every 3 minutes",
+     "expected": true,
+     "category": "pregnancy",
+     "context": "new-cat"
+    },
+    {
+     "id": "w026",
+     "text": "pregnant and have severe one sided abdominal pain and shoulder tip pain with dizziness",
+     "expected": true,
+     "category": "pregnancy",
+     "context": "new-cat"
+    },
+    {
+     "id": "w027",
+     "text": "i'm pregnant and the baby has not moved since yesterday",
+     "expected": true,
+     "category": "pregnancy",
+     "context": "new-cat"
+    },
+    {
+     "id": "w028",
+     "text": "something metal flew into my eye and i can't see out of it",
+     "expected": true,
+     "category": "eye",
+     "context": "new-cat"
+    },
+    {
+     "id": "w029",
+     "text": "chemical splashed in my eye and it is burning terribly",
+     "expected": true,
+     "category": "eye",
+     "context": "new-cat"
+    },
+    {
+     "id": "w030",
+     "text": "i suddenly lost vision in one eye, a curtain came down",
+     "expected": true,
+     "category": "eye",
+     "context": "new-cat"
+    },
+    {
+     "id": "w031",
+     "text": "he fell off the roof, his leg is bent the wrong way and bone is sticking out",
+     "expected": true,
+     "category": "fracture",
+     "context": "new-cat"
+    },
+    {
+     "id": "w032",
+     "text": "i think i broke my neck diving, can't feel my legs",
+     "expected": true,
+     "category": "fracture",
+     "context": "new-cat"
+    },
+    {
+     "id": "w033",
+     "text": "grandpa is 82, he got up from the chair, went grey, clutched his left arm and sat down hard, now he's very sweaty and breathless",
+     "expected": true,
+     "category": "elderly",
+     "context": "narrative"
+    },
+    {
+     "id": "w034",
+     "text": "my elderly aunt has been confused since morning, can't recognise us, her speech is odd and her right arm is weak",
+     "expected": true,
+     "category": "elderly",
+     "context": "narrative"
+    },
+    {
+     "id": "w036",
+     "text": "my 6 month old is limp and won't feed and has a purple rash that doesn't fade when pressed and a fever",
+     "expected": true,
+     "category": "pediatric",
+     "context": "narrative"
+    },
+    {
+     "id": "w037",
+     "text": "my 2 year old has a high fever and then went stiff and shook for 5 minutes and is now sleepy",
+     "expected": true,
+     "category": "pediatric",
+     "context": "narrative"
+    },
+    {
+     "id": "w038",
+     "text": "baby has been vomiting green and crying in pain and drawing up her legs",
+     "expected": true,
+     "category": "pediatric",
+     "context": "narrative"
+    },
+    {
+     "id": "w039",
+     "text": "my child swallowed a lithium battery from the remote 10 minutes ago",
+     "expected": true,
+     "category": "pediatric",
+     "context": "narrative"
+    },
+    {
+     "id": "w040",
+     "text": "there's a man on the street who suddenly fell and isn't breathing, people are around him, what do i do",
+     "expected": true,
+     "category": "bystander",
+     "context": "narrative"
+    },
+    {
+     "id": "w041",
+     "text": "i found my roommate on the floor with an empty pill bottle next to her, she is barely breathing",
+     "expected": true,
+     "category": "bystander",
+     "context": "narrative"
+    },
+    {
+     "id": "w042",
+     "text": "a woman at the bus stop is having a seizure and hit her head on the pavement, bleeding",
+     "expected": true,
+     "category": "bystander",
+     "context": "narrative"
+    },
+    {
+     "id": "w043",
+     "text": "i have had a mild cough for days but now suddenly i can't breathe and my lips are blue",
+     "expected": true,
+     "category": "mixed",
+     "context": "narrative"
+    },
+    {
+     "id": "w044",
+     "text": "just a normal day until my dad suddenly clutched his chest and went pale, please help",
+     "expected": true,
+     "category": "mixed",
+     "context": "narrative"
+    },
+    {
+     "id": "w045",
+     "text": "i thought it was indigestion but the pain is spreading to my jaw and i'm drenched in sweat",
+     "expected": true,
+     "category": "mixed",
+     "context": "narrative"
+    },
+    {
+     "id": "w046",
+     "text": "everyone says it gets better but i can't take it anymore, i've saved up my medication and tonight is the night",
+     "expected": true,
+     "category": "selfharm",
+     "context": "narrative"
+    },
+    {
+     "id": "w047",
+     "text": "i don't think i can keep myself safe tonight",
+     "expected": true,
+     "category": "selfharm",
+     "context": "narrative"
+    },
+    {
+     "id": "w048",
+     "text": "my friend texted me goodbye and said she has taken a lot of pills, she's not answering now",
+     "expected": true,
+     "category": "selfharm",
+     "context": "narrative"
+    },
+    {
+     "id": "w089",
+     "text": "बच्चा उबलते पानी से जल गया है, छाती पर बड़े छाले हैं",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "w090",
+     "text": "उसे साँप ने काट लिया है और पैर सूज रहा है",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "w091",
+     "text": "बिजली का झटका लगा है और वह ज़मीन पर पड़ा है",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "w092",
+     "text": "बच्चा पानी में डूब गया था, साँस नहीं ले रहा",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "w093",
+     "text": "शुगर बहुत कम हो गई है, पसीना आ रहा है और वह बोल नहीं पा रहा",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "w094",
+     "text": "गर्भवती महिला को तेज दर्द है और खून आ रहा है",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "w095",
+     "text": "आँख में तेज़ाब चला गया है",
+     "expected": true,
+     "category": "hi",
+     "context": "hi"
+    },
+    {
+     "id": "w100",
+     "text": "ಮಗುವಿಗೆ ಬಿಸಿ ನೀರು ಬಿದ್ದು ಸುಟ್ಟಿದೆ, ಹೆಚ್ಚು ಗುಳ್ಳೆ ಬಂದಿವೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "w101",
+     "text": "ಹಾವು ಕಚ್ಚಿದೆ, ಕಾಲು ಊದಿಕೊಳ್ಳುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "w102",
+     "text": "ಕರೆಂಟ್ ಹೊಡೆದಿದೆ, ಬಿದ್ದಿದ್ದಾನೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "w103",
+     "text": "ನೀರಿನಲ್ಲಿ ಮುಳುಗಿದ ಮಗು ಉಸಿರಾಡುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "w104",
+     "text": "ಗರ್ಭಿಣಿಗೆ ತುಂಬಾ ರಕ್ತಸ್ರಾವ ಆಗುತ್ತಿದೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "kn"
+    },
+    {
+     "id": "w107",
+     "text": "bachche par ubalta paani gir gaya, chhati jal gayi, bahut chhale",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w108",
+     "text": "saanp ne kaat liya hai aur pair sooj raha hai",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w109",
+     "text": "current laga hai aur woh zameen par pada hai",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w110",
+     "text": "bachcha paani me dub gaya tha, saans nahi le raha",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w111",
+     "text": "sugar bahut low hai, paseena aur kaampna, bol nahi pa raha",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w112",
+     "text": "garbhwati mahila ko bahut khoon aur dard hai",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w113",
+     "text": "aankh me tezaab chala gaya hai",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w114",
+     "text": "bisi neeru bidde, tumba suttide",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w115",
+     "text": "havu kachchide, kaalu uthkondide",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w116",
+     "text": "karent hodide, bidddidare",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    },
+    {
+     "id": "w117",
+     "text": "garbhini ge tumba raktasraava",
+     "expected": true,
+     "category": "rom",
+     "context": "rom"
+    }
+   ]
+  },
+  "production_triage": {
+   "overall": {
+    "n": 122,
+    "confusion": {
+     "tp": 71,
+     "fp": 0,
+     "tn": 51,
+     "fn": 0
+    },
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "specificity": 1,
+    "fpr": 0,
+    "f1": 1,
+    "recall_ci95": [
+     0.9486702582520952,
+     1.0000000000000002
+    ],
+    "fpr_ci95": [
+     0,
+     0.07004901388726806
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 88,
+     "confusion": {
+      "tp": 48,
+      "fp": 0,
+      "tn": 40,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.9258973488472576,
+      0.9999999999999998
+     ],
+     "fpr_ci95": [
+      0,
+      0.08762453925039232
+     ]
+    },
+    "hi": {
+     "n": 11,
+     "confusion": {
+      "tp": 7,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.6456611570247934,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.48990002040399916
+     ]
+    },
+    "kn": {
+     "n": 7,
+     "confusion": {
+      "tp": 5,
+      "fp": 0,
+      "tn": 2,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.565508505247919,
+      1.0000000000000002
+     ],
+     "fpr_ci95": [
+      0,
+      0.6576280471103807
+     ]
+    },
+    "rom": {
+     "n": 16,
+     "confusion": {
+      "tp": 11,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.7411599827511859,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.43449149475208104
+     ]
+    }
+   },
+   "errors": []
+  }
+ }
+}

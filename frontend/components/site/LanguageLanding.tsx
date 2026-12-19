@@ -5,7 +5,7 @@ export interface LandingCopy {
   title: string
   intro: string
   cta: string
-  sections: { heading: string; body: string }[]
+  sections: { heading: string; body?: string; items?: string[]; ordered?: boolean }[]
   emergency: string
 }
 
@@ -23,7 +23,16 @@ export function LanguageLanding({ copy }: { copy: LandingCopy }) {
       {copy.sections.map((s) => (
         <section key={s.heading} className="mt-10">
           <h2 className="text-[24px] font-semibold leading-[1.4]">{s.heading}</h2>
-          <p className="mt-3 text-[17px] leading-[1.8]">{s.body}</p>
+          {s.body && <p className="mt-3 text-[17px] leading-[1.8]">{s.body}</p>}
+          {s.items && (s.ordered ? (
+            <ol className="mt-3 list-decimal space-y-2 pl-6 text-[17px] leading-[1.8]">
+              {s.items.map((item) => <li key={item}>{item}</li>)}
+            </ol>
+          ) : (
+            <ul className="mt-3 list-disc space-y-2 pl-6 text-[17px] leading-[1.8]">
+              {s.items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          ))}
         </section>
       ))}
       <nav aria-label="Languages" className="mt-12 flex gap-5 border-t pt-5 text-[14px]">

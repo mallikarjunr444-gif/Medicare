@@ -1,5 +1,15 @@
 // MediCare Natural Multilingual Medical Consultation Engine
 // Context-aware session memory, clinical intake staging, and regional response synthesis
+//
+// IMPORTANT: This module is a frontend UI enrichment layer only. It updates clinical session
+// memory (symptom tracking, duration, stage) and produces follow-up questions for the chat UI.
+//
+// It is NOT a safety gate. Emergency and crisis detection is handled exclusively by the
+// deterministic backend engine (workers/api/src/safety.ts) which runs on every message
+// before any AI model is invoked. Never replicate or second-guess that logic here.
+//
+// The frontend engine's triage result is advisory — it drives the UI triage chip only until
+// the backend sends its authoritative triage=4 event, which overrides this value.
 
 import type { ConsultationLanguage, DoctorId, TriageLevel } from './doctorTypes'
 
@@ -64,45 +74,16 @@ export function analyzePatientInput(
   }
 
   // ─────────────────────────────────────────────
-  // 1. Critical Emergency Red Flags (Dial 112 / 108 immediately)
+  // NOTE: Emergency and crisis detection is NOT performed here.
+  // The backend safety engine (workers/api/src/safety.ts) is the sole authority —
+  // it runs before any AI model is invoked and handles all 6 language surfaces,
+  // negation, context suppression, and triage=4 signalling. This module must
+  // never duplicate or override that logic. When the backend emits triage=4,
+  // the UI overrides this engine's advisory triageLevel automatically.
   // ─────────────────────────────────────────────
-  const isEmergency =
-    lower.includes('chest pain') ||
-    lower.includes('heart attack') ||
-    lower.includes('ಎದೆ ನೋವು') ||
-    lower.includes('ಎದೆ ಕಟ್ಟಿದಂತಿದೆ') ||
-    lower.includes('ಹೃದಯಾಘಾತ') ||
-    lower.includes('छाती में दर्द') ||
-    lower.includes('सांस नहीं') ||
-    lower.includes('గుండె నొప్పి') ||
-    lower.includes('நெஞ்சு வலி') ||
-    lower.includes('ശ്വാസതടസ്സം') ||
-    lower.includes('cannot breathe') ||
-    lower.includes('severe bleeding') ||
-    lower.includes('stroke') ||
-    lower.includes('unconscious')
-
-  if (isEmergency) {
-    updated.emergencyAlert = true
-    updated.triageLevel = 4
-    updated.stage = 'advice'
-
-    const emergencyResponses: Record<ConsultationLanguage, string> = {
-      kn: 'ತುರ್ತು ಎಚ್ಚರಿಕೆ: ಇದು ಗಂಭೀರವಾದ ಹೃದಯ ಅಥವಾ ಉಸಿರಾಟದ ತುರ್ತು ಲಕ್ಷಣವಾಗಿರಬಹುದು. ದಯವಿಟ್ಟು ವಿಳಂಬ ಮಾಡದೆ ತಕ್ಷಣವೇ 112 ಅಥವಾ 108 (ಆರೋಗ್ಯ ಕವಚ) ತುರ್ತು ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ, ಅಥವಾ ಚಿಕ್ಕಮಗಳೂರು ಜಿಲ್ಲಾಸ್ಪತ್ರೆಗೆ ತಕ್ಷಣ ಭೇಟಿ ನೀಡಿ.',
-      hi: 'आपातकालीन चेतावनी: यह एक गंभीर चिकित्सीय आपातकाल हो सकता है। कृपया तुरंत 112 या 108 (एम्बुलेंस) पर कॉल करें या तुरंत नजदीकी जिला अस्पताल के आपातकालीन कक्ष में जाएं।',
-      en: 'EMERGENCY ALERT: These symptoms indicate an acute clinical emergency. Please call 112 immediately or reach District Hospital Chikkamagaluru emergency ward without delay.',
-    }
-
-    return {
-      response: emergencyResponses[lang] || emergencyResponses.en,
-      triage: 4,
-      warningSign: 'Critical emergency red-flag detected. Immediate 112 medical response needed.',
-      updatedMemory: updated,
-    }
-  }
 
   // ─────────────────────────────────────────────
-  // 2. Extract Duration (e.g., 10 days, ಹತ್ತು ದಿನ, 2 weeks, etc.)
+  // 1. Extract Duration (e.g., 10 days, ಹತ್ತು ದಿನ, 2 weeks, etc.)
   // ─────────────────────────────────────────────
   const durationMatch =
     text.match(/(\d+|ಹತ್ತು|ಒಂದು|ಎರಡು|ಮೂರು|ನಾಲ್ಕು|ಐದು|दस|दो|तीन|चार|पाँच|ten|two|three|four|five|several|few)\s*(ದಿನ|ದಿನಗಳಿಂದ|days|day|weeks|ವಾರ|महीने|दिन)/i)
@@ -112,7 +93,7 @@ export function analyzePatientInput(
   }
 
   // ─────────────────────────────────────────────
-  // 3. Clinical Symptom Entity Extraction
+  // 2. Clinical Symptom Entity Extraction
   // ─────────────────────────────────────────────
   const hasCough =
     lower.includes('cough') ||
@@ -179,7 +160,7 @@ export function analyzePatientInput(
   }
 
   // ─────────────────────────────────────────────
-  // 4. Conversational Progress State Machine
+  // 3. Conversational Progress State Machine
   // ─────────────────────────────────────────────
 
   // Case A: Patient mentions cough for the first time

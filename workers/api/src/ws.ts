@@ -275,6 +275,24 @@ async function streamEmergency(env: Env, messages: Chat[], language: string, onT
   }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
 }
 
+/**
+ * MedGemma 2 (google/medgemma-2-E4B-it), self-hosted by services/medgemma behind an OpenAI-compatible API.
+ * Tried first, and only for the doctors listed in MEDGEMMA_DOCTORS (default: Dr. Smit = dr_arjun). Any failure
+ * falls through to the normal provider chain below, so the doctor never goes silent if the GPU server is down.
+ */
+async function streamMedgemma(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
+  return streamOpenAiCompatible({
+    base: env.MEDGEMMA_BASE_URL!, key: env.MEDGEMMA_API_KEY || "none",
+    model: env.MEDGEMMA_MODEL || "google/medgemma-2-E4B-it", maxTokens: maxTokensFor(language),
+  }, messages, onToken, signal, Number(env.MEDGEMMA_STALL_MS) || Number(env.AI_STALL_MS) || STALL_MS);
+}
+
+export function medgemmaEnabled(env: Env, doctorId?: string): boolean {
+  if (!env.MEDGEMMA_BASE_URL || !doctorId) return false;
+  const allowed = (env.MEDGEMMA_DOCTORS || "dr_arjun").split(",").map((d) => d.trim()).filter(Boolean);
+  return allowed.includes(doctorId);
+}
+
 /** Uses the external provider when configured (much larger free limits), with Workers AI as fallback. */
 export async function streamAi(
   env: Env,
@@ -282,8 +300,10 @@ export async function streamAi(
   language: string,
   onToken: (t: string) => void,
   signal: { aborted: boolean },
+  doctorId?: string,
 ): Promise<string> {
   const order: Array<typeof streamWorkersAi> = [];
+  if (medgemmaEnabled(env, doctorId)) order.push(streamMedgemma); // Dr. Smit's own model, first
   if (env.AI_API_KEY) order.push(streamExternal);
   if (env.AI_FALLBACK_API_KEY) order.push(streamBackup);
   if (env.GEMINI_API_KEY) order.push(streamEmergency); // emergency: tried only after the providers above failed
@@ -302,7 +322,7 @@ export async function streamAi(
         return await provider(env, messages, language, (t) => ((emitted = true), onToken(t)), signal);
       } catch (e) {
         lastErr = e;
-        console.error("ai_provider_failed", provider === streamExternal ? "external" : provider === streamBackup ? "backup" : provider === streamEmergency ? "emergency_gemini" : "workers_ai", attempt, String((e as Error).message).slice(0, 160));
+        console.error("ai_provider_failed", provider === streamMedgemma ? "medgemma" : provider === streamExternal ? "external" : provider === streamBackup ? "backup" : provider === streamEmergency ? "emergency_gemini" : "workers_ai", attempt, String((e as Error).message).slice(0, 160));
         if (emitted || signal.aborted) throw e; // never retry/switch providers mid-reply
         if (classifyAiError(e) !== "transient" || attempt === attempts) break;
         const base = Math.min(4000, 400 * 2 ** (attempt - 1));
@@ -563,7 +583,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       ).reverse() as Chat[];
       const lang = LANGS[language] ?? language;
       const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-2 short sentences, no markdown.\nYou can see the patient on camera. A camera check noted (it may be wrong): "${seen}". Gently mention what you noticed and ask how they are feeling or if something hurts. Never state a diagnosis. Do not mention cameras or AI analysis.`;
-      const reply = await streamAi(env, [{ role: "system", content: sys }, ...normaliseHistory([...hist, { role: "user", content: "(The patient is quietly on camera.)" }])], language, (t) => send({ type: "token", token: t }), mine);
+      const reply = await streamAi(env, [{ role: "system", content: sys }, ...normaliseHistory([...hist, { role: "user", content: "(The patient is quietly on camera.)" }])], language, (t) => send({ type: "token", token: t }), mine, doctorId);
       const content = validateAiResponse(reply.trim());
       if (!content) return;
       await sendVoice(content, mine);
@@ -691,7 +711,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       planned = planFor(statements, clientText);
       justReturned = false; // the welcome-back is delivered by this turn
       const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-3 short sentences, no markdown or lists.${refs}\n${planned.directive}`;
-      const reply = await streamAi(env, [{ role: "system", content: sys }, ...hist], language, (t) => ((partial += t), send({ type: "token", token: t })), mine);
+      const reply = await streamAi(env, [{ role: "system", content: sys }, ...hist], language, (t) => ((partial += t), send({ type: "token", token: t })), mine, doctorId);
       if (mine.aborted) return;
       const content = validateAiResponse(guardReply(reply, language)) || "I'm here. Could you tell me a little more?";
       if (planned.topic) asked.add(planned.topic.key);

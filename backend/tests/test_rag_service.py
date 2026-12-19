@@ -133,3 +133,47 @@ def test_unknown_doctor_keeps_broad_search_for_internal_callers(tmp_path):
 
     results = service.search_for_doctor("health support", None, threshold=0)
     assert {result.collection for result in results} == {"medical", "mental_wellness"}
+
+
+def test_no_result_guidance_is_non_empty_and_mentions_verified(tmp_path):
+    """The no-result guidance string must tell the model not to hallucinate sources."""
+    guidance = UnifiedRAGService.no_result_guidance()
+    assert len(guidance) > 20
+    assert "verified" in guidance.lower()
+    assert "invent" in guidance.lower() or "hallucinate" in guidance.lower() or "do not invent" in guidance.lower()
+
+
+def test_empty_query_returns_no_results(tmp_path):
+    service = UnifiedRAGService(data_root=tmp_path, storage_dir=tmp_path / "index")
+    service.medical_store["med"] = KnowledgeChunk(
+        chunk_id="med",
+        collection="medical",
+        category="general_health_education",
+        title="General health",
+        content="General health information about cardiovascular disease",
+        source_name="MedQuAD",
+        license="CC BY 4.0",
+    )
+    # An unrelated query below the default threshold should return nothing
+    results = service.search("xylophone concert tickets", collection="medical")
+    assert results == [], "Completely unrelated query should return no results above threshold"
+
+
+def test_search_result_always_has_attribution_text(tmp_path):
+    service = UnifiedRAGService(data_root=tmp_path, storage_dir=tmp_path / "index")
+    service.medical_store["med"] = KnowledgeChunk(
+        chunk_id="med",
+        collection="medical",
+        category="general_health_education",
+        title="Diabetes symptoms",
+        content="Diabetes causes elevated blood glucose and may present with thirst, frequent urination, fatigue",
+        source_name="MedQuAD",
+        license="CC BY 4.0",
+        origin_url="https://example.org/diabetes",
+    )
+    results = service.search("diabetes glucose thirst fatigue", collection="medical", threshold=0)
+    assert results, "Expected at least one result"
+    for r in results:
+        assert r.attribution_text, "Every result must have attribution_text"
+        assert r.source_name in r.attribution_text
+        assert r.license in r.attribution_text

@@ -13,6 +13,16 @@ export interface Env {
   APP_URL?: string;
   /** Optional dedicated key for encrypting MFA secrets (defaults to a HKDF derivation of JWT_SECRET_KEY). */
   MFA_ENC_KEY?: string;
+  /** Google Safe Browsing API key. Never exposed to the frontend. */
+  GSB_API_KEY?: string;
+  /** Opt-in gate for sending explicitly submitted URLs to external threat feeds. */
+  URL_SCAN_EXTERNAL_ENABLED?: string;
+  /** When true, consult the public URLhaus API after explicit user consent. */
+  URLHAUS_ENABLED?: string;
+  /** Optional recipient for confirmed-threat email alerts. */
+  SECURITY_ALERT_EMAIL?: string;
+  /** Optional Cloudflare Turnstile verification secret. */
+  TURNSTILE_SECRET_KEY?: string;
   // Vars
   ENVIRONMENT: string;
   CORS_ORIGINS: string;
@@ -31,8 +41,26 @@ export interface Env {
   AI_FALLBACK_API_KEY?: string;
   AI_FALLBACK_BASE_URL?: string;
   AI_FALLBACK_MODEL?: string;
+  /** Model for the Gemini primary provider (GEMINI_API_KEY). Default gemini-2.0-flash-lite. */
+  AI_GEMINI_MODEL?: string;
   /** Model for the emergency provider (GEMINI_API_KEY via Google's OpenAI-compatible endpoint). Default gemini-2.5-flash. */
   AI_EMERGENCY_MODEL?: string;
+  /** IBM WatsonX credentials (https://cloud.ibm.com → WatsonX.ai → Manage → API keys + Project ID). */
+  WATSONX_API_KEY?: string;
+  WATSONX_PROJECT_ID?: string;
+  /** WatsonX datacenter URL, e.g. https://us-south.ml.cloud.ibm.com */
+  WATSONX_URL?: string;
+  /** WatsonX foundation model id. Default ibm/granite-3-8b-instruct. */
+  WATSONX_MODEL?: string;
+  /** MedGemma 2 server (services/medgemma), OpenAI-compatible base URL ending in /v1. MedGemma is skipped while unset. */
+  MEDGEMMA_BASE_URL?: string;
+  MEDGEMMA_API_KEY?: string;
+  /** Default google/medgemma-2-E4B-it. */
+  MEDGEMMA_MODEL?: string;
+  /** Comma-separated doctor ids that use MedGemma (default dr_arjun = Dr. Smit). */
+  MEDGEMMA_DOCTORS?: string;
+  /** MedGemma's first-token patience in ms (default AI_STALL_MS). Raise it if the GPU server cold-starts. */
+  MEDGEMMA_STALL_MS?: string;
   AI_MODEL_EXTERNAL?: string;
   AI_MODEL_LARGE_EXTERNAL?: string;
   AI_MAX_ATTEMPTS?: string;

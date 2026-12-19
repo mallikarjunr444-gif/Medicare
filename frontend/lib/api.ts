@@ -246,6 +246,11 @@ export const api = {
     return response.data
   },
 
+  getConsultationReport: async (sessionId: string) => {
+    const response = await apiClient.get(`/api/v1/consultation-reports/${sessionId}`)
+    return response.data
+  },
+
   saveConsultationReport: async (
     sessionId: string,
     payload: {

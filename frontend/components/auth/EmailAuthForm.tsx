@@ -16,9 +16,9 @@ const USERNAME_RE = /^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Email + password sign-in / sign-up / forgot-password / authenticator-code step. Passwords never touch storage or URLs. */
-export function EmailAuthForm() {
+export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode?: Mode }>) {
   const { signInWithPassword, signUpWithPassword, busy, error, clearError } = useAuth()
-  const [mode, setMode] = useState<Mode>('signin')
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [username, setUsername] = useState('')

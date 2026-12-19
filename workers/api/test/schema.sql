@@ -57,3 +57,14 @@ CREATE TABLE reports (
   session_id varchar REFERENCES sessions(id) ON DELETE SET NULL, report_type varchar NOT NULL DEFAULT 'lab',
   title varchar NOT NULL, content text, data jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS url_threat_events (
+  id bigserial PRIMARY KEY,
+  url_hash text NOT NULL,
+  domain text,
+  status text NOT NULL,
+  risk_score integer NOT NULL,
+  categories jsonb NOT NULL DEFAULT '[]'::jsonb,
+  scan_status text NOT NULL,
+  external_scans jsonb NOT NULL DEFAULT '[]'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);

@@ -20,7 +20,9 @@
     "AUTH_COOKIE_SECURE": "false",
     "AUTH_COOKIE_SAMESITE": "lax",
     "JWT_EXPIRATION_HOURS": "8760",
-    "GUEST_ACCOUNTS_ENABLED": "false"
+    "GUEST_ACCOUNTS_ENABLED": "false",
+    "URL_SCAN_EXTERNAL_ENABLED": "false",
+    "URLHAUS_ENABLED": "false"
   },
 
   // Cloudflare's built-in rate limiter: 60 requests / 60 s per key.
@@ -35,7 +37,7 @@
       "vars": {
         "FIREBASE_PROJECT_ID": "medicus-labs",
         "ENVIRONMENT": "production",
-        // Exact Firebase Hosting origins only (no wildcards). Add the MediCare site here once it exists.
+        // Exact frontend origins only (no wildcards).
         "CORS_ORIGINS": "https://medicare-web.mallikarjunr444.workers.dev,https://medicare-care.web.app,https://medicare-care.firebaseapp.com,https://medicus-labs.web.app,https://medicus-labs.firebaseapp.com",
         "AUTH_COOKIE_NAME": "access_token",
         "AUTH_COOKIE_SECURE": "true",
@@ -43,7 +45,9 @@
         // cookie must be SameSite=None; Secure. Bearer tokens also work.
         "AUTH_COOKIE_SAMESITE": "none",
         "JWT_EXPIRATION_HOURS": "8760",
-        "GUEST_ACCOUNTS_ENABLED": "false"
+        "GUEST_ACCOUNTS_ENABLED": "false",
+        "URL_SCAN_EXTERNAL_ENABLED": "false",
+        "URLHAUS_ENABLED": "false"
       },
       "ratelimits": [
         { "name": "RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
