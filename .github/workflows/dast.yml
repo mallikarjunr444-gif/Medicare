@@ -1,0 +1,130 @@
+name: Authorized DAST
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Explicit staging HTTPS URL, or an approved owned production HTTPS URL"
+        required: true
+        type: string
+      mode:
+        description: "Passive for production; staging may use passive plus limited Nuclei"
+        required: true
+        type: choice
+        options:
+          - production-passive
+          - staging-passive
+          - staging-limited
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medicare-dast
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate target and mode
+    runs-on: ubuntu-latest
+    outputs:
+      target_host: ${{ steps.validate.outputs.target_host }}
+    steps:
+      - name: Reject unsafe targets
+        id: validate
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -e
+          case "$TARGET_URL" in
+            http://*) echo "HTTP targets are not allowed" >&2; exit 1 ;;
+            https://*) ;;
+            *) echo "TARGET_URL must be an HTTPS URL" >&2; exit 1 ;;
+          esac
+
+          python3 - <<'PY'
+import ipaddress
+import os
+from urllib.parse import urlparse
+
+url = os.environ["TARGET_URL"]
+mode = os.environ["MODE"]
+parsed = urlparse(url)
+host = (parsed.hostname or "").lower()
+
+if not host:
+    raise SystemExit("Target hostname is missing")
+try:
+    ipaddress.ip_address(host)
+    raise SystemExit("Raw IP targets are not allowed")
+except ValueError:
+    pass
+
+if mode == "production-passive":
+    allowed = {
+        "medicare-care.web.app",
+        "medicare-api-prod.mallikarjunr444.workers.dev",
+    }
+    if host not in allowed:
+        raise SystemExit(f"Production passive mode only allows explicitly owned MediCare hosts; got {host}")
+else:
+    if host in {"medicare-care.web.app", "medicare-api-prod.mallikarjunr444.workers.dev"}:
+        raise SystemExit("Use production-passive mode for the production hosts")
+
+print(f"Validated {host} in mode {mode}")
+PY
+          target_host=$(python3 - <<'PY'
+import os
+from urllib.parse import urlparse
+print(urlparse(os.environ['TARGET_URL']).hostname or '')
+PY
+)
+          echo "target_host=$target_host" >> "$GITHUB_OUTPUT"
+
+  zap-passive:
+    name: OWASP ZAP passive baseline
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ inputs.target_url }}
+          cmd_options: "-a -m 5"
+          allow_issue_writing: false
+          artifact_name: "medicare-zap-${{ needs.validate.outputs.target_host }}"
+
+  nuclei-limited:
+    name: Nuclei limited staging scan
+    if: inputs.mode == 'staging-limited'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install Nuclei
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/projectdiscovery/nuclei/master/install.sh | sh -s -- -b /usr/local/bin
+
+      - name: Run low-rate informational and misconfiguration templates
+        run: |
+          nuclei -u '${{ inputs.target_url }}' \
+            -tags 'misconfig,exposure,tech' \
+            -severity 'low,medium,high,critical' \
+            -rate-limit 10 \
+            -timeout 10 \
+            -retries 1 \
+            -jsonl-export nuclei-results.jsonl \
+            -silent
+
+      - name: Upload Nuclei results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nuclei-results
+          path: nuclei-results.jsonl
+          if-no-files-found: warn

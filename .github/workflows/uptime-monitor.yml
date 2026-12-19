@@ -1,0 +1,56 @@
+name: Independent Uptime Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: medicare-uptime
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public frontend
+        id: frontend
+        continue-on-error: true
+        run: |
+          code=$(curl --fail --silent --show-error --location --max-time 20 --output /tmp/frontend.html --write-out '%{http_code}' https://medicare-care.web.app/)
+          test "$code" = "200"
+
+      - name: Check public API root
+        id: api
+        continue-on-error: true
+        run: |
+          code=$(curl --fail --silent --show-error --location --max-time 20 --output /tmp/api.json --write-out '%{http_code}' https://medicare-api-prod.mallikarjunr444.workers.dev/)
+          test "$code" = "200"
+
+      - name: Prepare failure summary
+        id: failure
+        if: steps.frontend.outcome == 'failure' || steps.api.outcome == 'failure'
+        run: |
+          printf 'frontend=%s\napi=%s\n' '${{ steps.frontend.outcome }}' '${{ steps.api.outcome }}' >> "$GITHUB_OUTPUT"
+
+      - name: Open or update incident issue
+        if: steps.frontend.outcome == 'failure' || steps.api.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "MediCare uptime incident"' --json number --jq '.[0].number // empty')
+          body="Automated uptime check failed at $(date -u +%Y-%m-%dT%H:%M:%SZ). Frontend: ${{ steps.frontend.outcome }}. API: ${{ steps.api.outcome }}. This issue was created by GitHub Actions and is independent of the local development Mac."
+          if test -n "$existing"; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title 'MediCare uptime incident' --body "$body"
+          fi
+
+      - name: Fail monitor job
+        if: steps.frontend.outcome == 'failure' || steps.api.outcome == 'failure'
+        run: exit 1
