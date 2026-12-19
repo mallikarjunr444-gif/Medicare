@@ -69,8 +69,9 @@
 18. [Testing](#testing)
 19. [Documentation index](#documentation-index)
 20. [Algorithms, benchmark and uniqueness](#algorithms-benchmark-and-uniqueness)
-21. [Limitations and roadmap](#limitations-and-roadmap)
-22. [Licence](#licence)
+21. [Web performance benchmark](#web-performance-benchmark)
+22. [Limitations and roadmap](#limitations-and-roadmap)
+23. [Licence](#licence)
 
 ---
 
@@ -617,6 +618,25 @@ The project's own literature survey ([`medicare-research-report.md`](medicare-re
 | Voice-first, three languages | Speech in and out, lip-synced portrait, English, Hindi, Kannada, interrupt at any time | Typed English or cloud translation |
 | Never dead-ends | Chat and voice provider chains with stall detection and backoff | Single provider |
 | Privacy of the camera | On-device presence check; no image sent to an AI for Dr. Ananya | Frames sent to a service |
+
+---
+
+## Web performance benchmark
+
+Lighthouse run on the **live** site (`https://medicare-care.web.app/`) on 19 Dec 2026, via OpenSEO (10 pages, mobile and desktop). Scores are 0–100.
+
+| Page | Device | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+|---|---|---|---|---|---|---|---|
+| Home | Desktop | 100 | 91 | 100 | 100 | 0.70 s | 0.011 |
+| Home | Mobile | 77 | 94 | 100 | 100 | 3.6 s | 0.138 |
+| Hindi (`/hi`) | Mobile | 79 | 100 | 100 | 100 | 1.9 s | 0.439 |
+| Kannada (`/kn`) | Mobile | 84 | 100 | 100 | 100 | 1.8 s | 0.296 |
+| Privacy | Mobile | 94 | 100 | 100 | 100 | 2.1 s | 0.003 |
+| Terms | Mobile | 99 | 96 | 100 | 100 | 1.8 s | 0.008 |
+
+Main issues on the mobile home page: render-blocking CSS (about 1.2 s), 2.2 s of main-thread work, about 68 KB of unused JavaScript, low-contrast buttons and small touch targets in the Compare and Highlights sections, and layout shift on the Hindi page.
+
+These numbers describe the design deployed before the motion work. The `apple-motion-v2` branch has not been benchmarked yet.
 
 ---
 
