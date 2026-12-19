@@ -133,11 +133,10 @@
 18. [Live code metrics](#live-code-metrics)
 19. [Web performance benchmark](#web-performance-benchmark)
 20. [Quick start](#quick-start)
-21. [Configuration reference](#configuration-reference)
-22. [Testing](#testing)
-23. [Documentation index](#documentation-index)
-24. [Limitations and roadmap](#limitations-and-roadmap)
-25. [Licence](#licence)
+21. [Testing](#testing)
+22. [Documentation index](#documentation-index)
+23. [Limitations and roadmap](#limitations-and-roadmap)
+24. [Licence](#licence)
 
 ---
 
@@ -549,17 +548,22 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 
 ```mermaid
 flowchart LR
-  PR["Pull request"] --> CI["CI<br/>Worker: typecheck + tests<br/>Website: typecheck + build"]
-  PR --> SEC["Security<br/>Gitleaks, Semgrep, Trivy,<br/>npm audit"]
-  CI -- "merge to main" --> DW["Deploy Worker<br/>wrangler, after typecheck + tests"]
-  CI -- "merge to main" --> DF["Deploy website<br/>Cloudflare static assets"]
-  CI -- "merge to main" --> KB["Load knowledge base"]
+  PR["Pull request"] --> CI["CI gate<br/>Worker: typecheck + tests<br/>Website: typecheck + build"]
+  PR --> SEC["Security<br/>Gitleaks, Semgrep, Trivy, npm audit"]
+  PR --> CQ["CodeQL"]
+  PUSH["Push to main"] --> DW["Deploy Worker<br/>only when workers/api changes"]
+  PUSH --> KB["Load knowledge base<br/>only when knowledge files change"]
+  PUSH --> LM["Live code metrics"]
   MAN["Manual (workflow_dispatch)"] --> FH["Deploy website<br/>Firebase Hosting"]
   MAN --> MIG["Apply DB migrations<br/>Neon"]
-  CRON["Weekly schedule"] --> SEC
+  MAN --> DAST["DAST scan<br/>approved URLs only"]
+  SCH["Scheduled"] --> UP["Uptime monitor<br/>every 15 min"]
+  SCH --> LM
+  SCH --> SEC
+  SCH --> CQ
 ```
 
-- Pushes to `main` that touch `workers/api/**` or `frontend/**` deploy automatically; **database migrations and Firebase Hosting deploys are manual** on purpose.
+- The CI gate runs on pull requests and does not deploy anything. Pushes to `main` that touch `workers/api/**` deploy the Worker automatically. **Website deploys, database migrations and DAST scans are manual** on purpose.
 - Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY`, `SENTRY_DSN`, `EMAIL_API_KEY`) live in Cloudflare or GitHub secrets, never in the repository or the website bundle.
 - Firebase Google sign-in setup: [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md).
 
@@ -658,28 +662,6 @@ Requires Node 20+. Next.js 16 differs from older releases: read [`frontend/AGENT
 
 ---
 
-## Configuration reference
-
-![Environment](https://img.shields.io/badge/config-worker%20%7C%20Firebase%20%7C%20AI-4B5563?style=flat-square&logo=dotenv&logoColor=white)
-
-| Name | Kind | Purpose |
-|---|---|---|
-| `DATABASE_URL`, `JWT_SECRET_KEY` | secret | Required. Neon connection string; token signing key (32+ chars) |
-| `FIREBASE_PROJECT_ID` | var | Firebase project whose ID tokens the API accepts |
-| `CORS_ORIGINS` | var | Exact allowed website origins (no wildcards) |
-| `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY` | secret | Main, backup and emergency chat providers; Gemini also powers voice |
-| `TTS_PROVIDER`, `TTS_VOICE_MALE`, `TTS_VOICE_FEMALE` | var | Voice engine and doctor voices |
-| `INDIC_TTS_URL`, `INDIC_TTS_API_KEY` | var / secret | Optional self-hosted Hindi and Kannada voice |
-| `EMAIL_API_KEY`, `EMAIL_FROM`, `APP_URL` | secret / var | Verification and reset email |
-| `SENTRY_DSN` | secret | Error reporting |
-| `PSYCHOLOGIST_EMAILS` | var | Emails granted the psychologist role |
-| `AI_USER_HOURLY_CAP`, `AI_DAILY_CAP` | var | Per-user and global AI usage caps |
-| `MFA_ENC_KEY` | secret | Optional dedicated key for encrypting two-step secrets |
-
-Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker secrets with `npx wrangler secret put <NAME>`.
-
----
-
 ## Testing
 
 ![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white) ![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
@@ -735,7 +717,16 @@ Lighthouse run on the **live** site (`https://medicare-care.web.app/`) on 19 Dec
 
 Main issues on the mobile home page: render-blocking CSS (about 1.2 s), 2.2 s of main-thread work, about 68 KB of unused JavaScript, low-contrast buttons and small touch targets in the Compare and Highlights sections, and layout shift on the Hindi page.
 
-These numbers describe the design deployed before the motion work. The hero motion on `apple-motion-v2` has not been benchmarked yet.
+These numbers describe the design deployed before the motion work and the fixes below.
+
+**Changes on `readme-upgrade` (not yet deployed):**
+- Contrast: darkened low-contrast text in the compare tabs, highlight kickers, hero footnote and rotating hero word. An axe-core scan at 390px width finds no contrast or touch-target failures on the home, Hindi, Kannada, privacy or terms pages.
+- Touch targets: highlight carousel dots are now 24px tap areas.
+- Booking modal loads only when opened, which lowers blocking time on the home page.
+
+**Local Lighthouse check (simulated mobile, same settings before and after):** performance 67 → 68, total blocking time 160 ms → 120 ms. Hindi page layout shift measures 0.14 locally.
+
+**Still open:** unused JavaScript (about 320 KB), render-blocking CSS (about 2 s), and the Hindi layout shift on the live site. These need a bundle analysis and deeper changes before they can be fixed.
 
 ---
 

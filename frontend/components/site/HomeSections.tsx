@@ -117,7 +117,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
             <TextWordCarousel
               words={['your language.', 'ಕನ್ನಡ.', 'हिन्दी.', 'English.']}
               interval={2600}
-              className="pb-[0.12em] text-[#0071e3]"
+              className="pb-[0.12em] text-[#0066cc]"
             />
           </span>
         </motion.h1>
@@ -140,7 +140,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           </PillButton>
           <TextLink href="#how-it-works">See how it works</TextLink>
         </motion.div>
-        <p className="mt-4 text-[14px] text-[#6e6e73]">No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></p>
+        <p className="mt-4 text-[14px] text-[#515154]">No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></p>
       </div>
 
       <div className="mx-auto mt-12 max-w-[1240px] px-3 sm:mt-16 sm:px-5">
