@@ -728,6 +728,48 @@ export function AdminKnowledgeDashboard() {
           )}
         </div>
       )}
+
+      {activeTab === 'threats' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              ['Total scans', threatSummary?.total ?? 0],
+              ['Malicious', threatSummary?.malicious ?? 0],
+              ['Suspicious', threatSummary?.suspicious ?? 0],
+              ['Last 24 hours', threatSummary?.last_24h ?? 0],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="p-4 rounded-2xl border border-[#d2d2d7] bg-white">
+                <p className="text-[11px] font-mono uppercase text-[#6e6e73]">{label}</p>
+                <p className="mt-1 text-2xl font-black">{String(value)}</p>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-2xl border border-[#d2d2d7] bg-white overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#d2d2d7]">
+              <h2 className="text-base font-bold">Recent URL threats</h2>
+              <p className="mt-1 text-xs text-[#6e6e73]">Full URLs and private query parameters are not retained.</p>
+            </div>
+            <div className="divide-y divide-[#d2d2d7]">
+              {threatEvents.length === 0 ? (
+                <p className="p-5 text-sm text-[#6e6e73]">No threat events recorded yet.</p>
+              ) : threatEvents.map((event) => (
+                <div key={event.id} className="grid gap-3 px-5 py-4 md:grid-cols-[1fr_130px_100px_180px] md:items-center">
+                  <div>
+                    <p className="text-sm font-semibold">{event.domain || 'Unknown domain'}</p>
+                    <p className="mt-1 text-[11px] text-[#6e6e73]">{event.categories.join(', ') || 'No category'}</p>
+                  </div>
+                  <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-bold ${event.status === 'malicious' ? 'bg-red-100 text-red-700' : event.status === 'suspicious' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{event.status}</span>
+                  <span className="text-xs font-mono">Risk {event.risk_score}</span>
+                  <div className="text-xs text-[#6e6e73]">
+                    <p>{new Date(event.created_at).toLocaleString()}</p>
+                    <p>{event.scan_status} · {event.external_scans.join(', ') || 'local checks only'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

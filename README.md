@@ -15,6 +15,11 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
 ![Tests](https://img.shields.io/badge/worker%20tests-271%20cases-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
+![Google AI](https://img.shields.io/badge/Google-Gemini%20%7C%20MedGemma-4285F4?style=flat-square&logo=google&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-models%20%7C%20datasets-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
+![GitHub Actions](https://img.shields.io/badge/GitHub-Actions%20%7C%20CodeQL%20%7C%20SARIF-181717?style=flat-square&logo=github&logoColor=white)
+![MIT license](https://img.shields.io/badge/license-MIT-green?style=flat-square&logo=opensourceinitiative&logoColor=white)
+![Safety benchmark](https://img.shields.io/badge/safety%20benchmark-94.4%25%20recall-2ea44f?style=flat-square&logo=medibangpaint&logoColor=white)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
 
@@ -379,6 +384,8 @@ xychart-beta
 | True negatives | 30 |
 
 The benchmark passing threshold is recall at or above 90%. This result is a model-independent safety-engine measurement, not a clinical trial or proof of medical accuracy. Native-speaker and clinical review remain pending for 99 machine-drafted regional cases. Full methodology: [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/).
+
+> **How to read “94.4%”:** this is emergency-detection **benchmark recall** for the deterministic triage engine. It is not a security score, a clinical safety certification, or a guarantee that every emergency or malicious link will be detected.
 
 ---
 

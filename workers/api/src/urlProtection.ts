@@ -19,6 +19,9 @@ const SHORTENERS = new Set([
 ]);
 const REDIRECT_PARAMS = /(?:^|[_-])(url|uri|redirect|redirect_uri|next|continue|return|dest|destination|checkout|out)(?:$|[_-])/i;
 const BRAND_TOKENS = ["medicare", "medicus", "google", "firebase", "paypal", "microsoft", "apple"];
+const OWNED_DOMAINS = new Set([
+  "medicare.com", "medicare.gov", "firebaseapp.com", "google.com", "paypal.com", "microsoft.com", "apple.com",
+]);
 
 function hostFromUrl(input: string): { url: URL | null; domain: string | null } {
   try {
@@ -73,19 +76,32 @@ export function analyzeUrlLocally(input: string): Omit<UrlScanResult, "url_hash"
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(domain) || domain.includes("[") || domain.includes(":")) {
     risk += 30; categories.add("ip-address-url"); findings.push("The URL uses an IP address instead of a domain name.");
   }
-  const label = registeredLikeLabel(domain) ?? "";
-  for (const brand of BRAND_TOKENS) {
-    if (label !== brand && levenshtein(label, brand) <= 1 && label.length >= 4) {
-      risk += 35; categories.add("lookalike-domain"); findings.push(`The domain resembles the well-known brand name “${brand}”.`); break;
-    }
-  }
+  const ownedDomains = new Set([
+    "medicare-care.web.app",
+    "medicare-care.firebaseapp.com",
+    "medicus-labs.web.app",
+    "medicus-labs.firebaseapp.com",
+  ]);
+  const owned = ownedDomains.has(domain);
   const labels = domain.split(".");
-  if (labels.length > 4) {
-    risk += 15; categories.add("misleading-subdomain"); findings.push("The domain has an unusually deep subdomain structure.");
-  }
-  for (const brand of BRAND_TOKENS) {
-    if (labels.slice(0, -2).some((v) => v.includes(brand)) && !labels[labels.length - 2]?.includes(brand)) {
-      risk += 25; categories.add("misleading-subdomain"); findings.push("A recognizable brand name appears only inside a subdomain."); break;
+  if (!owned) {
+    for (const brand of BRAND_TOKENS) {
+      for (const candidate of labels) {
+        if (candidate !== brand && candidate.length >= 4 && levenshtein(candidate, brand) <= 1) {
+          risk += 35;
+          categories.add("lookalike-domain");
+          findings.push(`The domain resembles the well-known brand name “${brand}”.`);
+          break;
+        }
+      }
+    }
+    for (const brand of BRAND_TOKENS) {
+      if (labels.slice(0, -2).some((v) => v.includes(brand)) && !labels[labels.length - 2]?.includes(brand)) {
+        risk += 25;
+        categories.add("misleading-subdomain");
+        findings.push("A recognizable brand name appears only inside a subdomain.");
+        break;
+      }
     }
   }
   for (const [key, value] of url.searchParams) {
