@@ -397,6 +397,10 @@
 .word { display: inline-block; opacity: 0; transform: translateY(.4em); filter: blur(6px); transition: opacity .8s cubic-bezier(.16,1,.3,1) var(--d), transform .8s cubic-bezier(.16,1,.3,1) var(--d), filter .8s cubic-bezier(.16,1,.3,1) var(--d); }
 [data-in='true'] > .word { opacity: 1; transform: none; filter: none; }
 @media (prefers-reduced-motion: reduce) { .word { opacity: 1; transform: none; filter: none; transition: none; } }
+/* Slow ambient glow behind the hero headline. Transform only, so it stays on the GPU. */
+.hero-ambient { animation: hero-ambient 14s ease-in-out infinite alternate; }
+@keyframes hero-ambient { from { transform: translate3d(-4%, 0, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .hero-ambient { animation: none; } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
