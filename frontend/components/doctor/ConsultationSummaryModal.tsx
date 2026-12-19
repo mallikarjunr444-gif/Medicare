@@ -331,7 +331,7 @@ export function ConsultationSummaryModal({
                   id="consultation-summary-title"
                   className="truncate text-base font-semibold tracking-tight sm:text-lg"
                 >
-                  {summary.psychReport ? 'Psychological Consultation Report' : 'Clinical Consultation Summary'}
+                  {reportTitle(summary)}
                 </h2>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-clinic-muted">
                   <span className="inline-flex items-center gap-1">
