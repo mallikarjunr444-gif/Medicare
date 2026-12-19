@@ -21,6 +21,8 @@ Caveat: the probe texts and expected labels were written by the project author a
 | Worker tests | 315 passed, 30 failed, 1 skipped (3 of 24 files fail) |
 | Emergency benchmark (`research/`) | Not run. `test/benchmark.test.ts` imports `evaluateLegacy`, which no longer exists. The published figures cannot be re-checked from `main`. |
 | npm audit, production deps | Frontend: 5 high, 1 moderate, 0 critical. Worker: 3 high, 0 critical. |
+| Secret scan (detect-secrets, 760 tracked files) | 62 non-cache hits, all reviewed as dev defaults or variable names. No real provider keys found in sampled hits. Heuristic scanner; medium confidence. |
+| Python dependency audit | Not completed. Requirements use >= ranges and fail to resolve here. |
 | Accessibility (axe-core, 390px) | No contrast or target-size failures on home, /hi, /kn, /privacy, /terms. |
 | Lighthouse, live site | Mobile home 77 (LCP 3.6 s, CLS 0.14). Hindi mobile CLS 0.44. |
 | Lighthouse, local build | Mobile 67 → 68 after the booking-modal change. Unused JS about 321 KB. |
