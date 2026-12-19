@@ -72,6 +72,7 @@ def metrics() -> tuple[list[tuple[str, int, int]], int, int]:
     return rows, total_files, total_lines
 
 
+<<<<<<< HEAD
 def repository_metrics() -> tuple[int, int, int, int, int, int]:
     code_suffixes = {
         ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".java", ".go", ".rs",
@@ -123,10 +124,33 @@ def make_svg(text_files: int, text_lines: int, code_files: int, code_lines: int,
       .live {{ fill: #166534; font: 700 13px system-ui, sans-serif; }}
       .label {{ fill: #475569; font: 650 15px system-ui, sans-serif; }}
       .value {{ fill: #0f172a; font: 800 16px ui-monospace, monospace; }}
+=======
+def make_svg(rows: list[tuple[str, int, int]], total_files: int, total_lines: int) -> str:
+    labels = ("Frontend", "Worker", "Tests", "Migrations", "Scripts")
+    values = [f"{f} files · {lines:,} lines" for _, f, lines in rows]
+    parts = []
+    y = 96
+    for label, value in zip(labels, values):
+        parts.append(f'<text x="34" y="{y}" class="label">{html.escape(label)}</text>')
+        parts.append(f'<text x="240" y="{y}" class="value">{html.escape(value)}</text>')
+        y += 34
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-label="MediCare live code metrics">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#12372f"/>
+    </linearGradient>
+    <style>
+      .title {{ fill: #fff; font: 700 22px system-ui, sans-serif; }}
+      .live {{ fill: #5eead4; font: 700 13px system-ui, sans-serif; }}
+      .label {{ fill: #94a3b8; font: 600 15px system-ui, sans-serif; }}
+      .value {{ fill: #e2e8f0; font: 700 15px ui-monospace, monospace; }}
+>>>>>>> origin/main
       .dot {{ animation: pulse 1s ease-in-out infinite; }}
       @keyframes pulse {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: .25; }} }}
     </style>
   </defs>
+<<<<<<< HEAD
   <rect x="1" y="1" width="758" height="328" rx="18" fill="#ffffff" stroke="#dbe3ea" filter="url(#shadow)"/>
   <circle class="dot" cx="34" cy="42" r="7" fill="#16a34a"/>
   <text x="50" y="47" class="live">LIVE · TRACKED REPOSITORY TEXT</text>
@@ -142,20 +166,38 @@ def make_svg(text_files: int, text_lines: int, code_files: int, code_lines: int,
   <text x="510" y="228" class="value">{remaining_files:,} files · {remaining_lines:,} lines</text>
   <text x="34" y="278" class="live">Refresh: Git push · every 15 minutes · local 1-second watcher</text>
   <text x="34" y="304" class="label">Generated dependencies and build output excluded</text>
+=======
+  <rect width="720" height="300" rx="18" fill="url(#bg)"/>
+  <circle class="dot" cx="34" cy="42" r="7" fill="#5eead4"/>
+  <text x="50" y="47" class="live">LIVE · TRACKED SOURCE</text>
+  <text x="34" y="78" class="title">MediCare code metrics</text>
+  <text x="520" y="78" class="title">{total_files:,} files</text>
+  <text x="520" y="102" class="value">{total_lines:,} lines</text>
+  {''.join(parts)}
+  <text x="34" y="276" class="live">Counts refresh on push · schedule · local 1-second watcher</text>
+>>>>>>> origin/main
 </svg>
 '''
 
 
+<<<<<<< HEAD
 def update_readme(text_files: int, text_lines: int, code_files: int, code_lines: int, json_files: int, json_lines: int) -> None:
     text = README.read_text("utf-8")
     start_marker = "<!-- LIVE_METRICS_START -->"
     end_marker = "<!-- LIVE_METRICS_END -->"
     remaining_files = text_files - code_files - json_files
     remaining_lines = text_lines - code_lines - json_lines
+=======
+def update_readme(rows: list[tuple[str, int, int]], total_files: int, total_lines: int) -> None:
+    text = README.read_text("utf-8")
+    start_marker = "<!-- LIVE_METRICS_START -->"
+    end_marker = "<!-- LIVE_METRICS_END -->"
+>>>>>>> origin/main
 
     table = f'''{start_marker}
 ![Live code metrics](assets/medicare-live-metrics.svg)
 
+<<<<<<< HEAD
 The repository-wide count covers tracked UTF-8 text files, including source, JSON datasets/configuration, Markdown, YAML, SQL, shell, and other text. Generated dependencies and build output are excluded.
 
 | Repository category | Files | Physical lines |
@@ -166,6 +208,20 @@ The repository-wide count covers tracked UTF-8 text files, including source, JSO
 | Markdown, YAML, SQL and other text | {remaining_files:,} | {remaining_lines:,} |
 
 > **Metric scope:** physical line counts include whitespace and comments. Binary files, generated dependencies, `.next`, `node_modules`, build output, coverage, and cache directories are excluded. The card refreshes on Git push, every 15 minutes in GitHub Actions, and every second from the local watcher.
+=======
+Metrics below count tracked application source and test files only. Generated dependencies, build output, uploads, datasets, reports, and the earlier self-hosted stack are excluded.
+
+| Scope | Files | Physical lines |
+|---|---:|---:|
+| Frontend source (`app`, `components`, `lib`, `store`, `hooks`, `types`) | {rows[0][1]:,} | {rows[0][2]:,} |
+| Worker source (`workers/api/src`) | {rows[1][1]:,} | {rows[1][2]:,} |
+| Worker test files (`workers/api/test/*.test.ts`) | {rows[2][1]:,} | {rows[2][2]:,} |
+| SQL migrations (`workers/api/migrations`) | {rows[3][1]:,} | {rows[3][2]:,} |
+| Live helper scripts (`scripts`) | {rows[4][1]:,} | {rows[4][2]:,} |
+| **Live application scope total** | **{total_files:,}** | **{total_lines:,}** |
+
+> **Metric scope:** physical line counts include whitespace and comments. Test declarations are reported separately in the Testing section. The metrics refresh on every push and on a scheduled run.
+>>>>>>> origin/main
 {end_marker}'''
 
     if start_marker in text and end_marker in text:
@@ -185,12 +241,21 @@ The repository-wide count covers tracked UTF-8 text files, including source, JSO
     README.write_text(text, "utf-8")
 
 
+<<<<<<< HEAD
 def update() -> tuple[int, int, int, int, int, int]:
     text_files, text_lines, code_files, code_lines, json_files, json_lines = repository_metrics()
     SVG.parent.mkdir(parents=True, exist_ok=True)
     SVG.write_text(make_svg(text_files, text_lines, code_files, code_lines, json_files, json_lines), "utf-8")
     update_readme(text_files, text_lines, code_files, code_lines, json_files, json_lines)
     return text_files, text_lines, code_files, code_lines, json_files, json_lines
+=======
+def update() -> tuple[list[tuple[str, int, int]], int, int]:
+    rows, total_files, total_lines = metrics()
+    SVG.parent.mkdir(parents=True, exist_ok=True)
+    SVG.write_text(make_svg(rows, total_files, total_lines), "utf-8")
+    update_readme(rows, total_files, total_lines)
+    return rows, total_files, total_lines
+>>>>>>> origin/main
 
 
 def main() -> None:
@@ -205,8 +270,13 @@ def main() -> None:
     print("Watching tracked live source; refreshing every second. Press Ctrl+C to stop.")
     while True:
         try:
+<<<<<<< HEAD
             text_files, text_lines, code_files, code_lines, json_files, json_lines = update()
             print(f"{time.strftime('%H:%M:%S')} · {text_files} files · {text_lines:,} lines", end="\r", flush=True)
+=======
+            rows, files, lines = update()
+            print(f"{time.strftime('%H:%M:%S')} · {files} files · {lines:,} lines", end="\r", flush=True)
+>>>>>>> origin/main
         except Exception as exc:
             print(f"\nMetric update error: {exc}", flush=True)
         time.sleep(1)
