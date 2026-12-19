@@ -30,9 +30,14 @@ interface ConsultationSummaryModalProps {
 
 /* ── plain-text / print builders ───────────────────────────── */
 
+/** The AI assistant is shown by name only. It holds no medical degree, so "M.D." is never printed. */
+function assistantName(s: ConsultationSummaryData): string {
+  return s.doctorName.replace(/,\s*M\.?D\.?\s*$/i, '').trim()
+}
+
 function buildSummaryText(s: ConsultationSummaryData): string {
   if (s.psychReport) {
-    return `MEDICUS CARE — ${s.doctorName.toUpperCase()}
+    return `MEDICUS CARE — ${assistantName(s).toUpperCase()}
 Record ID: #${s.id.slice(0, 8).toUpperCase()} | Date: ${s.consultationDate} | Language: ${s.languageLabel} | Duration: ${s.durationFormatted}
 
 ${psychReportText(s.psychReport)}
@@ -42,7 +47,7 @@ ${psychReportText(s.psychReport)}
 =====================================================
 Record ID: #${s.id.slice(0, 8).toUpperCase()}
 Date: ${s.consultationDate}
-Consulting AI Assistant: ${s.doctorName}
+AI assistant: ${assistantName(s)} (AI-generated, not a licensed clinician)
 Language: ${s.languageLabel}
 Duration: ${s.durationFormatted}
 Clinical Assessment: Level ${s.triageLevel} — ${s.triageTitle}
@@ -63,6 +68,9 @@ ${s.recommendedNextSteps.map((x) => `[ ] ${x}`).join('\n')}
 
 HUMAN DOCTOR REFERRAL:
 ${s.referralRecommendation}
+
+CLINICIAN REVIEW:
+Reviewed by: ______________________   Qualification / Reg. no.: ______________   Date: __________
 
 DISCLAIMER:
 ${s.disclaimer}
@@ -134,7 +142,7 @@ function buildPrintHtml(s: ConsultationSummaryData): string {
     <div class="meta">MediCare · Record #${e(s.id.slice(0, 8).toUpperCase())} · ${e(s.consultationDate)}</div>
   </div>
   <div class="grid">
-    <div><b>AI Doctor</b>${e(s.doctorName)}</div>
+    <div><b>AI assistant</b>${e(assistantName(s))}</div>
     <div><b>Language</b>${e(s.languageLabel)}</div>
     <div><b>Duration</b>${e(s.durationFormatted)}</div>
     <div><b>Clinical assessment</b>Level ${s.triageLevel} — ${e(s.triageTitle)}</div>
@@ -147,6 +155,7 @@ function buildPrintHtml(s: ConsultationSummaryData): string {
   <ul>${s.recommendedNextSteps.map((x) => `<li>${e(x)}</li>`).join('')}</ul>
   <h2>Human doctor referral</h2>
   <p>${e(s.referralRecommendation)}</p>
+  <div class="sign">Clinician review: ______________________ &nbsp; Qualification / Reg. no.: ______________ &nbsp; Date: __________</div>
   `}
   <div class="disclaimer"><b>Medical AI disclaimer:</b> ${e(s.disclaimer)}</div>
 </body></html>`
@@ -259,7 +268,7 @@ export function ConsultationSummaryModal({
 
   const metaItems: { icon: LucideIcon; label: string; value: string; accent?: boolean }[] = [
     { icon: Calendar, label: 'Date', value: summary.consultationDate },
-    { icon: Stethoscope, label: 'AI doctor', value: summary.doctorName, accent: true },
+    { icon: Stethoscope, label: 'AI assistant', value: assistantName(summary), accent: true },
     { icon: Languages, label: 'Language', value: summary.languageLabel },
     { icon: Clock, label: 'Duration', value: summary.durationFormatted },
   ]
@@ -278,11 +287,11 @@ export function ConsultationSummaryModal({
         className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_-24px_rgba(6,25,20,.55)] ring-1 ring-black/5 animate-fade-up"
       >
         {/* Letterhead header */}
-        <header className="relative shrink-0 bg-gradient-to-r from-clinic-ink via-[#0058b0] to-clinic-teal-deep px-5 py-4 text-white sm:px-6">
+        <header className="relative shrink-0 border-b border-clinic-hairline bg-white px-5 py-4 text-clinic-ink sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-                <FileText size={20} className="text-clinic-mist" aria-hidden="true" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-clinic-mist/60 ring-1 ring-clinic-hairline">
+                <FileText size={20} className="text-clinic-teal" aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <h2
@@ -291,11 +300,11 @@ export function ConsultationSummaryModal({
                 >
                   {summary.psychReport ? 'Psychological Consultation Report' : 'Clinical Consultation Summary'}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-white/70">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-clinic-muted">
                   <span className="inline-flex items-center gap-1">
                     <ShieldCheck size={12} aria-hidden="true" /> AI-assisted record
                   </span>
-                  <span className="inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] tracking-wide text-white/85">
+                  <span className="inline-flex items-center rounded-full bg-clinic-porcelain px-2 py-0.5 font-mono text-[10px] tracking-wide text-clinic-ink">
                     #{recordId}
                   </span>
                 </div>
@@ -378,7 +387,7 @@ export function ConsultationSummaryModal({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-clinic-muted">Reported symptoms</span>
                 <span className="rounded-full bg-clinic-mist/60 px-2 py-0.5 text-[10px] font-semibold text-clinic-teal">
-                  {summary.patientReportedSymptoms.length} extracts
+                  {summary.patientReportedSymptoms.length} recorded
                 </span>
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -439,6 +448,12 @@ export function ConsultationSummaryModal({
             </>
           )}
 
+          {/* Clinician review sign-off */}
+          <div className="rounded-xl border border-dashed border-clinic-hairline bg-white p-3.5 text-[11px] text-clinic-muted">
+            <span className="font-semibold text-clinic-ink">Clinician review: </span>
+            Reviewed by __________________ &nbsp; Qualification / Reg. no. __________________ &nbsp; Date ________
+          </div>
+
           {/* Regulatory disclaimer */}
           <div className="flex items-start gap-2.5 rounded-xl border border-clinic-hairline bg-clinic-porcelain p-3.5 text-[11px] leading-5 text-clinic-muted">
             <ShieldCheck size={14} className="mt-0.5 shrink-0 text-clinic-muted" aria-hidden="true" />
@@ -494,7 +509,7 @@ function HeaderAction({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-clinic-muted transition-colors hover:bg-clinic-porcelain hover:text-clinic-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal/40"
     >
       {children}
     </button>
