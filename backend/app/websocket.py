@@ -970,6 +970,17 @@ class ConnectionManager:
                         logger.info("PubMed lookup skipped (%s); answering without it", type(exc).__name__)
                 if web_references:
                     system_prompt = (system_prompt or "") + format_references(web_references)
+                elif retrieval_query:
+                    # Neither the local knowledge base nor PubMed returned a result.
+                    # Add an explicit instruction so the model does not hallucinate sources.
+                    system_prompt = (system_prompt or "") + (
+                        "\n\nKnowledge-base note: No verified reference was found for this question "
+                        "in the approved local index or PubMed. If you cannot answer from established "
+                        "medical knowledge you are confident about, say clearly: "
+                        "'I don't have sufficient verified information to answer that accurately. "
+                        "Please consult a licensed healthcare professional for guidance on this topic.' "
+                        "Do not invent citations, drug names, dosages, or clinical facts."
+                    )
 
             # Keep the selected-language instruction last so English reference
             # excerpts cannot override the user's current language choice.
