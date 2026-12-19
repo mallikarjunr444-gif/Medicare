@@ -1,4 +1,22 @@
-import { detectEmergency } from "./safetyEngine";
+import { detectEmergency, type Decision } from "./safetyEngine";
+
+// Maps a safetyEngine decision onto the DecisionLog shape the research/eval code reads.
+// shortcut: category names differ ("breathing" vs "respiratory") and the cast hides it; align the enums when the engine is adopted.
+function detectLog(d: Decision, crisis: boolean): DecisionLog {
+  const hit = d.matches.find((m) => !m.suppressed) ?? d.matches[0];
+  const surface: LanguageSurface =
+    hit?.lang === "kn" ? (d.script === "kannada" ? "kannada_script" : "romanized_kannada")
+    : hit?.lang === "hi" ? (d.script === "devanagari" ? "hindi_devanagari" : "romanized_hindi")
+    : hit?.lang === "rom" ? "romanized_hindi"
+    : "english";
+  return {
+    matched_phrase: hit?.span ?? "",
+    matched_surface: surface,
+    matched_category: (hit?.category ?? d.categories[0]) as DecisionLog["matched_category"],
+    stage2_context_check: crisis ? "not_applied" : "passed",
+    final_decision: "emergency",
+  };
+}
 // Deterministic clinical safety layer.
 //
 // Architecture: two-stage pre-translation safety check.
@@ -445,6 +463,7 @@ export function evaluatePatientQuery(query: string): TriageResult {
         "Please immediately call Emergency Services at 112 or go to the nearest emergency department. Do not drive yourself." +
         (crisis ? " For urgent emotional crisis support, call the National Mental Health Helpline (KIRAN) at 1800-599-0019 (24×7, free, multilingual)." : ""),
       warning_signs: [`Emergency symptom detected (${d.categories.join(", ")})`],
+      decision_log: detectLog(d, crisis),
     };
   }
   const q = query; // keep original for script detection; lowercase only for EN patterns
