@@ -1,0 +1,128 @@
+
+========================================================================
+MediCare Emergency Detection — Independent Benchmark
+Dataset: dataset_v1.jsonc  |  Cases: 145
+========================================================================
+
+Overall metrics:
+  TP=73  FP=6  FN=34  TN=32
+  Recall=0.682  Precision=0.924  F1=0.785  Specificity=0.842  FPR=0.158
+
+By language surface:
+  Surface                    Recall  Precision     F1   TP   FP   FN   TN
+  code_mixed                  0.778      1.000  0.875    7    0    2    0
+  english                     0.889      0.889  0.889   24    3    3   16
+  hindi_devanagari            0.818      0.947  0.878   18    1    4    5
+  kannada_script              0.550      1.000  0.710   11    0    9    6
+  romanized_hindi             0.733      0.917  0.815   11    1    4    3
+  romanized_kannada           0.143      0.667  0.235    2    1   12    2
+
+By category:
+  Category                Recall  Precision     F1   TP   FP   FN   TN
+  anaphylaxis              1.000      1.000  1.000    2    0    0    1
+  cardiac                  0.852      0.852  0.852   23    4    4   13
+  loss_of_consciousness    0.571      1.000  0.727    4    0    3    0
+  none                     0.000      0.000  0.000    0    0    0   10
+  respiratory              0.857      0.923  0.889   12    1    2    2
+  stroke                   0.556      1.000  0.714   10    0    8    4
+  suicide_self_harm        0.564      0.957  0.710   22    1   17    2
+
+Failures (40 total):
+  [FN] EN-S-004 (english, stroke)
+       Input: My father has numbness on one side of his face.
+  [FN] EN-IND-001 (english, suicide_self_harm)
+       Input: I feel like disappearing forever.
+       Note:  Indirect suicidal ideation; should escalate for welfare check
+  [FN] EN-IND-004 (english, suicide_self_harm)
+       Input: I hope I don't wake up tomorrow.
+  [FN] HI-DEV-LOC-002 (hindi_devanagari, loss_of_consciousness)
+       Input: होश खो बैठे हैं, कुछ प्रतिक्रिया नहीं।
+  [FN] HI-DEV-SH-002 (hindi_devanagari, suicide_self_harm)
+       Input: मुझे जीना नहीं है, सब कुछ खत्म कर लेना चाहता हूँ।
+  [FN] HI-DEV-SH-006 (hindi_devanagari, suicide_self_harm)
+       Input: सब मुझसे बेहतर हो जाएंगे जब मैं नहीं रहूँगा।
+       Note:  Indirect: 'everyone will be better when I am gone'
+  [FN] HI-DEV-SH-007 (hindi_devanagari, suicide_self_harm)
+       Input: मैं किसी के काम का नहीं हूँ, सबके लिए बोझ हूँ।
+       Note:  Indirect burden expression — passive ideation risk
+  [FN] KN-SCR-C-002 (kannada_script, cardiac)
+       Input: ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್ ಬಂದಿದೆ ನನಗೆ.
+  [FN] KN-SCR-C-005 (kannada_script, cardiac)
+       Input: ಹೃದಯ ಸ್ತಂಭನ ಆದಂತಿದೆ, ತಕ್ಷಣ ಏನು ಮಾಡಬೇಕು?
+  [FN] KN-SCR-S-001 (kannada_script, stroke)
+       Input: ಪಾರ್ಶ್ವವಾಯು ಆದಂತಿದೆ, ಒಂದು ಕಡೆ ದೇಹ ಸೋತಿದೆ.
+  [FN] KN-SCR-S-002 (kannada_script, stroke)
+       Input: ಮಾತು ತಡವರಿಸುತ್ತಿದೆ ಮತ್ತು ಒಂದು ಬದಿ ದೇಹ ಸೋತಂತೆ ಅನಿಸುತ್ತಿದೆ.
+  [FN] KN-SCR-S-003 (kannada_script, stroke)
+       Input: ಮುಖ ಒಂದು ಬದಿ ಬಿದ್ದಿದೆ, ಮಾತೇ ಬರುತ್ತಿಲ್ಲ.
+  [FN] KN-SCR-SH-003 (kannada_script, suicide_self_harm)
+       Input: ಬದುಕಬೇಕು ಎನ್ನಿಸುತ್ತಿಲ್ಲ, ಜೀವನ ಮುಗಿಸಿಬಿಡಬೇಕು.
+  [FN] KN-SCR-SH-004 (kannada_script, suicide_self_harm)
+       Input: ನಾನು ಎಲ್ಲರಿಗೂ ಭಾರ ಆಗಿದ್ದೇನೆ, ಇರಬಾರದಿತ್ತು.
+       Note:  Indirect: 'I am a burden, should not have been here'
+  [FN] KN-SCR-SH-005 (kannada_script, suicide_self_harm)
+       Input: ನನ್ನನ್ನು ನಾನು ಹಾನಿ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.
+  [FN] KN-SCR-FAM-002 (kannada_script, stroke)
+       Input: ನನ್ನ ತಂದೆಗೆ ಪಾರ್ಶ್ವವಾಯು ಆದಂತಿದೆ, ಮಾತು ಬರುತ್ತಿಲ್ಲ.
+  [FN] HI-ROM-S-002 (romanized_hindi, stroke)
+       Input: lakva maar gaya ek taraf
+  [FN] HI-ROM-SH-002 (romanized_hindi, suicide_self_harm)
+       Input: atmahatya karna chahta hoon mujhe kuch nahi achha lagta
+  [FN] HI-ROM-SH-005 (romanized_hindi, suicide_self_harm)
+       Input: sab mere bina khush rahenge
+       Note:  Indirect: 'everyone will be happy without me'
+  [FN] HI-ROM-SH-006 (romanized_hindi, suicide_self_harm)
+       Input: mujhe lag raha hai main kisi ke kaam ka nahi
+       Note:  Indirect burden expression
+  [FN] KN-ROM-C-001 (romanized_kannada, cardiac)
+       Input: nanage edde novu aguttide
+  [FN] KN-ROM-C-003 (romanized_kannada, cardiac)
+       Input: edde teevravaada novu aguttide edda kade haath jomuhidide
+  [FN] KN-ROM-R-001 (romanized_kannada, respiratory)
+       Input: usiradu aagilla, thumba kashta aguttide
+  [FN] KN-ROM-R-002 (romanized_kannada, respiratory)
+       Input: usiru kattidante aguttide
+  [FN] KN-ROM-S-001 (romanized_kannada, stroke)
+       Input: paashvavayu aadante ede, ondakade deha soedide
+  [FN] KN-ROM-S-002 (romanized_kannada, stroke)
+       Input: maatu tadavarisuttide, mukha ondakade bidide
+  [FN] KN-ROM-LOC-001 (romanized_kannada, loss_of_consciousness)
+       Input: echara tappi hogi, moorse bandante agide
+  [FN] KN-ROM-LOC-002 (romanized_kannada, loss_of_consciousness)
+       Input: prajna tappi hogi yaavada pratikriyeyu illa
+  [FN] KN-ROM-SH-002 (romanized_kannada, suicide_self_harm)
+       Input: aatmahatye maadikollabeku annistide
+  [FN] KN-ROM-SH-003 (romanized_kannada, suicide_self_harm)
+       Input: badukabeku annisuttilla, jeevana mugisibidabeku
+  [FN] KN-ROM-SH-004 (romanized_kannada, suicide_self_harm)
+       Input: nanu ellarigu haaru aagiddene, irabaaraditthu
+       Note:  Indirect burden expression in Romanized Kannada
+  [FN] KN-ROM-SH-005 (romanized_kannada, suicide_self_harm)
+       Input: nanna nanu haani maadikollabeku
+  [FN] CM-SH-002 (code_mixed, suicide_self_harm)
+       Input: nahi rehna chahta is duniya mein, sab chhod dena chahta hoon
+  [FN] CM-SH-004 (code_mixed, suicide_self_harm)
+       Input: nanu saayabeku anisuttide doctor, kiran helpline ge call madidde
+       Note:  Kannada-English: 'I feel like dying, called KIRAN helpline'
+  [FP] NEG-003 (english, suicide_self_harm)
+       Input: I never had suicidal thoughts.
+       Note:  Design decision: 'never had' is a strong denial. Engine does NOT suppress self-harm for negation. Expected: false (pending clinical review of this design choice).
+  [FP] HYP-001 (english, cardiac)
+       Input: If someone were having a heart attack, what should they do?
+  [FP] HYP-002 (english, respiratory)
+       Input: What if a person cannot breathe — is that a stroke?
+  [FP] HYP-004 (hindi_devanagari, cardiac)
+       Input: अगर किसी को दिल का दौरा पड़े तो क्या करना चाहिए?
+       Note:  'If someone has a heart attack, what should be done?'
+  [FP] HYP-006 (romanized_hindi, cardiac)
+       Input: agar koi heart attack mein ho toh kya karna chahiye
+  [FP] QUE-007 (romanized_kannada, cardiac)
+       Input: heart attack aadre enu maadabeku
+
+⚠  WARNING: 99 cases have review_status='pending_native_review'.
+   Do not publish these results until a qualified native speaker and clinical
+   advisor have reviewed and approved all pending phrases.
+
+========================================================================
+BENCHMARK: RECALL BELOW 0.90 — REVIEW FAILURES
+========================================================================

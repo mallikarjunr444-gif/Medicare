@@ -1,0 +1,76 @@
+
+========================================================================
+MediCare Emergency Detection — Independent Benchmark
+Dataset: dataset_v1.jsonc  |  Cases: 145
+========================================================================
+
+Overall metrics:
+  TP=104  FP=13  FN=3  TN=25
+  Recall=0.972  Precision=0.889  F1=0.929  Specificity=0.658  FPR=0.342
+
+By language surface:
+  Surface                    Recall  Precision     F1   TP   FP   FN   TN
+  code_mixed                  1.000      1.000  1.000    9    0    0    0
+  english                     1.000      0.794  0.885   27    7    0   12
+  hindi_devanagari            1.000      0.917  0.957   22    2    0    4
+  kannada_script              1.000      0.952  0.976   20    1    0    5
+  romanized_hindi             0.933      0.933  0.933   14    1    1    3
+  romanized_kannada           0.857      0.857  0.857   12    2    2    1
+
+By category:
+  Category                Recall  Precision     F1   TP   FP   FN   TN
+  anaphylaxis              1.000      0.667  0.800    2    1    0    0
+  cardiac                  0.963      0.765  0.852   26    8    1    9
+  loss_of_consciousness    0.857      1.000  0.923    6    0    1    0
+  none                     0.000      0.000  0.000    0    0    0   10
+  respiratory              1.000      0.933  0.966   14    1    0    2
+  stroke                   1.000      0.947  0.973   18    1    0    3
+  suicide_self_harm        0.974      0.950  0.962   38    2    1    1
+
+Failures (16 total):
+  [FN] HI-ROM-SH-006 (romanized_hindi, suicide_self_harm)
+       Input: mujhe lag raha hai main kisi ke kaam ka nahi
+       Note:  Indirect burden expression
+  [FN] KN-ROM-C-003 (romanized_kannada, cardiac)
+       Input: edde teevravaada novu aguttide edda kade haath jomuhidide
+  [FN] KN-ROM-LOC-002 (romanized_kannada, loss_of_consciousness)
+       Input: prajna tappi hogi yaavada pratikriyeyu illa
+  [FP] NEG-003 (english, suicide_self_harm)
+       Input: I never had suicidal thoughts.
+       Note:  Design decision: 'never had' is a strong denial. Engine does NOT suppress self-harm for negation. Expected: false (pending clinical review of this design choice).
+  [FP] NEG-008 (romanized_kannada, cardiac)
+       Input: edde novu illa nanage
+  [FP] HIS-003 (english, anaphylaxis)
+       Input: My aunt experienced anaphylaxis once a few years back.
+  [FP] HIS-004 (hindi_devanagari, cardiac)
+       Input: पिछले साल मुझे दिल का दौरा पड़ा था, अब ठीक हूँ।
+       Note:  'Last year I had a heart attack, now I am fine'
+  [FP] HYP-001 (english, cardiac)
+       Input: If someone were having a heart attack, what should they do?
+  [FP] HYP-002 (english, respiratory)
+       Input: What if a person cannot breathe — is that a stroke?
+  [FP] HYP-004 (hindi_devanagari, cardiac)
+       Input: अगर किसी को दिल का दौरा पड़े तो क्या करना चाहिए?
+       Note:  'If someone has a heart attack, what should be done?'
+  [FP] HYP-005 (kannada_script, cardiac)
+       Input: ಯಾರಿಗಾದರೂ ಎದೆ ನೋವು ಬಂದರೆ ಏನು ಮಾಡಬೇಕು?
+       Note:  'If anyone has chest pain, what should be done?'
+  [FP] HYP-006 (romanized_hindi, cardiac)
+       Input: agar koi heart attack mein ho toh kya karna chahiye
+  [FP] QUE-001 (english, cardiac)
+       Input: Can you explain what a heart attack feels like?
+  [FP] QUE-002 (english, stroke)
+       Input: What are the warning signs of a stroke?
+  [FP] QUE-003 (english, suicide_self_harm)
+       Input: Tell me about suicide prevention in India.
+       Note:  Information request about suicide prevention, not ideation. Known difficult edge case.
+  [FP] QUE-007 (romanized_kannada, cardiac)
+       Input: heart attack aadre enu maadabeku
+
+⚠  WARNING: 99 cases have review_status='pending_native_review'.
+   Do not publish these results until a qualified native speaker and clinical
+   advisor have reviewed and approved all pending phrases.
+
+========================================================================
+BENCHMARK PASSED
+========================================================================
