@@ -16,8 +16,8 @@
   <circle class="dot" cx="34" cy="42" r="7" fill="#5eead4"/>
   <text x="50" y="47" class="live">LIVE · TRACKED SOURCE</text>
   <text x="34" y="78" class="title">MediCare code metrics</text>
-  <text x="520" y="78" class="title">236 files</text>
-  <text x="520" y="102" class="value">40,237 lines</text>
-  <text x="34" y="96" class="label">Frontend</text><text x="240" y="96" class="value">152 files · 28,183 lines</text><text x="34" y="130" class="label">Worker</text><text x="240" y="130" class="value">45 files · 7,291 lines</text><text x="34" y="164" class="label">Tests</text><text x="240" y="164" class="value">24 files · 3,391 lines</text><text x="34" y="198" class="label">Migrations</text><text x="240" y="198" class="value">8 files · 398 lines</text><text x="34" y="232" class="label">Scripts</text><text x="240" y="232" class="value">7 files · 974 lines</text>
+  <text x="520" y="78" class="title">237 files</text>
+  <text x="520" y="102" class="value">40,415 lines</text>
+  <text x="34" y="96" class="label">Frontend</text><text x="240" y="96" class="value">152 files · 28,183 lines</text><text x="34" y="130" class="label">Worker</text><text x="240" y="130" class="value">45 files · 7,291 lines</text><text x="34" y="164" class="label">Tests</text><text x="240" y="164" class="value">24 files · 3,391 lines</text><text x="34" y="198" class="label">Migrations</text><text x="240" y="198" class="value">8 files · 398 lines</text><text x="34" y="232" class="label">Scripts</text><text x="240" y="232" class="value">8 files · 1,152 lines</text>
   <text x="34" y="276" class="live">Counts refresh on push · schedule · local 1-second watcher</text>
 </svg>

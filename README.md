@@ -608,8 +608,8 @@ Metrics below count tracked application source and test files only. Generated de
 | Worker source (`workers/api/src`) | 45 | 7,291 |
 | Worker test files (`workers/api/test/*.test.ts`) | 24 | 3,391 |
 | SQL migrations (`workers/api/migrations`) | 8 | 398 |
-| Live helper scripts (`scripts`) | 7 | 974 |
-| **Live application scope total** | **236** | **40,237** |
+| Live helper scripts (`scripts`) | 8 | 1,152 |
+| **Live application scope total** | **237** | **40,415** |
 
 > **Metric scope:** physical line counts include whitespace and comments. Test declarations are reported separately in the Testing section. The metrics refresh on every push and on a scheduled run.
 <!-- LIVE_METRICS_END -->
@@ -680,6 +680,8 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ---
 
+## Documentation index
+
 ![Documentation](https://img.shields.io/badge/docs-architecture%20%7C%20testing%20%7C%20deployment-2563EB?style=flat-square&logo=gitbook&logoColor=white)
 
 | Area | Document |
@@ -695,6 +697,9 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Limitations and roadmap
 
+![Scope](https://img.shields.io/badge/scope-human%20review%20required-DC2626?style=flat-square&logo=shield&logoColor=white)
+![Roadmap](https://img.shields.io/badge/roadmap-clinical%20review%20%7C%20languages-6366F1?style=flat-square&logo=roadmap&logoColor=white)
+
 - **Not a crisis line.** MediCare is an AI health-education and pre-screening tool, not a licensed clinician, 24/7 monitored crisis service, or emergency contact system.
 - **Not clinically validated.** Benchmark and test results do not establish diagnostic accuracy or regulatory compliance.
 - **Language coverage.** English, Hindi, and Kannada support varies by feature and provider.
@@ -706,11 +711,16 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Licence
 
+![MIT License](https://img.shields.io/badge/license-MIT-green?style=flat-square&logo=opensourceinitiative&logoColor=white)
+
 MIT License. See [`LICENSE`](LICENSE) for details.
 
 ---
 
 ## Acknowledgements
+
+![Founder](https://img.shields.io/badge/founder-Mallikarjun%20R-6366F1?style=flat-square&logo=github&logoColor=white)
+![Open Source](https://img.shields.io/badge/ecosystem-open%20source-3DA639?style=flat-square&logo=opensourceinitiative&logoColor=white)
 
 - **Project founder and developer:** Mallikarjun R
 - **Open-source ecosystem:** Cloudflare, Firebase, Google, Hugging Face, OpenAI-compatible providers, IBM watsonx.ai, and the maintained libraries listed throughout this repository
