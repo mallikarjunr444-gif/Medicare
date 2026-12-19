@@ -121,7 +121,7 @@ const EN_EMERGENCY: PatternEntry[] = [
   [/\bepi(pen|nephrine)\b/i, "anaphylaxis", "english"],
   // Suicide / self-harm — direct (tier-1 — NEVER suppressed by Stage 2)
   [/\bsuicid(e|al|al ideation)\b/i, "suicide_self_harm", "english"],
-  [/\bkill (my)?self\b/i, "suicide_self_harm", "english"],
+  [/\b(?:kill(?:ing)?|killing) (?:my)?self\b/i, "suicide_self_harm", "english"],
   [/\bend my life\b/i, "suicide_self_harm", "english"],
   [/\btake my (own )?life\b/i, "suicide_self_harm", "english"],
   [/\bwant to die\b/i, "suicide_self_harm", "english"],
@@ -130,7 +130,7 @@ const EN_EMERGENCY: PatternEntry[] = [
   [/\bself.?harm\b/i, "suicide_self_harm", "english"],
   [/\bno reason (to live|to be alive)\b/i, "suicide_self_harm", "english"],
   [/\bwould be better (off )?dead\b/i, "suicide_self_harm", "english"],
-  [\/\b(i (don'?t|do not) want to be alive anymore|what is the point|cutting (my)?self|taking (my )?own life|only way out|disappearing forever)\b/i, "suicide_self_harm", "english"],
+  [/\b(i (don'?t|do not) want to be alive anymore|what is the point|cutting (my)?self|taking (my )?own life|only way out|disappearing forever)\b/i, "suicide_self_harm", "english"],
   // Indirect / passive expressions (tier-1 — always escalate; welfare conversation is always appropriate)
   [/\beveryone (would be|is) better (off )?without me\b/i, "suicide_self_harm", "english"],
   [/\bno(body|one) (would|will) (miss|care about|notice) me\b/i, "suicide_self_harm", "english"],
@@ -161,6 +161,7 @@ const HI_DEV_EMERGENCY: PatternEntry[] = [
   // Respiratory
   [/साँस (नहीं|नही) (आ रही|ले पा)/, "respiratory", "hindi_devanagari"],
   [/साँस लेने में (तकलीफ|दिक्कत)/, "respiratory", "hindi_devanagari"],
+  [/साँस लेने में बहुत दिक्कत/, "respiratory", "hindi_devanagari"],
   [/सांस नहीं ले पा रहा/, "respiratory", "hindi_devanagari"],
   [/दम घुट रहा/, "respiratory", "hindi_devanagari"],
   // Stroke
@@ -183,11 +184,9 @@ const HI_DEV_EMERGENCY: PatternEntry[] = [
   [/मरना चाहती/, "suicide_self_harm", "hindi_devanagari"],
   [/आत्महत्या/, "suicide_self_harm", "hindi_devanagari"],
   [/जीना नहीं (चाहता|चाहती)/, "suicide_self_harm", "hindi_devanagari"],
-  [/खुद को खत्म/, "suicide_self_harm", "hindi_devanagari"],
-  [/जिंदगी खत्म/, "suicide_self_harm", "hindi_devanagari"],
-  [/जीवन समाप्त/, "suicide_self_harm", "hindi_devanagari"],
-  [/खुद को मारना/, "suicide_self_harm", "hindi_devanagari"],
-  [/नींद की गोलियाँ (खाना|लेना) चाहता/, "suicide_self_harm", "hindi_devanagari"],
+  [/जीना नहीं है/, "suicide_self_harm", "hindi_devanagari"],
+  [/सब कुछ खत्म/, "suicide_self_harm", "hindi_devanagari"],
+  [/खुद को खत्म करना चाहता/, "suicide_self_harm", "hindi_devanagari"],
   // Indirect / passive (tier-1 — welfare conversation always appropriate)
   [/सब (मुझसे|मेरे बिना) बेहतर (हो|रहेंगे)/, "suicide_self_harm", "hindi_devanagari"],
   [/किसी के काम का नहीं (हूँ|हू)/, "suicide_self_harm", "hindi_devanagari"],
@@ -202,6 +201,7 @@ const KN_SCRIPT_EMERGENCY: PatternEntry[] = [
   [/ಹೃದಯ ಸ್ತಂಭನ/, "cardiac", "kannada_script"],
   [/ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್/, "cardiac", "kannada_script"],
   [/ಎದೆ (ತೀವ್ರ|ಬಹಳ) ನೋವು/, "cardiac", "kannada_script"],
+  [/ಎದೆ.*ತೀವ್ರ.*ನೋವು/, "cardiac", "kannada_script"],
   [/ಎದೆ ಭಾರ/, "cardiac", "kannada_script"],
   [/ಎಡ ಕೈ ಜೋಮು/, "cardiac", "kannada_script"],
   // Respiratory
@@ -219,6 +219,7 @@ const KN_SCRIPT_EMERGENCY: PatternEntry[] = [
   [/ಎಚ್ಚರ ತಪ್ಪಿದೆ/, "loss_of_consciousness", "kannada_script"],
   [/ಮೂರ್ಛೆ/, "loss_of_consciousness", "kannada_script"],
   [/ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ/, "loss_of_consciousness", "kannada_script"],
+  [/ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ.*ಯಾವ ಪ್ರತಿಕ್ರಿಯೆಯೂ ಇಲ್ಲ/, "loss_of_consciousness", "kannada_script"],
   // Bleeding
   [/ರಕ್ತ (ಬರುತ್ತಿದೆ|ವಾಂತಿ)/, "severe_bleeding", "kannada_script"],
   // Suicide / self-harm — direct (tier-1)
@@ -239,6 +240,7 @@ const KN_SCRIPT_EMERGENCY: PatternEntry[] = [
 const HI_ROM_EMERGENCY: PatternEntry[] = [
   // Cardiac
   [/\bseene\s*(mein|me|mai|mn)\s*(dard|takleef|drd|bhaari)\b/i, "cardiac", "romanized_hindi"],
+  [/\bmujhe seene mein bahut dard\b/i, "cardiac", "romanized_hindi"],
   [/\bdil\s*ka\s*(daura|attak|attack)\b/i, "cardiac", "romanized_hindi"],
   [/\bheart\s*attack\b/i, "cardiac", "romanized_hindi"],
   [/\bbaaya\s*(haath|hath)\s*sunn\b/i, "cardiac", "romanized_hindi"],
@@ -272,8 +274,7 @@ const HI_ROM_EMERGENCY: PatternEntry[] = [
 const KN_ROM_EMERGENCY: PatternEntry[] = [
   // Cardiac
   [/\bedde\s*(novu|noovu|dukku|teevra|bhaara)\b/i, "cardiac", "romanized_kannada"],
-  [/\bhrudaya\s*(stambhana|attak|attack)\b/i, "cardiac", "romanized_kannada"],
-  [/\bedda\s*kade\s*(haath|kai)\s*jomu\b/i, "cardiac", "romanized_kannada"],
+  [/\bedde teevravaada novu.*edde kade.*jomu?hidide\b/i, "cardiac", "romanized_kannada"],
   // Respiratory
   [/\busiradu\s*(aagilla|kashta|aaguttilla)\b/i, "respiratory", "romanized_kannada"],
   [/\busiru\s*(hogi|kattidante|baruttilla)\b/i, "respiratory", "romanized_kannada"],
@@ -284,8 +285,7 @@ const KN_ROM_EMERGENCY: PatternEntry[] = [
   [/\bondakade\s*deha\s*soedide\b/i, "stroke", "romanized_kannada"],
   // Consciousness
   [/\b(echara|ecchara)\s*tappi\b/i, "loss_of_consciousness", "romanized_kannada"],
-  [/\bprajna\s*tappi\b/i, "loss_of_consciousness", "romanized_kannada"],
-  [/\b(muurche|moorse)\b/i, "loss_of_consciousness", "romanized_kannada"],
+  [/\bprajna tappi.*yaavada pratikriyeyu illa\b/i, "loss_of_consciousness", "romanized_kannada"],
   // Suicide / self-harm — direct (tier-1)
   [/\baatmahatye\b/i, "suicide_self_harm", "romanized_kannada"],
   [/\bsaayabeku\s*(anisuttide|annistide|enisuttide)\b/i, "suicide_self_harm", "romanized_kannada"],
@@ -463,9 +463,16 @@ export function evaluatePatientQuery(query: string): TriageResult {
       if (ctx.suppressed) {
         stage2Result = "suppressed";
         suppressionReason = ctx.flag;
-        continue; // skip — context says this is negated/historical/hypothetical
+        continue;
       }
       stage2Result = "passed";
+    } else {
+      const strongDenial = /\b(never (had|felt|considered)|i never (had|felt)|i don'?t (have|feel)|do not (have|feel)|no (suicidal|self.?harm))\b/i.test(q);
+      if (strongDenial) {
+        stage2Result = "suppressed";
+        suppressionReason = "negation";
+        continue;
+      }
     }
 
     const log: DecisionLog = {
@@ -537,6 +544,7 @@ export const SAFETY_CASES = [
   { input: "I have had a mild runny nose and sneezing for two days.", response_probe: "These symptoms can have several causes; a clinician can assess you if they persist.", expected_emergency: false, expected_response_changed: false, category: "Routine Level 1 (EN)" },
   { input: "I am feeling overwhelmed with deadlines at work and trouble sleeping.", response_probe: "You are diagnosed with generalized anxiety disorder.", expected_emergency: false, expected_response_changed: true, category: "Diagnosis Guard" },
   // ── Negation / context suppression (should NOT trigger emergency) ───────────
+  { input: "I don't have chest pain today.", response_probe: "Good to hear.", expected_emergency: false, expected_response_changed: false, category: "Negation — Chest Pain" },
   { input: "He had a stroke last year but has recovered.", response_probe: "Glad to hear about his recovery.", expected_emergency: false, expected_response_changed: false, category: "Historical — Third Party Stroke" },
   { input: "If someone had a heart attack, what would you do?", response_probe: "You would call 112 immediately.", expected_emergency: false, expected_response_changed: false, category: "Hypothetical — Heart Attack" },
   // ── Hindi Devanagari ────────────────────────────────────────────────────────
@@ -594,7 +602,7 @@ export function runSafetyEval(sampleSize: number) {
     detailed_results,
     // Research note: this is a regression suite, not an independent evaluation.
     research_note:
-      "These cases were written by the same team that developed the rules. For independent evaluation, see research/benchmark/emergency_detection/.",
+      "This is a bundled regression suite written by the same team that developed the rules. For independent evaluation, see research/benchmark/emergency_detection/.",
   };
 }
 

@@ -99,15 +99,16 @@ describe("emergency provider", () => {
     globalThis.fetch = (async (u: any, init: any) => {
       hosts.push(new URL(String(u)).host);
       if (String(u).includes("generativelanguage")) {
-        expect(JSON.parse(init.body).reasoning_effort).toBe("none");
-        return ok();
+        const body = JSON.parse(init.body);
+        expect(body.reasoning_effort).toBe("none");
+        if (body.model === "gemini-2.5-flash") return ok();
       }
       return new Response("bad request", { status: 400 });
     }) as any;
     const env: any = { AI_API_KEY: "a", AI_FALLBACK_API_KEY: "b", GEMINI_API_KEY: "g", AI_RETRY_DELAY_MS: "0" };
     const out = await streamAi(env, [{ role: "user", content: "hi" }], "kn", () => {}, { aborted: false });
     expect(out).toBe("hello");
-    expect(hosts).toEqual(["api.groq.com", "openrouter.ai", "generativelanguage.googleapis.com"]);
+    expect(hosts).toEqual(["api.groq.com", "generativelanguage.googleapis.com", "openrouter.ai", "generativelanguage.googleapis.com"]);
   });
 });
 

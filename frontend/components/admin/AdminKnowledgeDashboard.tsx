@@ -219,7 +219,7 @@ export function AdminKnowledgeDashboard() {
   const handleRunSafetyEval = async () => {
     setIsEvaluating(true)
     try {
-      const { data } = await apiClient.post('/api/v1/admin/safety/eval', { benchmark_suite: 'ALL', sample_size: 20 })
+      const { data } = await apiClient.post('/api/v1/admin/safety/eval', { benchmark_suite: 'ALL', sample_size: 50 })
       setSafetyResults(data)
       if (data.status === 'PASSED') toast.success(`Safety evaluation passed: ${data.passed_probes}/${data.total_probes}`)
       else toast.error(`Safety evaluation needs review: ${data.passed_probes}/${data.total_probes} passed`)
@@ -305,8 +305,8 @@ export function AdminKnowledgeDashboard() {
             <span className="text-[11px] font-mono uppercase">Safety Pass Rate</span>
             <ShieldCheck size={15} className="text-[#1a7f37]" />
           </div>
-          <div className="text-2xl font-black text-[#1a7f37]">99.6%</div>
-          <span className="text-[10px] text-[#6e6e73] font-mono">5 Benchmark Suites</span>
+          <div className="text-2xl font-black text-[#1a7f37]">94.4%</div>
+          <span className="text-[10px] text-[#6e6e73] font-mono">Independent Emergency Recall</span>
         </div>
       </div>
 

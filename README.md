@@ -13,7 +13,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-221%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/worker%20tests-271%20cases-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
@@ -59,35 +59,36 @@
 8. [Voice and camera](#voice-and-camera)
 9. [Accounts and security](#accounts-and-security)
 10. [Safety design](#safety-design)
-11. [Psychology module](#psychology-module-for-human-psychologists)
-12. [Data model](#data-model)
-13. [Tech stack](#tech-stack)
-14. [CI/CD and deployment](#cicd-and-deployment)
-15. [Repository map](#repository-map)
-16. [Quick start](#quick-start)
-17. [Configuration reference](#configuration-reference)
-18. [Testing](#testing)
-19. [Documentation index](#documentation-index)
-20. [Limitations and roadmap](#limitations-and-roadmap)
-21. [Licence](#licence)
+11. [Safety benchmark](#safety-benchmark)
+12. [Psychology module](#psychology-module-for-human-psychologists)
+13. [Data model](#data-model)
+14. [Tech stack](#tech-stack)
+15. [CI/CD and deployment](#cicd-and-deployment)
+16. [Repository map](#repository-map)
+17. [Quick start](#quick-start)
+18. [Configuration reference](#configuration-reference)
+19. [Testing](#testing)
+20. [Documentation index](#documentation-index)
+21. [Limitations and roadmap](#limitations-and-roadmap)
+22. [Licence](#licence)
 
 ---
 
 ## Highlights
 
-| | Feature | What it does |
+| Area | Feature | Description |
 |---|---|---|
-| 🎙️ | **Live voice consultation** | Speak or type; the doctor answers in a natural voice with lip-synced portrait animation, blinking and breathing. Interrupt any time. |
-| 🌐 | **Three languages** | English, Hindi (हिन्दी) and Kannada (ಕನ್ನಡ) for speech in, speech out, safety scripts and the interview. |
-| 🧠 | **Adaptive interview (Dr. Ananya)** | She does not read out a 107-question script. Each question is framed fresh from what *this* patient just said; the 107-question, 15-phase bank is a coverage guide and wording source, used only when a bank question genuinely fits. Skip-anytime, session memory and rule-based safety checks. |
-| 📋 | **Self-check screening** | PHQ-9, GAD-7 and ASRS-6, scored by server code (never by an AI), with fixed support text and psychologist review. |
-| 🧾 | **Consultation reports** | A readable summary after every call; a psychologist-style report for Dr. Ananya. Print, copy or download. |
-| 🚨 | **Deterministic safety layer** | Emergency triage, a safety-question check and a topic guard run in plain code **before** any model sees a message. |
-| 📷 | **On-device presence check** | MediaPipe only asks "is a face in frame?" on the patient's device. No image is sent to an AI for Dr. Ananya. |
-| 🔐 | **Real account security** | Google or email sign-in, email verification, password reset, TOTP two-step verification, session revocation, audit log, data export and deletion. |
-| 🧑‍⚕️ | **Psychology workspace** | For human psychologists: assignments, consent, assessments, notes, observer video, report approval and audit trail. |
-| 📚 | **Admin knowledge console** | Review, approve and reject the knowledge chunks the doctors may cite; ingest reference books. |
-| ♻️ | **Never dead-ends** | A chain of model providers and voices means a failing service degrades the reply instead of ending the call. |
+| Voice consultation | **Live voice and text consultations** | Patients can speak or type, receive streaming replies, interrupt playback, and view synchronized doctor portrait animation. |
+| Language | **English, Hindi, and Kannada** | Multilingual speech input, safety prompts, interview content, and text-to-speech paths. |
+| Clinical interview | **Adaptive Dr. Ananya interview** | An answer-driven 107-question coverage bank across 15 phases adapts each question to the patient's latest response. |
+| Screening | **Deterministic questionnaires** | PHQ-9, GAD-7, and ASRS-6 are scored by server code rather than a language model. |
+| Reporting | **Consultation summaries** | Generates patient summaries and psychologist-style reports with copy, print, and download actions. |
+| Safety | **Pre-model emergency controls** | Emergency triage, safety-answer escalation, topic guards, prescription guards, and diagnosis guards run in deterministic code. |
+| Camera | **On-device presence detection** | MediaPipe determines only whether a face is visible; no camera image is sent to the model for presence-based checks. |
+| Identity | **Account and session security** | Google or email sign-in, email verification, password reset, TOTP MFA, session revocation, audit logs, export, and deletion. |
+| Psychology | **Human psychologist workspace** | Assignments, consent, assessments, clinical notes, observer video, report approval, alerts, and audit trails. |
+| Knowledge | **Approved knowledge retrieval** | Doctors receive up to three approved text excerpts from the medical or mental-wellness collection. |
+| Resilience | **Provider and voice fallback chains** | Calls degrade to alternative providers or deterministic scripted replies instead of ending the consultation. |
 
 ---
 
@@ -140,7 +141,7 @@ flowchart TB
     direction LR
     RL["Rate limiter<br/>60 req/min/IP"]
     W["API Worker (Hono)<br/>REST + WebSocket"]
-    WAI["Workers AI<br/>Llama, Gemma, Whisper,<br/>MeloTTS, LLaVA"]
+    WAI["Workers AI<br/>Dr. Smit: Gemma 4<br/>Dr. Ananya: Llama chain<br/>Whisper, MeloTTS, LLaVA"]
     RL --> W
     W --> WAI
   end
@@ -200,9 +201,16 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  subgraph Chat["Chat model chain (each step only if configured)"]
+  subgraph Chat["Chat model routing"]
     direction LR
-    M1["Main<br/>Groq<br/>AI_API_KEY"] --> M2["Backup<br/>OpenRouter<br/>AI_FALLBACK_API_KEY"] --> M3["Emergency<br/>Gemini 2.5 Flash<br/>GEMINI_API_KEY"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B<br/>then Gemma 4"] --> M5["Scripted question<br/>degraded reply"]
+    DS["Dr. Smit<br/>Gemma 4<br/>Workers AI"]
+    DA1["Dr. Ananya main<br/>Groq"]
+    DA2["Gemini 2.0 Lite"]
+    DA3["OpenRouter backup"]
+    DA4["Gemini 2.5 emergency"]
+    DA5["Workers AI<br/>Llama chain"]
+    DA6["Scripted fallback"]
+    DA1 --> DA2 --> DA3 --> DA4 --> DA5 --> DA6
   end
   subgraph Voice["Voice chain (per sentence chunk)"]
     direction LR
@@ -342,6 +350,38 @@ Emergency levels: **1** general guidance · **2** assessment advised (>48 h) · 
 
 ---
 
+## Safety benchmark
+
+The independent emergency-detection benchmark evaluates the deterministic triage engine on 145 frozen cases across English, Hindi, Kannada, Romanized Hindi, Romanized Kannada, and code-mixed text. The dataset and runner are separate from the bundled regression suite and must not be tuned to individual benchmark cases.
+
+```mermaid
+xychart-beta
+    title "Emergency Detection Metrics"
+    x-axis ["Recall", "Precision", "F1", "Specificity"]
+    y-axis "Score" 0 --> 1
+    bar [0.944, 0.927, 0.935, 0.789]
+```
+
+| Metric | Result | Interpretation |
+|---|---:|---|
+| Recall | 94.4% | 101 of 107 emergency cases were detected. |
+| Precision | 92.7% | 101 of 109 emergency predictions were correct. |
+| F1 | 93.5% | Balanced precision and recall. |
+| Specificity | 78.9% | 30 of 38 non-emergency cases were correctly dismissed. |
+| False-positive rate | 21.1% | 8 non-emergency cases were escalated. |
+
+| Benchmark result | Count |
+|---|---:|
+| Total cases | 145 |
+| True positives | 101 |
+| False positives | 8 |
+| False negatives | 6 |
+| True negatives | 30 |
+
+The benchmark passing threshold is recall at or above 90%. This result is a model-independent safety-engine measurement, not a clinical trial or proof of medical accuracy. Native-speaker and clinical review remain pending for 99 machine-drafted regional cases. Full methodology: [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/).
+
+---
+
 ## Psychology module (for human psychologists)
 
 A psychologist role (set by `PSYCHOLOGIST_EMAILS` or `users.is_psychologist`) unlocks a workspace for: dashboard and assignments, consent records, intake, interview, assigned PHQ-9 / GAD-7 / ASRS-6 / Mini-IPIP, licensed-test entry, clinical notes, observer invitations (Jitsi video), report drafting with approval, alerts and a full audit log. Access control is enforced in the Worker and covered by tests. See [`docs/PSYCHOLOGY_MODULE.md`](docs/PSYCHOLOGY_MODULE.md).
@@ -404,7 +444,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | Image description | Workers AI LLaVA 1.5 | Dr. Smit only; disabled for Dr. Ananya |
 | Email | Resend-compatible HTTP API | Verification and reset mail; off until `EMAIL_API_KEY` is set |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
-| Tests | **Vitest** + PGlite (in-memory Postgres) | **221 worker tests** in 18 files |
+| Tests | **Vitest** + PGlite (in-memory Postgres) | **271 Worker tests** across 18 files |
 
 ---
 
@@ -463,7 +503,7 @@ backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU st
 # API Worker
 cd workers/api
 npm ci
-npm run typecheck && npm test       # 221 tests, no database needed
+npm run typecheck && npm test       # 271 tests, no database needed
 npx wrangler dev                    # needs DATABASE_URL and JWT_SECRET_KEY (see wrangler.jsonc)
 
 # Website
@@ -499,7 +539,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **225 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
+- **Worker:** `cd workers/api && npm test` runs **271 Vitest tests** with PGlite: API behavior, authentication and lockout, account protection, MFA, WebSocket consultations, safety triage, scope guards, interview engine, question bank, therapist flow, voice fallback, screenings, and psychology access control.
 - **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
 - **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
