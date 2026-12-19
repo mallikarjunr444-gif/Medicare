@@ -620,33 +620,17 @@ flowchart LR
 
 <!-- LIVE_METRICS_START -->
 ![Live code metrics](assets/medicare-live-metrics.svg)
-<<<<<<< HEAD
-=======
-
-Metrics below count tracked application source and test files only. Generated dependencies, build output, uploads, datasets, reports, and the earlier self-hosted stack are excluded.
->>>>>>> origin/main
 
 The repository-wide count covers tracked UTF-8 text files, including source, JSON datasets/configuration, Markdown, YAML, SQL, shell, and other text. Generated dependencies and build output are excluded.
 
 | Repository category | Files | Physical lines |
 |---|---:|---:|
-<<<<<<< HEAD
 | **All tracked text** | **731** | **456,252** |
 | Code | 496 | 96,573 |
 | JSON data and configuration | 46 | 339,375 |
 | Markdown, YAML, SQL and other text | 189 | 20,304 |
 
 > **Metric scope:** physical line counts include whitespace and comments. Binary files, generated dependencies, `.next`, `node_modules`, build output, coverage, and cache directories are excluded. The card refreshes on Git push, every 15 minutes in GitHub Actions, and every second from the local watcher.
-=======
-| Frontend source (`app`, `components`, `lib`, `store`, `hooks`, `types`) | 152 | 28,183 |
-| Worker source (`workers/api/src`) | 45 | 7,291 |
-| Worker test files (`workers/api/test/*.test.ts`) | 24 | 3,391 |
-| SQL migrations (`workers/api/migrations`) | 8 | 398 |
-| Live helper scripts (`scripts`) | 8 | 1,152 |
-| **Live application scope total** | **237** | **40,415** |
-
-> **Metric scope:** physical line counts include whitespace and comments. Test declarations are reported separately in the Testing section. The metrics refresh on every push and on a scheduled run.
->>>>>>> origin/main
 <!-- LIVE_METRICS_END -->
 ---
 
