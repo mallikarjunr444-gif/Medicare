@@ -227,7 +227,6 @@ flowchart TB
   W --> SEN
 ```
 
-
 ---
 
 ## One consultation turn
@@ -602,69 +601,28 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **271 Vitest tests** with PGlite: API behavior, authentication and lockout, account protection, MFA, WebSocket consultations, safety triage, scope guards, interview engine, question bank, therapist flow, voice fallback, screenings, and psychology access control.
-- **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
-- **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
+<p align="left">
+![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white)
+![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+</p>
 
----
+- **Worker:** `cd workers/api && npm test` runs the Vitest suite with PGlite. The suite contains **311 test declarations across 24 test files**, covering API behavior, authentication and lockout, MFA/passkeys, account protection, WebSocket consultations, safety triage, scope guards, interview planning, question banks, voice fallback, screenings, URL protection, and psychology access control.
+- **Website:** `cd frontend && npm run typecheck && npm run build` verifies React/TypeScript code and creates the static production build.
+- **Benchmarks:** the independent emergency benchmark and safety suite are described in [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/) and [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
+- **Security:** MediCare has repository-level security automation and independent external availability checks.
 
-## Documentation index
-
-| Topic | File |
-|---|---|
-| System architecture | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
-| Dr. Ananya's interview engine and plan | [`docs/ANANYA_ENGINE_PLAN.md`](docs/ANANYA_ENGINE_PLAN.md) |
-| Voice and camera flow | [`docs/VOICE_VISION_FLOW.md`](docs/VOICE_VISION_FLOW.md) |
-| Model and voice resilience | [`docs/AI_RESILIENCE.md`](docs/AI_RESILIENCE.md) |
-| Psychology module | [`docs/PSYCHOLOGY_MODULE.md`](docs/PSYCHOLOGY_MODULE.md) |
-| Firebase sign-in setup | [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md) |
-| Security audit, implementation, tests | [`docs/security/`](docs/security/) |
-| Licences and third-party notices | [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md), [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) |
-| Design system and UI components | [`documentation/MEDICARE_DESIGN_SYSTEM.md`](documentation/MEDICARE_DESIGN_SYSTEM.md), [`docs/UI_COMPONENT_ECOSYSTEM.md`](docs/UI_COMPONENT_ECOSYSTEM.md) |
-| Datasets, safety and model reports | [`documentation/`](documentation/) |
-
----
-
-## Limitations and roadmap
-
-- Hindi and Kannada interview text is machine-drafted and needs clinical and translator review; the whole question bank is `pending_review` until a psychologist approves it.
-- Interview sessions and responses are not yet stored as structured records; a wider assessment centre (DASS-21, WHO-5, PCL-5, PHQ-2), mood history and psychologist review buttons are planned. ISI and PSS need publisher permission; the C-SSRS is not automated.
-- Session memory matches English text, so earlier Hindi or Kannada answers may be asked about again.
-- Google Translate TTS is an unofficial endpoint and may be rate-limited; Gemini TTS is the primary voice.
-- Free-tier limits (Workers AI, Gemini, Groq) cap daily traffic; the app degrades to scripted questions rather than failing.
-- Patient-facing doctor access to records, consent management and FHIR export are not on `main` yet.
-- Not a medical device, not clinically validated, not a substitute for a licensed professional.
-
----
-
-## Licence
-
-Proprietary — Medicus Labs™ © 2026. All rights reserved. Third-party components keep their own licences (see [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md)).
-
----
-
-## Security and monitoring
-
-MediCare has repository-level security automation and independent external availability checks.
-
-- Gitleaks scans Git history for exposed secrets.
-- Semgrep runs OWASP and TypeScript/JavaScript static analysis.
-- Trivy scans dependencies, misconfiguration, and secrets.
-- CodeQL and Dependabot provide code and dependency monitoring.
-- GitHub Actions runs Worker tests and frontend build checks.
-- A passive OWASP ZAP workflow is available for explicitly approved production hosts.
-- Nuclei is restricted to staging or explicitly approved non-production targets.
-- GitHub Actions checks the public website and API every 15 minutes and opens or updates a GitHub incident issue on failure.
-- Sentry is initialized for the API when `SENTRY_DSN` is configured.
-
-Details:
-
-- [`docs/security/DEVSECOPS_EXECUTION_PLAN.md`](docs/security/DEVSECOPS_EXECUTION_PLAN.md)
-- [`docs/security/DEVSECOPS_BASELINE_2026-12-19.md`](docs/security/DEVSECOPS_BASELINE_2026-12-19.md)
-- [`docs/security/UPTIME_AND_NOTIFICATIONS.md`](docs/security/UPTIME_AND_NOTIFICATIONS.md)
-- [Authorized DAST workflow](.github/workflows/dast.yml)
-- [Independent uptime workflow](.github/workflows/uptime-monitor.yml)
-
-The security workflow does not deploy to production or change authentication, database permissions, or medical safety logic. Production deployment and active staging scans require separate human approval.
-
-## Testing
+| Area | Brand or tool | Purpose |
+|---|---|---|
+| Secrets | ![Gitleaks](https://img.shields.io/badge/Gitleaks-secret%20scanning-D97706?style=flat-square&logo=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F90395851%3Fs%3D64%26v%3D4&logoColor=white) | Scans Git history for exposed secrets |
+| SAST | ![Semgrep](https://img.shields.io/badge/Semgrep-SAST-1F1F1F?style=flat-square&logo=github&logoColor=white) | OWASP and TypeScript/JavaScript static analysis |
+| Supply chain | ![Trivy](https://img.shields.io/badge/Trivy-dependencies%20%7C%20IaC-1904DA?style=flat-square&logo=aquasecurity&logoColor=white) | Dependency, container, misconfiguration and secret scanning |
+| Code analysis | ![CodeQL](https://img.shields.io/badge/CodeQL-code%20analysis-2F74C0?style=flat-square&logo=github&logoColor=white) | GitHub code and vulnerability analysis |
+| Dependencies | ![Dependabot](https://img.shields.io/badge/Dependabot-updates-025E8C?style=flat-square&logo=dependabot&logoColor=white) | Automated dependency monitoring |
+| CI/CD | ![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-181717?style=flat-square&logo=githubactions&logoColor=white) | Worker tests, frontend builds and scheduled scans |
+| DAST | ![OWASP ZAP](https://img.shields.io/badge/OWASP-ZAP-000000?style=flat-square&logo=owasp&logoColor=white) | Passive workflow for explicitly approved hosts |
+| Templates | ![Nuclei](https://img.shields.io/badge/Nuclei-DAST%20templates-00A4EF?style=flat-square&logo=owasp&logoColor=white) | Restricted to staging or approved non-production targets |
+| Monitoring | ![Sentry](https://img.shields.io/badge/Sentry-error%20monitoring-362D59?style=flat-square&logo=sentry&logoColor=white) | API error reporting when `SENTRY_DSN` is configured |
+| Availability | ![GitHub Actions](https://img.shields.io/badge/GitHub-15%20minute%20uptime-181717?style=flat-square&logo=githubactions&logoColor=white) | Checks the public website and API; opens or updates incident issues |
