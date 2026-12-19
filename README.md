@@ -549,17 +549,22 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 
 ```mermaid
 flowchart LR
-  PR["Pull request"] --> CI["CI<br/>Worker: typecheck + tests<br/>Website: typecheck + build"]
-  PR --> SEC["Security<br/>Gitleaks, Semgrep, Trivy,<br/>npm audit"]
-  CI -- "merge to main" --> DW["Deploy Worker<br/>wrangler, after typecheck + tests"]
-  CI -- "merge to main" --> DF["Deploy website<br/>Cloudflare static assets"]
-  CI -- "merge to main" --> KB["Load knowledge base"]
+  PR["Pull request"] --> CI["CI gate<br/>Worker: typecheck + tests<br/>Website: typecheck + build"]
+  PR --> SEC["Security<br/>Gitleaks, Semgrep, Trivy, npm audit"]
+  PR --> CQ["CodeQL"]
+  PUSH["Push to main"] --> DW["Deploy Worker<br/>only when workers/api changes"]
+  PUSH --> KB["Load knowledge base<br/>only when knowledge files change"]
+  PUSH --> LM["Live code metrics"]
   MAN["Manual (workflow_dispatch)"] --> FH["Deploy website<br/>Firebase Hosting"]
   MAN --> MIG["Apply DB migrations<br/>Neon"]
-  CRON["Weekly schedule"] --> SEC
+  MAN --> DAST["DAST scan<br/>approved URLs only"]
+  SCH["Scheduled"] --> UP["Uptime monitor<br/>every 15 min"]
+  SCH --> LM
+  SCH --> SEC
+  SCH --> CQ
 ```
 
-- Pushes to `main` that touch `workers/api/**` or `frontend/**` deploy automatically; **database migrations and Firebase Hosting deploys are manual** on purpose.
+- The CI gate runs on pull requests and does not deploy anything. Pushes to `main` that touch `workers/api/**` deploy the Worker automatically. **Website deploys, database migrations and DAST scans are manual** on purpose.
 - Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY`, `SENTRY_DSN`, `EMAIL_API_KEY`) live in Cloudflare or GitHub secrets, never in the repository or the website bundle.
 - Firebase Google sign-in setup: [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md).
 

@@ -87,8 +87,8 @@ const SLIDES: { tone: Tone; kicker: string; title: string; body: string; big?: s
 const TONES: Record<Tone, { card: string; kicker: string; title: string; body: string }> = {
   dark: { card: 'bg-black', kicker: 'text-[#a1a1a6]', title: 'text-[#f5f5f7]', body: 'text-[#a1a1a6]' },
   light: { card: 'bg-[#f5f5f7]', kicker: 'text-[#6e6e73]', title: 'text-[#1d1d1f]', body: 'text-[#6e6e73]' },
-  blue: { card: 'bg-[#0071e3]', kicker: 'text-white/75', title: 'text-white', body: 'text-white/85' },
-  grey: { card: 'bg-[#e8e8ed]', kicker: 'text-[#6e6e73]', title: 'text-[#1d1d1f]', body: 'text-[#424245]' },
+  blue: { card: 'bg-[#0071e3]', kicker: 'text-white', title: 'text-white', body: 'text-white' },
+  grey: { card: 'bg-[#e8e8ed]', kicker: 'text-[#515154]', title: 'text-[#1d1d1f]', body: 'text-[#424245]' },
 }
 
 export function HighlightsGallery() {
@@ -144,9 +144,11 @@ export function HighlightsGallery() {
         })}
       </ul>
       <div className="mt-8 flex items-center justify-center gap-4">
-        <div className="flex items-center gap-2 rounded-full bg-[#e8e8ed] px-3 py-2.5" role="tablist" aria-label="Choose highlight">
+        <div className="flex items-center gap-1 rounded-full bg-[#e8e8ed] px-2 py-1" role="tablist" aria-label="Choose highlight">
           {SLIDES.map((slide, i) => (
-            <button key={slide.title} type="button" role="tab" aria-selected={active === i} aria-label={`Highlight ${i + 1}: ${slide.kicker}`} onClick={() => go(i)} className={`relative h-2 rounded-full transition-all before:absolute before:-inset-3 before:content-[''] ${active === i ? 'w-5 bg-[#1d1d1f]' : 'w-2 bg-[#86868b]'}`} />
+            <button key={slide.title} type="button" role="tab" aria-selected={active === i} aria-label={`Highlight ${i + 1}: ${slide.kicker}`} onClick={() => go(i)} className="flex h-6 w-6 items-center justify-center">
+              <span className={`block h-2 rounded-full transition-all ${active === i ? 'w-5 bg-[#1d1d1f]' : 'w-2 bg-[#86868b]'}`} />
+            </button>
           ))}
         </div>
         <div className="hidden gap-2 sm:flex">
@@ -304,7 +306,7 @@ export function CompareDoctors({ onSelectDoctor }: { onSelectDoctor: (id: Doctor
 
         <div className="mx-auto mt-8 flex w-fit gap-1 rounded-full bg-[#e8e8ed] p-1 md:hidden" role="tablist" aria-label="Choose a doctor to view">
           {COMPARE_ORDER.map((id) => (
-            <button key={id} type="button" role="tab" aria-selected={mobile === id} onClick={() => setMobile(id)} className={`h-9 rounded-full px-5 text-[15px] transition-colors ${mobile === id ? 'bg-white font-semibold text-[#1d1d1f] shadow-sm' : 'text-[#6e6e73]'}`}>
+            <button key={id} type="button" role="tab" aria-selected={mobile === id} onClick={() => setMobile(id)} className={`h-9 rounded-full px-5 text-[15px] transition-colors ${mobile === id ? 'bg-white font-semibold text-[#1d1d1f] shadow-sm' : 'text-[#515154]'}`}>
               {DOCTORS[id].name}
             </button>
           ))}
