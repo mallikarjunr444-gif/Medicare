@@ -88,15 +88,21 @@ const mobileMoreItems: typeof navItems = [
   { id: 'profile', icon: UserRound, label: 'Profile' },
 ]
 
+/** How long the landing hero animation plays before the sign-in dialog appears. */
+const SIGN_IN_AFTER_INTRO_MS = 5000
+
 export default function Home() {
   const { profile, status } = useAuth()
   const [signInOpen, setSignInOpen] = useState(false)
   // Show sign-in dialog automatically whenever the user is not signed in.
   // The dialog itself does NOT allow dismissal without signing in.
   const closeSignIn = useCallback(() => setSignInOpen(false), [])
+  // The hero intro plays first; the sign-in dialog opens after it, if still signed out.
   useEffect(() => {
-    if (status === 'signed-out' || status === 'error') setSignInOpen(true)
-    if (status === 'signed-in') setSignInOpen(false)
+    if (status === 'signed-in') { setSignInOpen(false); return }
+    if (status !== 'signed-out' && status !== 'error') return
+    const id = window.setTimeout(() => setSignInOpen(true), SIGN_IN_AFTER_INTRO_MS)
+    return () => window.clearTimeout(id)
   }, [status])
   const [selectedDoctor, setSelectedDoctor] = useState<DoctorId>('dr_arjun')
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null)
