@@ -23,6 +23,7 @@ independent evaluation result.
 import json
 import re
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 from collections import defaultdict
@@ -62,16 +63,27 @@ process.stdout.write(JSON.stringify({
 
 
 def evaluate_one(input_text: str) -> dict:
-    result = subprocess.run(
+    # Deno is the preferred local runtime here because system Node installations
+    # may be broken or vary between machines. Preserve Node as the fallback.
+    commands = [
+        ["deno", "run", "-A", str(SHIM), input_text],
         ["node", "--import", "tsx/esm", str(SHIM), input_text],
-        capture_output=True,
-        text=True,
-        cwd=str(REPO_ROOT),
-        timeout=15,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(f"Node shim failed: {result.stderr[:200]}")
-    return json.loads(result.stdout)
+    ]
+    last_error = ""
+    for command in commands:
+        if shutil.which(command[0]) is None:
+            continue
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            cwd=str(REPO_ROOT),
+            timeout=15,
+        )
+        if result.returncode == 0:
+            return json.loads(result.stdout)
+        last_error = result.stderr[:200]
+    raise RuntimeError(f"Deno/Node shim failed: {last_error}")
 
 
 def compute_metrics(tp: int, fp: int, fn: int, tn: int) -> dict:

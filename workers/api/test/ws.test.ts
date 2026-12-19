@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { normaliseLanguage, modelFor, modelChain, DEFAULT_MODEL, DEFAULT_MODEL_LARGE, isModelGone, retrieve, searchTerms, streamAi, AiError, classifyAiError, readSse, guarded, normaliseHistory } from "../src/ws";
+import { normaliseLanguage, modelFor, modelChain, DEFAULT_MODEL, DEFAULT_MODEL_LARGE, DEFAULT_MODEL_EXTRA, DR_SMIT_FREE_MODEL, isModelGone, retrieve, searchTerms, streamAi, AiError, classifyAiError, readSse, guarded, normaliseHistory } from "../src/ws";
 
 const sse = (lines: string[]) =>
   new ReadableStream<Uint8Array>({
@@ -24,26 +24,22 @@ describe("streamAi", () => {
   it("fails clearly without the AI binding", async () => {
     await expect(streamAi({} as any, [], "en", () => {}, { aborted: false })).rejects.toThrow("ai_not_configured");
   });
-  it("routes only Dr. Smit to the configured LiteRT endpoint", async () => {
-    const originalFetch = globalThis.fetch;
-    const urls: string[] = [];
-    try {
-      globalThis.fetch = (async (url: string) => {
-        urls.push(url);
-        return new Response('data: {"choices":[{"delta":{"content":"MedGemma"}}]}\n\ndata: [DONE]\n');
-      }) as any;
-      const env: any = {
-        DR_SMIT_AI_BASE_URL: "http://127.0.0.1:9379/v1",
-        DR_SMIT_AI_MODEL: "medgemma-dr-smit",
-        AI: { run: async () => sse(['data: {"response":"Workers AI"}', "data: [DONE]"]) },
-      };
-      expect(await streamAi(env, [], "en", () => {}, { aborted: false }, "dr_arjun")).toBe("MedGemma");
-      expect(urls).toEqual(["http://127.0.0.1:9379/v1/chat/completions"]);
-      expect(await streamAi(env, [], "en", () => {}, { aborted: false }, "dr_ananya")).toBe("Workers AI");
-      expect(urls).toHaveLength(1);
-    } finally {
-      globalThis.fetch = originalFetch;
-    }
+  it("routes Dr. Smit to free Cloudflare Gemma and leaves other doctors unchanged", async () => {
+    const models: string[] = [];
+    const env: any = {
+      AI_API_KEY: "must-not-be-used",
+      GEMINI_API_KEY: "must-not-be-used",
+      AI: { run: async (model: string) => {
+        models.push(model);
+        return sse([`data: {"response":"${model}"}`, "data: [DONE]"]);
+      } },
+    };
+    expect(await streamAi(env, [], "en", () => {}, { aborted: false }, "dr_arjun")).toBe(DR_SMIT_FREE_MODEL);
+    expect(models).toEqual([DR_SMIT_FREE_MODEL]);
+    expect(DR_SMIT_FREE_MODEL).toBe(DEFAULT_MODEL_EXTRA);
+
+    await streamAi({ AI: env.AI } as any, [], "en", () => {}, { aborted: false }, "dr_ananya");
+    expect(models[1]).toBe(DEFAULT_MODEL);
   });
 });
 

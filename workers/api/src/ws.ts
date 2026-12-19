@@ -88,8 +88,10 @@ function tokenOf(chunk: any): string {
  */
 export const DEFAULT_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 export const DEFAULT_MODEL_LARGE = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-/** Last-resort Workers AI model: multilingual Gemma 4 (256K context). Only used when the two defaults above have failed. */
+/** Additional Workers AI fallback: multilingual Gemma 4 (256K context). */
 export const DEFAULT_MODEL_EXTRA = "@cf/google/gemma-4-26b-a4b-it";
+/** Dr. Smit's free-tier primary model. This is Gemma, not MedGemma. */
+export const DR_SMIT_FREE_MODEL = DEFAULT_MODEL_EXTRA;
 
 export function modelFor(env: Env, language: string): string {
   return language === "kn" || language === "hi"
@@ -201,13 +203,14 @@ async function streamWorkersAi(
   language: string,
   onToken: (t: string) => void,
   signal: { aborted: boolean },
+  models: string[] = modelChain(env, language),
 ): Promise<string> {
   if (!env.AI) throw new Error("ai_binding_missing");
   const stallMs = Number(env.AI_STALL_MS) || STALL_MS;
   let lastErr: unknown;
   let produced = false;
   const emit = (t: string) => ((produced = true), onToken(t));
-  for (const model of modelChain(env, language)) {
+  for (const model of models) {
     try {
       const out: any = await guarded(env.AI.run(model, { messages, stream: true, max_tokens: maxTokensFor(language), temperature: 0.6 }), stallMs, signal);
       if (out === ABORTED) return "";
@@ -262,16 +265,6 @@ async function streamBackup(env: Env, messages: Chat[], language: string, onToke
   return streamOpenAiCompatible({
     base: env.AI_FALLBACK_BASE_URL || "https://openrouter.ai/api/v1", key: env.AI_FALLBACK_API_KEY!,
     model: env.AI_FALLBACK_MODEL || "meta-llama/llama-3.3-70b-instruct:free", maxTokens: maxTokensFor(language),
-  }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
-}
-
-/** Local LiteRT-LM endpoint, enabled only for Dr. Smit and only when configured. */
-async function streamDrSmit(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
-  return streamOpenAiCompatible({
-    base: env.DR_SMIT_AI_BASE_URL!,
-    key: env.DR_SMIT_AI_API_KEY || "litert-lm",
-    model: env.DR_SMIT_AI_MODEL || "medgemma-dr-smit",
-    maxTokens: maxTokensFor(language),
   }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
 }
 
@@ -371,7 +364,6 @@ async function streamWatsonx(env: Env, messages: Chat[], language: string, onTok
 
 /** Human-readable name for each provider, used in error logs. */
 function providerName(fn: Function): string {
-  if (fn === streamDrSmit) return "dr_smit_litert";
   if (fn === streamExternal) return "external";
   if (fn === streamBackup) return "backup";
   if (fn === streamGemini) return "gemini";
@@ -398,8 +390,12 @@ export async function streamAi(
   signal: { aborted: boolean },
   doctorId?: string,
 ): Promise<string> {
+  if (doctorId === "dr_arjun") {
+    const models = [...new Set([DR_SMIT_FREE_MODEL, ...modelChain(env, language)])];
+    return streamWorkersAi(env, messages, language, onToken, signal, models);
+  }
+
   const order: Array<typeof streamWorkersAi> = [];
-  if (doctorId === "dr_arjun" && env.DR_SMIT_AI_BASE_URL) order.push(streamDrSmit);
   if (env.AI_API_KEY) order.push(streamExternal);
   if (env.GEMINI_API_KEY) order.push(streamGemini);           // primary Gemini (fast, free-tier)
   if (env.AI_FALLBACK_API_KEY) order.push(streamBackup);
