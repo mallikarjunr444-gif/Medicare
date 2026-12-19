@@ -54,6 +54,8 @@ export interface MedicalReportItem {
 export interface ConsultationSummaryData {
   id: string
   consultationDate: string
+  /** Full name from the signed-in patient's profile; absent for guests. */
+  patientName?: string
   doctorId: DoctorId
   doctorName: string
   language: ConsultationLanguage
