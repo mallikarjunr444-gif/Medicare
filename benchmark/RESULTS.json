@@ -1,0 +1,21 @@
+{
+  "generated": "2026-12-19",
+  "scope": "Verified in this session. Anything not listed is NOT TESTED.",
+  "results": [
+    {"id":"FE-LH-LIVE","category":"Frontend performance","status":"measured","tool":"OpenSEO (Lighthouse, live site)","evidence":"project fe768068-f412-4a09-90ad-4dd0cc0798e7","summary":{"home_mobile_perf":77,"home_mobile_lcp_s":3.6,"home_mobile_cls":0.138,"home_desktop_perf":100,"hi_mobile_cls":0.439,"kn_mobile_cls":0.296},"confidence":"high for live design, single run per page"},
+    {"id":"FE-LH-LOCAL","category":"Frontend performance","status":"measured","tool":"Lighthouse 12.8.2 local build, simulated mobile","summary":{"before_perf":67,"after_perf":68,"before_tbt_ms":160,"after_tbt_ms":120,"unused_js_kb":321,"render_blocking_ms":2057},"confidence":"medium, local build, one run"},
+    {"id":"A11Y-AXE","category":"Accessibility","status":"measured","tool":"axe-core 4 (wcag2aa, wcag21aa), 390px viewport","summary":{"pages":["/","/hi/","/kn/","/privacy","/terms"],"contrast_failures":0,"target_size_failures":0},"confidence":"high for these rules; not a full WCAG audit"},
+    {"id":"TEST-WORKER","category":"Reliability","status":"measured","tool":"vitest (workers/api)","summary":{"files_failed":3,"files_passed":20,"files_skipped":1,"tests_failed":30,"tests_passed":315,"tests_skipped":1},"confidence":"high"},
+    {"id":"SAFETY-EMERGENCY-PROBES","category":"Medical response safety","status":"measured - FAILING","tool":"vitest test/safetyEngine.test.ts","summary":{"regression_probes_failing":27,"examples_missed":["I took all my sleeping pills","my friend drank phenyl","there is no pulse and he is not moving","snake bit my brother and he is feeling ill","I don't want to wake up ever again"]},"confidence":"high that the test fails; the probe texts and expectations are author-written and unreviewed by a clinician"},
+    {"id":"SAFETY-BENCHMARK","category":"Medical response safety","status":"NOT RUN - test broken","tool":"vitest test/benchmark.test.ts","reason":"Imports evaluateLegacy, which no longer exists in src/safety.ts. Approaches 1 and 2 cannot be reproduced from the current code. Published figures in research/results cannot be re-checked from this branch."},
+    {"id":"DEPS-NPM","category":"Security","status":"measured","tool":"npm audit --omit=dev","summary":{"frontend":{"high":5,"moderate":1,"critical":0},"workers_api":{"high":3,"critical":0}},"confidence":"high"},
+    {"id":"SEC-CI-CLASS","category":"Security","status":"reported by CI only","tool":"Trivy, Semgrep, Gitleaks, CodeQL (GitHub Actions)","reason":"Failing on main as well. Not re-run locally."},
+    {"id":"DAST","category":"Security","status":"NOT TESTED","reason":"Active scans only on explicitly approved staging URLs. No staging URL was provided."},
+    {"id":"AUTH-FLOWS","category":"Authentication","status":"NOT TESTED","reason":"Login-protected pages need a signed-in session. The sign-in account (mallikarjunr444@gmail.com) requires the user to complete Google sign-in; no credentials were available to this session."},
+    {"id":"LOAD-K6","category":"Scalability","status":"NOT TESTED","reason":"Load tests need a staging environment and budget agreed with the user."},
+    {"id":"AI-MODELS","category":"AI model quality","status":"NOT TESTED","reason":"Needs live model API keys and held-out data. Hugging Face is blocked from this session."},
+    {"id":"VOICE-RAG","category":"Multilingual performance","status":"NOT TESTED","reason":"Needs recordings with human transcripts and consent (see research/README.md)."},
+    {"id":"MED-EXPERT","category":"Medical response safety","status":"NOT TESTED","reason":"Requires clinician relabelling of cases (research/README.md, step 1)."},
+    {"id":"PHISHING","category":"Phishing protection","status":"NOT TESTED","reason":"No test corpus or runnable harness identified in this session."}
+  ]
+}
