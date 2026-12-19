@@ -131,12 +131,13 @@
 16. [Repository map](#repository-map)
 17. [Repository graph](#repository-graph)
 18. [Live code metrics](#live-code-metrics)
-19. [Quick start](#quick-start)
-20. [Configuration reference](#configuration-reference)
-21. [Testing](#testing)
-22. [Documentation index](#documentation-index)
-23. [Limitations and roadmap](#limitations-and-roadmap)
-24. [Licence](#licence)
+19. [Web performance benchmark](#web-performance-benchmark)
+20. [Quick start](#quick-start)
+21. [Configuration reference](#configuration-reference)
+22. [Testing](#testing)
+23. [Documentation index](#documentation-index)
+24. [Limitations and roadmap](#limitations-and-roadmap)
+25. [Licence](#licence)
 
 ---
 
@@ -716,6 +717,25 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 | Security | [`docs/security/`](docs/security/) |
 | Testing | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
 | Deployment | [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md), [`SETUP_GUIDE.md`](SETUP_GUIDE.md) |
+
+---
+
+## Web performance benchmark
+
+Lighthouse run on the **live** site (`https://medicare-care.web.app/`) on 19 Dec 2026, via OpenSEO (10 pages, mobile and desktop). Scores are 0–100.
+
+| Page | Device | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+|---|---|---|---|---|---|---|---|
+| Home | Desktop | 100 | 91 | 100 | 100 | 0.70 s | 0.011 |
+| Home | Mobile | 77 | 94 | 100 | 100 | 3.6 s | 0.138 |
+| Hindi (`/hi`) | Mobile | 79 | 100 | 100 | 100 | 1.9 s | 0.439 |
+| Kannada (`/kn`) | Mobile | 84 | 100 | 100 | 100 | 1.8 s | 0.296 |
+| Privacy | Mobile | 94 | 100 | 100 | 100 | 2.1 s | 0.003 |
+| Terms | Mobile | 99 | 96 | 100 | 100 | 1.8 s | 0.008 |
+
+Main issues on the mobile home page: render-blocking CSS (about 1.2 s), 2.2 s of main-thread work, about 68 KB of unused JavaScript, low-contrast buttons and small touch targets in the Compare and Highlights sections, and layout shift on the Hindi page.
+
+These numbers describe the design deployed before the motion work. The hero motion on `apple-motion-v2` has not been benchmarked yet.
 
 ---
 
