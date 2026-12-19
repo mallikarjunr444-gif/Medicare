@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Square, Volume2 } from 'lucide-react'
 import { DOCTORS } from '@/lib/doctorTypes'
 import type { DoctorId } from '@/lib/doctorTypes'
-import { Reveal } from '@/components/ui/reveal'
+import { Reveal, TextReveal } from '@/components/ui/reveal'
 import { lineText, romanText, speakLine, stopSpeaking, type LandingLang } from '@/lib/landingVoice'
 import { mouthChannel } from '@/lib/visemes'
 
@@ -124,7 +124,7 @@ export function HighlightsGallery() {
   return (
     <section id="highlights" className="scroll-mt-24 bg-white py-20 sm:py-28" aria-roledescription="carousel" aria-label="Highlights">
       <Reveal>
-        <h2 className={`${H2} mx-auto max-w-[1240px] px-5 sm:px-8`}>Get the highlights.</h2>
+        <TextReveal as="h2" className={`${H2} mx-auto max-w-[1240px] px-5 sm:px-8`}>Get the highlights.</TextReveal>
       </Reveal>
       <ul ref={track} className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mt-14 sm:gap-5 sm:px-[max(2rem,calc((100vw-1240px)/2+2rem))]" tabIndex={0} aria-label="Swipe or use arrow keys to browse highlights">
         {SLIDES.map((slide, i) => {
@@ -225,7 +225,7 @@ export function LanguageViewer({ onStart }: { onStart: () => void }) {
   return (
     <section id="languages" className="scroll-mt-24 bg-black px-5 py-24 sm:py-32">
       <Reveal className="mx-auto max-w-[900px] text-center">
-        <h2 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#f5f5f7] sm:text-[48px] lg:text-[56px]">Speaks the way you do.</h2>
+        <TextReveal as="h2" className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#f5f5f7] sm:text-[48px] lg:text-[56px]">Speaks the way you do.</TextReveal>
         <p className="mx-auto mt-4 max-w-[560px] text-[19px] leading-[1.4] text-[#a1a1a6] sm:text-[21px]">Ask in one language, switch to another halfway through. The doctor keeps up, and so do the subtitles.</p>
       </Reveal>
 
@@ -299,7 +299,7 @@ export function CompareDoctors({ onSelectDoctor }: { onSelectDoctor: (id: Doctor
     <section id="compare" className="scroll-mt-24 bg-[#f5f5f7] py-20 sm:py-28">
       <div className="mx-auto max-w-[1080px] px-5">
         <Reveal>
-          <h2 className={`${H2} text-center`}>Which doctor is right for you?</h2>
+          <TextReveal as="h2" className={`${H2} text-center`}>Which doctor is right for you?</TextReveal>
         </Reveal>
 
         <div className="mx-auto mt-8 flex w-fit gap-1 rounded-full bg-[#e8e8ed] p-1 md:hidden" role="tablist" aria-label="Choose a doctor to view">

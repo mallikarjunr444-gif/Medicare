@@ -106,6 +106,16 @@ export interface UserProfile {
   last_login_at: string | null
   email_verified?: boolean
   mfa_enabled?: boolean
+  has_password?: boolean
+}
+
+export interface Passkey {
+  id: string
+  name: string
+  /** Website hostname the passkey works on. */
+  site: string
+  created_at: string | null
+  last_used_at: string | null
 }
 
 export type ProfileUpdate = Partial<Pick<UserProfile, 'full_name' | 'phone' | 'date_of_birth' | 'gender'>>

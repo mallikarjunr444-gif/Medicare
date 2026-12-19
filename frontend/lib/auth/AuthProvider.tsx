@@ -22,7 +22,8 @@ interface AuthContextValue {
   /** Email + password sign-in. Resolves { mfaRequired: true } when the account needs an authenticator/recovery code. */
   signInWithPassword: (email: string, password: string, otp?: string) => Promise<{ mfaRequired: boolean }>
   signUpWithPassword: (data: { email: string; username: string; password: string; full_name?: string }) => Promise<void>
-  /** True for email/password sessions (as opposed to Google). */
+  signInWithPasskey: () => Promise<void>
+  /** True for API-issued sessions (email or passkey) on an account that has a password. */
   isPasswordAccount: boolean
   signOut: () => Promise<void>
   /** Retry the profile sync after a failure (e.g. the API was briefly unreachable). */
@@ -125,7 +126,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     if (me.is_guest) throw new Error('guest')
     const p = await api.getMyProfile()
     emailSession.current = true
-    setIsPasswordAccount(true)
+    setIsPasswordAccount(p.has_password ?? true) // passkey sessions of Google accounts have no password
     setProfile(p)
     setError(null)
     setStatus('signed-in')
@@ -282,6 +283,20 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     await signInWithPassword(data.email, data.password)
   }, [signInWithPassword])
 
+  const signInWithPasskey = useCallback(async () => {
+    setError(null)
+    try {
+      const res = await api.passkeyLogin()
+      useStore.getState().setAuth(res.access_token, { id: '', email: '', username: '', is_guest: false })
+      await finishEmailSession()
+    } catch (e) {
+      // Closing or timing out the device prompt is a choice, not an error.
+      if ((e as Error)?.name === 'NotAllowedError') return
+      const detail = (e as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
+      setError(typeof detail === 'string' ? detail : 'Passkey sign-in did not work. Use Google or email instead.')
+    }
+  }, [finishEmailSession])
+
   // Stable identity: consumers call this from effects, and a new function per error change would re-run them and wipe the message.
   const clearError = useCallback(() => setError(null), [])
 
@@ -300,8 +315,8 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, profile, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, isPasswordAccount, signOut, retry, updateProfile, clearError }),
-    [status, profile, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, isPasswordAccount, signOut, retry, updateProfile, clearError],
+    () => ({ status, profile, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, signInWithPasskey, isPasswordAccount, signOut, retry, updateProfile, clearError }),
+    [status, profile, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, signInWithPasskey, isPasswordAccount, signOut, retry, updateProfile, clearError],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

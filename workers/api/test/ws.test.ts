@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { normaliseLanguage, modelFor, modelChain, DEFAULT_MODEL, DEFAULT_MODEL_LARGE, DEFAULT_MODEL_EXTRA, DR_SMIT_FREE_MODEL, isModelGone, retrieve, searchTerms, streamAi, AiError, classifyAiError, readSse, guarded, normaliseHistory } from "../src/ws";
+import { medgemmaEnabled, normaliseLanguage, modelFor, modelChain, DEFAULT_MODEL, DEFAULT_MODEL_LARGE, isModelGone, retrieve, searchTerms, streamAi, AiError, classifyAiError, readSse, guarded, normaliseHistory } from "../src/ws";
 
 const sse = (lines: string[]) =>
   new ReadableStream<Uint8Array>({
@@ -23,23 +23,6 @@ describe("streamAi", () => {
   });
   it("fails clearly without the AI binding", async () => {
     await expect(streamAi({} as any, [], "en", () => {}, { aborted: false })).rejects.toThrow("ai_not_configured");
-  });
-  it("routes Dr. Smit to free Cloudflare Gemma and leaves other doctors unchanged", async () => {
-    const models: string[] = [];
-    const env: any = {
-      AI_API_KEY: "must-not-be-used",
-      GEMINI_API_KEY: "must-not-be-used",
-      AI: { run: async (model: string) => {
-        models.push(model);
-        return sse([`data: {"response":"${model}"}`, "data: [DONE]"]);
-      } },
-    };
-    expect(await streamAi(env, [], "en", () => {}, { aborted: false }, "dr_arjun")).toBe(DR_SMIT_FREE_MODEL);
-    expect(models).toEqual([DR_SMIT_FREE_MODEL]);
-    expect(DR_SMIT_FREE_MODEL).toBe(DEFAULT_MODEL_EXTRA);
-
-    await streamAi({ AI: env.AI } as any, [], "en", () => {}, { aborted: false }, "dr_ananya");
-    expect(models[1]).toBe(DEFAULT_MODEL);
   });
 });
 
@@ -380,5 +363,33 @@ describe("normaliseHistory", () => {
   it("leaves a clean alternating history untouched", () => {
     const h = [{ role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "user", content: "c" }] as const;
     expect(normaliseHistory([...h] as any)).toEqual(h);
+  });
+});
+
+
+describe("MedGemma for Dr. Smit", () => {
+  const sse = (parts: string[]) => new Response(parts.map((p) => `data: ${JSON.stringify({ choices: [{ delta: { content: p } }] })}\n\n`).join("") + "data: [DONE]\n\n");
+  const fresh = { aborted: false };
+  it("is used only for the configured doctor", () => {
+    const env: any = { MEDGEMMA_BASE_URL: "https://mg.example/v1" };
+    expect(medgemmaEnabled(env, "dr_arjun")).toBe(true);
+    expect(medgemmaEnabled(env, "dr_ananya")).toBe(false);
+    expect(medgemmaEnabled({} as any, "dr_arjun")).toBe(false);
+    expect(medgemmaEnabled({ ...env, MEDGEMMA_DOCTORS: "dr_arjun,dr_ananya" }, "dr_ananya")).toBe(true);
+  });
+  it("answers from MedGemma first, and falls back when it is down", async () => {
+    const orig = globalThis.fetch; const urls: string[] = [];
+    const ai: any = { run: async () => new Response('data: {"response":"CF"}\n\ndata: [DONE]\n\n').body };
+    try {
+      globalThis.fetch = (async (u: string, init: any) => { urls.push(u); expect(JSON.parse(init.body).model).toBe("google/medgemma-2-E4B-it"); return sse(["Med", "Gemma"]); }) as any;
+      const env: any = { MEDGEMMA_BASE_URL: "https://mg.example/v1", AI: ai, AI_RETRY_DELAY_MS: "0" };
+      expect(await streamAi(env, [], "en", () => {}, fresh, "dr_arjun")).toBe("MedGemma");
+      expect(urls[0]).toBe("https://mg.example/v1/chat/completions");
+      globalThis.fetch = (async () => new Response("down", { status: 503 })) as any;
+      expect(await streamAi(env, [], "en", () => {}, fresh, "dr_arjun")).toBe("CF");
+      urls.length = 0; globalThis.fetch = (async (u: string) => (urls.push(u), sse(["x"]))) as any;
+      await streamAi(env, [], "en", () => {}, fresh, "dr_ananya"); // other doctor: never touches MedGemma
+      expect(urls.some((u) => u.includes("mg.example"))).toBe(false);
+    } finally { globalThis.fetch = orig; }
   });
 });

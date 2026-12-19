@@ -3,7 +3,7 @@ import { LegalPage, type LegalSection } from '@/components/site/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'What MediCare collects, why, who it is shared with, and the choices you have.',
+  description: 'What health and account information MediCare by Medicus Labs collects, why it is collected, who it is shared with, and the choices you have.',
   alternates: { canonical: '/privacy' },
 }
 

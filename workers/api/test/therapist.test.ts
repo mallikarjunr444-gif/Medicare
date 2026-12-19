@@ -108,7 +108,7 @@ describe("emergency provider", () => {
     const env: any = { AI_API_KEY: "a", AI_FALLBACK_API_KEY: "b", GEMINI_API_KEY: "g", AI_RETRY_DELAY_MS: "0" };
     const out = await streamAi(env, [{ role: "user", content: "hi" }], "kn", () => {}, { aborted: false });
     expect(out).toBe("hello");
-    expect(hosts).toEqual(["api.groq.com", "generativelanguage.googleapis.com", "openrouter.ai", "generativelanguage.googleapis.com"]);
+    expect(hosts).toEqual(["api.groq.com", "openrouter.ai", "generativelanguage.googleapis.com"]);
   });
 });
 

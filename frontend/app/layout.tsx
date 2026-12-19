@@ -9,15 +9,16 @@ import { QueryProvider } from '@/components/providers/QueryProvider'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
 import { AccountLinkHandler } from '@/components/auth/AccountLinkHandler'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { LANGUAGE_ALTERNATES } from '@/components/site/LanguageLanding'
 
 // Font variables with standard fallbacks ensuring offline compilation and robust loading
 const FONT_VARS = 'font-sans'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://care.medicuslabs.app'
-const SITE_TITLE = 'MediCare — Voice and Text Health Consultations | Medicus Labs™'
+const SITE_TITLE = 'MediCare — AI Health Guidance in Kannada, Hindi & English'
 const SITE_DESCRIPTION =
-  'Share health concerns by voice or text, review medical reports, and access preliminary triage ' +
-  'guidance with Dr. Smit or Dr. Ananya in your selected language.'
+  'Talk or type your symptoms in Kannada, Hindi or English, share lab reports, and get preliminary ' +
+  'health guidance from AI assistants. Not a diagnosis.'
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -34,12 +35,7 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: 'MediCare',
-  keywords: [
-    'MediCare', 'Doctor consultation', 'Dr. Smit', 'Dr. Ananya',
-    'telemedicine', 'medical triage', 'symptom checker', 'digital healthcare',
-    'multilingual healthcare', 'Kannada doctor', 'Hindi doctor', 'Medicus Labs',
-  ],
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', languages: LANGUAGE_ALTERNATES },
   openGraph: {
     type: 'website',
     url: SITE_URL,
@@ -72,8 +68,8 @@ const JSON_LD = {
   operatingSystem: 'Web browser on iOS, iPadOS, Android, Windows, macOS, and Linux',
   description: SITE_DESCRIPTION,
   url: SITE_URL,
-  softwareHelp: 'https://github.com/PunithVT/ai-avatar-system',
-  sameAs: ['https://github.com/PunithVT/ai-avatar-system'],
+  softwareHelp: 'https://github.com/mallikarjunr444-gif/Medicare',
+  sameAs: ['https://github.com/mallikarjunr444-gif/Medicare'],
   featureList: [
     'Voice and text symptom sharing',
     'Multilingual consultation options',

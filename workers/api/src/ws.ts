@@ -2,7 +2,7 @@ import { userIdFromToken } from "./auth";
 import { wsOriginAllowed } from "./security";
 import { sha256Hex } from "./crypto";
 import { DOCTORS, systemPrompt } from "./doctors";
-import { evaluatePatientQuery, evaluateTurnHistory, validateAiResponse } from "./safety";
+import { evaluatePatientQuery, validateAiResponse } from "./safety";
 import { checkScope, guardReply, scopeRefusal } from "./scope";
 import { OPENING_COVERS, isSafetyQuestion, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
 import { answersSafetyYes, fallbackReply, isSafetyTopic, openingLine, planNext, safetyEscalation, topicsFor } from "./therapist";
@@ -76,8 +76,6 @@ type Chat = { role: "system" | "user" | "assistant"; content: string };
 
 function tokenOf(chunk: any): string {
   if (typeof chunk?.response === "string") return chunk.response;
-  // IBM WatsonX streaming: {"results":[{"generated_text":"token","stop_reason":"not_finished"}]}
-  if (Array.isArray(chunk?.results)) return chunk.results[0]?.generated_text ?? "";
   return chunk?.choices?.[0]?.delta?.content ?? "";
 }
 
@@ -88,10 +86,8 @@ function tokenOf(chunk: any): string {
  */
 export const DEFAULT_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 export const DEFAULT_MODEL_LARGE = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-/** Additional Workers AI fallback: multilingual Gemma 4 (256K context). */
+/** Last-resort Workers AI model: multilingual Gemma 4 (256K context). Only used when the two defaults above have failed. */
 export const DEFAULT_MODEL_EXTRA = "@cf/google/gemma-4-26b-a4b-it";
-/** Dr. Smit's free-tier primary model. This is Gemma, not MedGemma. */
-export const DR_SMIT_FREE_MODEL = DEFAULT_MODEL_EXTRA;
 
 export function modelFor(env: Env, language: string): string {
   return language === "kn" || language === "hi"
@@ -203,14 +199,13 @@ async function streamWorkersAi(
   language: string,
   onToken: (t: string) => void,
   signal: { aborted: boolean },
-  models: string[] = modelChain(env, language),
 ): Promise<string> {
   if (!env.AI) throw new Error("ai_binding_missing");
   const stallMs = Number(env.AI_STALL_MS) || STALL_MS;
   let lastErr: unknown;
   let produced = false;
   const emit = (t: string) => ((produced = true), onToken(t));
-  for (const model of models) {
+  for (const model of modelChain(env, language)) {
     try {
       const out: any = await guarded(env.AI.run(model, { messages, stream: true, max_tokens: maxTokensFor(language), temperature: 0.6 }), stallMs, signal);
       if (out === ABORTED) return "";
@@ -269,24 +264,9 @@ async function streamBackup(env: Env, messages: Chat[], language: string, onToke
 }
 
 /**
- * Gemini primary provider — Google's OpenAI-compatible endpoint using gemini-2.0-flash-lite (fast, free-tier).
- * Used as the first provider when no AI_API_KEY is set, so the app works out-of-the-box with just a GEMINI_API_KEY.
- * "reasoning_effort: none" skips Gemini 2.5's hidden thinking to stay within the small token budget.
- */
-async function streamGemini(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
-  return streamOpenAiCompatible({
-    base: "https://generativelanguage.googleapis.com/v1beta/openai",
-    key: env.GEMINI_API_KEY!,
-    model: env.AI_GEMINI_MODEL || "gemini-2.0-flash-lite",
-    maxTokens: maxTokensFor(language),
-    extra: { reasoning_effort: "none" },
-  }, messages, onToken, signal, Number(env.AI_STALL_MS) || STALL_MS);
-}
-
-/**
- * Emergency provider: Gemini 2.5 Flash — only reached after every other provider has failed.
- * Uses a heavier model than the primary Gemini slot for best quality under last-resort conditions.
- * Gemini is strong in Kannada and Hindi.
+ * Emergency provider: the Gemini key already used for the doctor's voice, through Google's OpenAI-compatible endpoint.
+ * Only reached after the main and backup providers failed. Gemini is strong in Kannada and Hindi.
+ * "reasoning_effort: none" stops Gemini 2.5 from spending the small token budget on hidden thinking.
  */
 async function streamEmergency(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
   return streamOpenAiCompatible({
@@ -296,92 +276,24 @@ async function streamEmergency(env: Env, messages: Chat[], language: string, onT
 }
 
 /**
- * IBM WatsonX provider — uses the IAM token exchange + WatsonX text-generation streaming endpoint.
- * Requires WATSONX_API_KEY and WATSONX_PROJECT_ID. Tried after Gemini / external providers.
+ * MedGemma 2 (google/medgemma-2-E4B-it), self-hosted by services/medgemma behind an OpenAI-compatible API.
+ * Tried first, and only for the doctors listed in MEDGEMMA_DOCTORS (default: Dr. Smit = dr_arjun). Any failure
+ * falls through to the normal provider chain below, so the doctor never goes silent if the GPU server is down.
  */
-async function streamWatsonx(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
-  const stallMs = Number(env.AI_STALL_MS) || STALL_MS;
-
-  // Step 1: exchange the IBM API key for a short-lived IAM Bearer token.
-  let iamToken: string;
-  try {
-    const iamRes = await fetch("https://iam.cloud.ibm.com/identity/token", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
-      body: `grant_type=urn%3Aibm%3Aparams%3Aoauth%3Agrant-type%3Aapikey&apikey=${encodeURIComponent(env.WATSONX_API_KEY!)}`,
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!iamRes.ok) throw new AiError(`watsonx_iam_${iamRes.status}`, iamRes.status);
-    const j: any = await iamRes.json();
-    iamToken = j.access_token;
-    if (!iamToken) throw new AiError("watsonx_iam_no_token");
-  } catch (e) {
-    if (e instanceof AiError) throw e;
-    throw new AiError("watsonx_iam_failed");
-  }
-
-  // Step 2: build a plain-text prompt from the message history (WatsonX uses prompt injection, not structured roles).
-  const system = messages.find((m) => m.role === "system")?.content ?? "";
-  const turns = messages.filter((m) => m.role !== "system");
-  const promptLines: string[] = system ? [`[SYSTEM]\n${system}`] : [];
-  for (const m of turns) {
-    promptLines.push(`[${m.role === "user" ? "User" : "Assistant"}]\n${m.content}`);
-  }
-  promptLines.push("[Assistant]");
-  const prompt = promptLines.join("\n\n");
-
-  // Step 3: call the WatsonX streaming endpoint.
-  const wxBase = (env.WATSONX_URL || "https://us-south.ml.cloud.ibm.com").replace(/\/+$/, "");
-  const model = env.WATSONX_MODEL || "ibm/granite-3-8b-instruct";
-  let res: Response;
-  try {
-    res = await fetch(`${wxBase}/ml/v1/text/generation_stream?version=2023-05-29`, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${iamToken}`, accept: "text/event-stream" },
-      body: JSON.stringify({
-        model_id: model,
-        input: prompt,
-        project_id: env.WATSONX_PROJECT_ID,
-        parameters: {
-          decoding_method: "greedy",
-          max_new_tokens: maxTokensFor(language),
-          stop_sequences: ["[User]", "[System]"],
-          temperature: 0.6,
-        },
-      }),
-      signal: AbortSignal.timeout(stallMs),
-    });
-  } catch (e) {
-    if ((e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError") throw new AiError("ai_timeout");
-    throw e;
-  }
-  if (!res.ok || !res.body) throw new AiError(`watsonx_${res.status}`, res.status);
-
-  // Step 4: read the SSE stream. WatsonX emits `data: {"results":[{"generated_text":"..."}]}`.
-  // tokenOf() now handles the results[] shape, so pass onToken directly.
-  return readSse(res.body, onToken, signal, stallMs);
+async function streamMedgemma(env: Env, messages: Chat[], language: string, onToken: (t: string) => void, signal: { aborted: boolean }): Promise<string> {
+  return streamOpenAiCompatible({
+    base: env.MEDGEMMA_BASE_URL!, key: env.MEDGEMMA_API_KEY || "none",
+    model: env.MEDGEMMA_MODEL || "google/medgemma-2-E4B-it", maxTokens: maxTokensFor(language),
+  }, messages, onToken, signal, Number(env.MEDGEMMA_STALL_MS) || Number(env.AI_STALL_MS) || STALL_MS);
 }
 
-/** Human-readable name for each provider, used in error logs. */
-function providerName(fn: Function): string {
-  if (fn === streamExternal) return "external";
-  if (fn === streamBackup) return "backup";
-  if (fn === streamGemini) return "gemini";
-  if (fn === streamWatsonx) return "watsonx";
-  if (fn === streamEmergency) return "emergency_gemini";
-  return "workers_ai";
+export function medgemmaEnabled(env: Env, doctorId?: string): boolean {
+  if (!env.MEDGEMMA_BASE_URL || !doctorId) return false;
+  const allowed = (env.MEDGEMMA_DOCTORS || "dr_arjun").split(",").map((d) => d.trim()).filter(Boolean);
+  return allowed.includes(doctorId);
 }
 
-/**
- * Uses the external provider when configured (much larger free limits), with Workers AI as fallback.
- * Provider order (first available wins):
- *   1. external  — AI_API_KEY (e.g. Groq)
- *   2. gemini    — GEMINI_API_KEY with gemini-2.0-flash-lite (primary fast model)
- *   3. backup    — AI_FALLBACK_API_KEY (e.g. OpenRouter)
- *   4. watsonx   — WATSONX_API_KEY + WATSONX_PROJECT_ID (IBM Cloud)
- *   5. emergency — GEMINI_API_KEY with gemini-2.5-flash (last Gemini resort)
- *   6. workers_ai — Cloudflare Workers AI binding
- */
+/** Uses the external provider when configured (much larger free limits), with Workers AI as fallback. */
 export async function streamAi(
   env: Env,
   messages: Chat[],
@@ -390,17 +302,11 @@ export async function streamAi(
   signal: { aborted: boolean },
   doctorId?: string,
 ): Promise<string> {
-  if (doctorId === "dr_arjun") {
-    const models = [...new Set([DR_SMIT_FREE_MODEL, ...modelChain(env, language)])];
-    return streamWorkersAi(env, messages, language, onToken, signal, models);
-  }
-
   const order: Array<typeof streamWorkersAi> = [];
+  if (medgemmaEnabled(env, doctorId)) order.push(streamMedgemma); // Dr. Smit's own model, first
   if (env.AI_API_KEY) order.push(streamExternal);
-  if (env.GEMINI_API_KEY) order.push(streamGemini);           // primary Gemini (fast, free-tier)
   if (env.AI_FALLBACK_API_KEY) order.push(streamBackup);
-  if (env.WATSONX_API_KEY && env.WATSONX_PROJECT_ID) order.push(streamWatsonx); // IBM WatsonX
-  if (env.GEMINI_API_KEY) order.push(streamEmergency);        // emergency: heavier Gemini 2.5-flash
+  if (env.GEMINI_API_KEY) order.push(streamEmergency); // emergency: tried only after the providers above failed
   if (env.AI) order.push(streamWorkersAi);
   if (!order.length) throw new Error("ai_not_configured");
   // With a fallback provider available, fail over after 2 tries instead of burning the whole budget on one.
@@ -416,7 +322,7 @@ export async function streamAi(
         return await provider(env, messages, language, (t) => ((emitted = true), onToken(t)), signal);
       } catch (e) {
         lastErr = e;
-        console.error("ai_provider_failed", providerName(provider), attempt, String((e as Error).message).slice(0, 160));
+        console.error("ai_provider_failed", provider === streamMedgemma ? "medgemma" : provider === streamExternal ? "external" : provider === streamBackup ? "backup" : provider === streamEmergency ? "emergency_gemini" : "workers_ai", attempt, String((e as Error).message).slice(0, 160));
         if (emitted || signal.aborted) throw e; // never retry/switch providers mid-reply
         if (classifyAiError(e) !== "transient" || attempt === attempts) break;
         const base = Math.min(4000, 400 * 2 ** (attempt - 1));
@@ -593,22 +499,9 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
 
   /** Dr. Ananya uses the adaptive question-bank engine; Dr. Smit keeps the fixed history-taking plan. */
   function planFor(statements: string[], clientText: string) {
-    if (doctorId === "dr_ananya") {
-      const plan = planInterview({ asked }, statements, language, asked.size + 1, { awayEpisodes, justReturned });
-      // If multi-turn distress is accumulating and the safety question hasn't been asked yet, inject it into the
-      // directive as a nudge. The engine still decides the actual question; this is advisory only.
-      if (!asked.has("P12-01") && statements.length >= 2) {
-        const history = evaluateTurnHistory(statements.slice(-8));
-        if (history.suggest_early_safety_question) {
-          plan.directive =
-            `[Safety context: patient has shown accumulating distress signals across turns (${history.signals.join(", ")}). ` +
-            `Consider asking the safety check question soon if it fits naturally. Never force it; follow the client's lead.]\n` +
-            plan.directive;
-        }
-      }
-      return plan;
-    }
-    return planNext(doctorId, asked, clientText, asked.size + 1);
+    return doctorId === "dr_ananya"
+      ? planInterview({ asked }, statements, language, asked.size + 1, { awayEpisodes, justReturned })
+      : planNext(doctorId, asked, clientText, asked.size + 1);
   }
 
   /** After a reconnect, assume the earlier assistant turns walked through the plan in order. */
@@ -739,6 +632,18 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
               ? "You've reached the hourly message limit. Please try again a little later."
               : "The free doctor service has reached today's limit. Please try again tomorrow.",
         });
+      }
+      // Native-language emergency rules run on the ORIGINAL text before translation or any model call,
+      // so a failed or wrong translation can never delay an emergency response.
+      const early = evaluatePatientQuery(text);
+      if (early.is_emergency) {
+        const reply = early.emergency_message!;
+        awaitingSafety = false;
+        await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'user',$3)`, [crypto.randomUUID(), sessionId, text]).catch(() => {});
+        await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [crypto.randomUUID(), sessionId, reply]);
+        await sendVoice(reply, mine);
+        send({ type: "message", role: "assistant", content: reply, triage: 4, is_emergency: true });
+        return;
       }
       send({ type: "status", message: "Thinking…", stage: "llm" });
       // Save the user's message, load history and (for kn/hi) translate for retrieval all at once:

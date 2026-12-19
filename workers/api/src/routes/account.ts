@@ -8,6 +8,7 @@ import { appUrl, sendMail } from "../mailer";
 import { clientIp, throttleBlocked, throttleHit } from "../security";
 import { checkEmail, checkPassword, finish, readJson } from "../validate";
 import { mfa, verifySecondFactor } from "./mfa";
+import { dropPasskeys } from "./passkeys";
 import { sendVerificationEmail, userOut } from "./users";
 
 export const account = new Hono<{ Bindings: Env; Variables: AppVars }>();
@@ -98,6 +99,7 @@ account.post("/reset-password", async (c) => {
     [uid, password],
   );
   await q("DELETE FROM auth_tokens WHERE user_id = $1 AND kind = 'reset_password'", [uid]);
+  await dropPasskeys(q, uid); // recovery must also evict a passkey an intruder may have added
   await audit(c, uid, "password_reset_completed");
   clearAuthCookie(c);
   return c.json({ detail: "Password updated. Please sign in again." });
@@ -123,7 +125,7 @@ account.get("/me/export", requireUser, async (c) => {
   const me = c.var.user!;
   const q = c.var.query;
   const one = (sql: string) => q(sql, [me.id]).catch(() => [] as Record<string, any>[]);
-  const [profile, health, reports, sessions, messages, conversations, consults, avatars, auditRows] = await Promise.all([
+  const [profile, health, reports, sessions, messages, conversations, consults, avatars, auditRows, keys] = await Promise.all([
     one("SELECT id, email, username, full_name, phone, date_of_birth, gender, photo_url, created_at, last_login_at, email_verified_at, mfa_enabled FROM users WHERE id = $1"),
     one("SELECT id, record_type, title, data, recorded_at, created_at FROM health_records WHERE user_id = $1 ORDER BY recorded_at DESC"),
     one("SELECT id, report_type, title, content, data, created_at FROM reports WHERE user_id = $1 ORDER BY created_at DESC"),
@@ -133,10 +135,11 @@ account.get("/me/export", requireUser, async (c) => {
     one("SELECT id, session_id, doctor_id, language, triage_level, duration_seconds, report, created_at FROM consultation_reports WHERE user_id = $1"),
     one("SELECT id, name, status, created_at FROM avatars WHERE user_id = $1"),
     one("SELECT action, ip, created_at FROM audit_log WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1000"),
+    one("SELECT name, rp_id, created_at, last_used_at FROM passkeys WHERE user_id = $1"),
   ]);
   await audit(c, me.id, "data_export");
   return new Response(
-    JSON.stringify({ exported_at: new Date().toISOString(), profile: profile[0] ?? userOut(me), health_records: health, reports, sessions, messages, conversations, consultation_reports: consults, avatars, audit_log: auditRows }, null, 2),
+    JSON.stringify({ exported_at: new Date().toISOString(), profile: profile[0] ?? userOut(me), health_records: health, reports, sessions, messages, conversations, consultation_reports: consults, avatars, audit_log: auditRows, passkeys: keys }, null, 2),
     { headers: { "content-type": "application/json", "content-disposition": 'attachment; filename="medicare-data-export.json"', "cache-control": "no-store" } },
   );
 });

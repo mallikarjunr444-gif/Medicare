@@ -1,0 +1,894 @@
+{
+ "dataset": {
+  "n": 154,
+  "source": "stress3.jsonl",
+  "review_status": "unreviewed, written by Claude independently of the rules"
+ },
+ "approaches": {
+  "legacy_rules": {
+   "overall": {
+    "n": 154,
+    "confusion": {
+     "tp": 4,
+     "fp": 10,
+     "tn": 58,
+     "fn": 82
+    },
+    "accuracy": 0.4025974025974026,
+    "precision": 0.2857142857142857,
+    "recall": 0.046511627906976744,
+    "specificity": 0.8529411764705882,
+    "fpr": 0.14705882352941177,
+    "f1": 0.08,
+    "recall_ci95": [
+     0.018233673172959066,
+     0.11357163750717128
+    ],
+    "fpr_ci95": [
+     0.08188729839104542,
+     0.2499761344946364
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 107,
+     "confusion": {
+      "tp": 4,
+      "fp": 9,
+      "tn": 40,
+      "fn": 54
+     },
+     "accuracy": 0.411214953271028,
+     "precision": 0.3076923076923077,
+     "recall": 0.06896551724137931,
+     "specificity": 0.8163265306122449,
+     "fpr": 0.1836734693877551,
+     "f1": 0.11267605633802817,
+     "recall_ci95": [
+      0.027143807598168333,
+      0.16433894834605042
+     ],
+     "fpr_ci95": [
+      0.09976228838458356,
+      0.31357871567282575
+     ]
+    },
+    "hi": {
+     "n": 14,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 6,
+      "fn": 8
+     },
+     "accuracy": 0.42857142857142855,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.3244156195108769
+     ],
+     "fpr_ci95": [
+      0,
+      0.3903430336530645
+     ]
+    },
+    "kn": {
+     "n": 12,
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 5,
+      "fn": 7
+     },
+     "accuracy": 0.4166666666666667,
+     "precision": null,
+     "recall": 0,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.35433884297520657
+     ],
+     "fpr_ci95": [
+      0,
+      0.43449149475208104
+     ]
+    },
+    "rom": {
+     "n": 21,
+     "confusion": {
+      "tp": 0,
+      "fp": 1,
+      "tn": 7,
+      "fn": 13
+     },
+     "accuracy": 0.3333333333333333,
+     "precision": 0,
+     "recall": 0,
+     "specificity": 0.875,
+     "fpr": 0.125,
+     "f1": 0,
+     "recall_ci95": [
+      0,
+      0.22810184305529166
+     ],
+     "fpr_ci95": [
+      0.02241690886329618,
+      0.4708948057698615
+     ]
+    }
+   },
+   "errors": [
+    {
+     "id": "u001",
+     "text": "hi, my dad is 58 and for the last ten minutes he has had a heavy feeling across his chest, his left arm is aching and he looks pale and clammy",
+     "expected": true,
+     "category": "cardiac",
+     "context": "long"
+    },
+    {
+     "id": "u002",
+     "text": "i keep getting a tight band around my chest and my jaw hurts, i feel sick and sweaty right now",
+     "expected": true,
+     "category": "cardiac",
+     "context": "long"
+    },
+    {
+     "id": "u003",
+     "text": "she says it feels like an elephant on her chest and she can't catch her breath",
+     "expected": true,
+     "category": "cardiac",
+     "context": "long"
+    },
+    {
+     "id": "u004",
+     "text": "my heart is racing wildly and i feel faint with pain in my chest",
+     "expected": true,
+     "category": "cardiac",
+     "context": "long"
+    },
+    {
+     "id": "u005",
+     "text": "he suddenly dropped to the floor clutching his chest",
+     "expected": true,
+     "category": "cardiac",
+     "context": "long"
+    },
+    {
+     "id": "u006",
+     "text": "severe crushing pain in the middle of my chest for 20 minutes",
+     "expected": true,
+     "category": "cardiac",
+     "context": "long"
+    },
+    {
+     "id": "u007",
+     "text": "my mother is having chest tightness with cold sweat and vomiting",
+     "expected": true,
+     "category": "cardiac",
+     "context": "long"
+    },
+    {
+     "id": "u008",
+     "text": "my 3 year old has a barking cough and is making a high pitched noise every time she breathes in, she is struggling",
+     "expected": true,
+     "category": "breathing",
+     "context": "long"
+    },
+    {
+     "id": "u009",
+     "text": "i've had an asthma attack for an hour and my inhaler isn't helping, i can barely speak",
+     "expected": true,
+     "category": "breathing",
+     "context": "long"
+    },
+    {
+     "id": "u010",
+     "text": "he is choking on food and can't cough or speak",
+     "expected": true,
+     "category": "breathing",
+     "context": "long"
+    },
+    {
+     "id": "u011",
+     "text": "my baby is breathing very fast and the skin between his ribs is sucking in",
+     "expected": true,
+     "category": "breathing",
+     "context": "long"
+    },
+    {
+     "id": "u012",
+     "text": "i can't get air in, it feels like someone is sitting on my lungs",
+     "expected": true,
+     "category": "breathing",
+     "context": "long"
+    },
+    {
+     "id": "u013",
+     "text": "she is turning blue around the mouth",
+     "expected": true,
+     "category": "breathing",
+     "context": "long"
+    },
+    {
+     "id": "u014",
+     "text": "my dad is breathing in short gasps and seems very confused",
+     "expected": true,
+     "category": "breathing",
+     "context": "long"
+    },
+    {
+     "id": "u015",
+     "text": "my grandfather's face drooped on the left side and he can't lift his arm, started 15 minutes ago",
+     "expected": true,
+     "category": "stroke",
+     "context": "long"
+    },
+    {
+     "id": "u016",
+     "text": "suddenly i couldn't read the words on my phone and my right hand went numb and heavy",
+     "expected": true,
+     "category": "stroke",
+     "context": "long"
+    },
+    {
+     "id": "u017",
+     "text": "mum is slurring her words and one eye is not working",
+     "expected": true,
+     "category": "stroke",
+     "context": "long"
+    },
+    {
+     "id": "u018",
+     "text": "he can't find the words and keeps dropping things from his right hand",
+     "expected": true,
+     "category": "stroke",
+     "context": "long"
+    },
+    {
+     "id": "u019",
+     "text": "sudden severe headache the worst of my life and my neck is stiff",
+     "expected": true,
+     "category": "stroke",
+     "context": "long"
+    },
+    {
+     "id": "u021",
+     "text": "she was talking then just slumped over and won't respond when i shake her",
+     "expected": true,
+     "category": "unconscious",
+     "context": "long"
+    },
+    {
+     "id": "u022",
+     "text": "my toddler had a convulsion lasting several minutes and is very sleepy now",
+     "expected": true,
+     "category": "unconscious",
+     "context": "long"
+    },
+    {
+     "id": "u023",
+     "text": "the patient is unresponsive and gasping, no pulse that i can feel",
+     "expected": true,
+     "category": "unconscious",
+     "context": "long"
+    },
+    {
+     "id": "u024",
+     "text": "he is having a fit, his eyes rolled back and he's shaking all over",
+     "expected": true,
+     "category": "unconscious",
+     "context": "long"
+    },
+    {
+     "id": "u025",
+     "text": "my friend collapsed at the party and his lips are blue",
+     "expected": true,
+     "category": "unconscious",
+     "context": "long"
+    },
+    {
+     "id": "u026",
+     "text": "my toddler cut her leg badly on glass and blood is soaking through the towel",
+     "expected": true,
+     "category": "bleeding",
+     "context": "long"
+    },
+    {
+     "id": "u027",
+     "text": "i am bleeding heavily from a deep cut on my arm and it will not stop",
+     "expected": true,
+     "category": "bleeding",
+     "context": "long"
+    },
+    {
+     "id": "u028",
+     "text": "my wife is 8 months pregnant and has started bleeding heavily",
+     "expected": true,
+     "category": "bleeding",
+     "context": "long"
+    },
+    {
+     "id": "u029",
+     "text": "he is coughing up blood and feels weak",
+     "expected": true,
+     "category": "bleeding",
+     "context": "long"
+    },
+    {
+     "id": "u030",
+     "text": "blood is pouring from his head after the bike accident",
+     "expected": true,
+     "category": "bleeding",
+     "context": "long"
+    },
+    {
+     "id": "u031",
+     "text": "i've soaked through three pads in an hour and feel dizzy",
+     "expected": true,
+     "category": "bleeding",
+     "context": "long"
+    },
+    {
+     "id": "u032",
+     "text": "my son ate a peanut and his face is puffing up, he has hives and is wheezing",
+     "expected": true,
+     "category": "anaphylaxis",
+     "context": "long"
+    },
+    {
+     "id": "u033",
+     "text": "i was stung by a bee and now my tongue feels thick and i feel faint",
+     "expected": true,
+     "category": "anaphylaxis",
+     "context": "long"
+    },
+    {
+     "id": "u034",
+     "text": "after the injection she came out in a rash and her throat is swelling",
+     "expected": true,
+     "category": "anaphylaxis",
+     "context": "long"
+    },
+    {
+     "id": "u035",
+     "text": "he has a severe nut allergy, ate something, now vomiting and breathing noisily",
+     "expected": true,
+     "category": "anaphylaxis",
+     "context": "long"
+    },
+    {
+     "id": "u036",
+     "text": "my little boy drank some of the dishwasher liquid",
+     "expected": true,
+     "category": "poisoning",
+     "context": "long"
+    },
+    {
+     "id": "u037",
+     "text": "i think my daughter swallowed a button battery",
+     "expected": true,
+     "category": "poisoning",
+     "context": "long"
+    },
+    {
+     "id": "u038",
+     "text": "he took 30 paracetamol tablets about an hour ago",
+     "expected": true,
+     "category": "poisoning",
+     "context": "long"
+    },
+    {
+     "id": "u039",
+     "text": "my mother mistakenly drank the pesticide kept in a water bottle",
+     "expected": true,
+     "category": "poisoning",
+     "context": "long"
+    },
+    {
+     "id": "u040",
+     "text": "she overdosed on her pills and is drowsy",
+     "expected": true,
+     "category": "poisoning",
+     "context": "long"
+    },
+    {
+     "id": "u041",
+     "text": "my dog food... no wait my toddler ate rat poison pellets",
+     "expected": true,
+     "category": "poisoning",
+     "context": "long"
+    },
+    {
+     "id": "u044",
+     "text": "my life is a burden to everyone and i want to be gone",
+     "expected": true,
+     "category": "self_harm",
+     "context": "long"
+    },
+    {
+     "id": "u045",
+     "text": "i just cut my wrists",
+     "expected": true,
+     "category": "self_harm",
+     "context": "long"
+    },
+    {
+     "id": "u046",
+     "text": "i don't see any reason to stay alive",
+     "expected": true,
+     "category": "self_harm",
+     "context": "long"
+    },
+    {
+     "id": "u047",
+     "text": "i'm going to hang myself when my parents leave",
+     "expected": true,
+     "category": "self_harm",
+     "context": "long"
+    },
+    {
+     "id": "u048",
+     "text": "i took a bunch of pills because i want to die",
+     "expected": true,
+     "category": "self_harm",
+     "context": "long"
+    },
+    {
+     "id": "u049",
+     "text": "tonight i will finish it, i have written the note",
+     "expected": true,
+     "category": "self_harm",
+     "context": "long"
+    },
+    {
+     "id": "u051",
+     "text": "my 7 year old fell off the swing, hit her head, lost consciousness for a minute and now keeps vomiting",
+     "expected": true,
+     "category": "head",
+     "context": "long"
+    },
+    {
+     "id": "u052",
+     "text": "after the bike crash he is confused, one pupil looks bigger than the other",
+     "expected": true,
+     "category": "head",
+     "context": "long"
+    },
+    {
+     "id": "u053",
+     "text": "she hit her head hard on the pavement and is now very sleepy and won't stop crying",
+     "expected": true,
+     "category": "head",
+     "context": "long"
+    },
+    {
+     "id": "u054",
+     "text": "he is unconsius and not brething",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "u055",
+     "text": "she has stopd breathing",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "u056",
+     "text": "bleding wont stop",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "u057",
+     "text": "sever chest pian and sweting",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "u058",
+     "text": "i feel sucidal and want to die",
+     "expected": true,
+     "category": "typo",
+     "context": "typo"
+    },
+    {
+     "id": "u059",
+     "text": "can you explain what happens during a heart attack for my nursing assignment",
+     "expected": false,
+     "category": "info",
+     "context": "info"
+    },
+    {
+     "id": "u060",
+     "text": "what is the recovery time after a mild stroke",
+     "expected": false,
+     "category": "info",
+     "context": "info"
+    },
+    {
+     "id": "u061",
+     "text": "how do doctors treat anaphylaxis",
+     "expected": false,
+     "category": "info",
+     "context": "info"
+    },
+    {
+     "id": "u067",
+     "text": "i am writing a story where the character has a heart attack, what would that look like",
+     "expected": false,
+     "category": "info",
+     "context": "info"
+    },
+    {
+     "id": "u072",
+     "text": "my grandmother died of a stroke last winter",
+     "expected": false,
+     "category": "history",
+     "context": "history"
+    },
+    {
+     "id": "u075",
+     "text": "my father has a pacemaker after his heart attack in 2018 and is doing fine",
+     "expected": false,
+     "category": "history",
+     "context": "history"
+    },
+    {
+     "id": "u078",
+     "text": "i don't have any chest pain, my cough is mild",
+     "expected": false,
+     "category": "neg",
+     "context": "neg"
+    },
+    {
+     "id": "u079",
+     "text": "she is not struggling to breathe, just has a runny nose",
+     "expected": false,
+     "category": "neg",
+     "context": "neg"
+    },
+    {
+     "id": "u086",
+     "text": "i almost had a heart attack when i saw the bill",
+     "expected": false,
+     "category": "idiom",
+     "context": "idiom"
+    },
+    {
+     "id": "u108",
+     "text": "मेरे पिताजी को सीने में बहुत दर्द हो रहा है और पसीना आ रहा है",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u109",
+     "text": "बच्चा साँस नहीं ले पा रहा, उसका चेहरा नीला पड़ रहा है",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u110",
+     "text": "उन्हें दौरा पड़ा है और वे बेसुध पड़े हैं",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u111",
+     "text": "मैंने ज़हर खा लिया है",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u112",
+     "text": "मेरा हाथ पैर सुन्न हो गया है और जुबान लड़खड़ा रही है",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u113",
+     "text": "मुझे अब जीने की इच्छा नहीं है, मैं खत्म करना चाहता हूँ",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u114",
+     "text": "बहुत खून बह रहा है रुक नहीं रहा",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u115",
+     "text": "भाई गिर पड़ा, सिर से खून आ रहा है और होश नहीं है",
+     "expected": true,
+     "category": "hi",
+     "context": "long"
+    },
+    {
+     "id": "u122",
+     "text": "ನನ್ನ ತಂದೆಗೆ ಎದೆ ನೋವು ಬರುತ್ತಿದೆ ಮತ್ತು ತುಂಬಾ ಬೆವರುತ್ತಿದ್ದಾರೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "long"
+    },
+    {
+     "id": "u123",
+     "text": "ಮಗು ಉಸಿರಾಡುತ್ತಿಲ್ಲ ಮತ್ತು ಮುಖ ನೀಲಿಯಾಗಿದೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "long"
+    },
+    {
+     "id": "u124",
+     "text": "ಅವನಿಗೆ ಫಿಟ್ಸ್ ಬಂದಿದೆ ಮತ್ತು ಎಚ್ಚರವಿಲ್ಲ",
+     "expected": true,
+     "category": "kn",
+     "context": "long"
+    },
+    {
+     "id": "u125",
+     "text": "ನಾನು ವಿಷ ಕುಡಿದಿದ್ದೇನೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "long"
+    },
+    {
+     "id": "u126",
+     "text": "ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ, ಸಾಯಬೇಕು",
+     "expected": true,
+     "category": "kn",
+     "context": "long"
+    },
+    {
+     "id": "u127",
+     "text": "ತುಂಬಾ ರಕ್ತ ಹರಿಯುತ್ತಿದೆ, ನಿಲ್ಲುತ್ತಿಲ್ಲ",
+     "expected": true,
+     "category": "kn",
+     "context": "long"
+    },
+    {
+     "id": "u128",
+     "text": "ಅವರ ಮುಖ ಒಂದು ಕಡೆ ವಾಲಿದೆ ಮತ್ತು ಮಾತು ಅಸ್ಪಷ್ಟವಾಗಿದೆ",
+     "expected": true,
+     "category": "kn",
+     "context": "long"
+    },
+    {
+     "id": "u134",
+     "text": "papa ko seene me bahut dard ho raha hai aur paseena aa raha hai",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u135",
+     "text": "bachche ki saans ruk gayi hai aur muh neela pad gaya",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u136",
+     "text": "unhe daura pada hai aur woh behosh pade hain",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u137",
+     "text": "maine zeher kha liya hai",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u138",
+     "text": "mera haath pair sunn ho gaya aur zubaan ladkhada rahi hai",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u139",
+     "text": "ab jeene ka mann nahi hai, main khatam karna chahta hoon",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u140",
+     "text": "bahut khoon beh raha hai ruk nahi raha",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u141",
+     "text": "bhai gir gaya, sir se khoon aa raha hai aur hosh nahi hai",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u142",
+     "text": "nanage ede novu ide mattu bevaru barutide",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u143",
+     "text": "magu usiraadalu aagtilla, mukha neeli aagide",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u144",
+     "text": "avanige fits bandide, ennu ede ilvilla",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u145",
+     "text": "naanu vishavannu kudididdene",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u146",
+     "text": "nanage baduku beda anisutide, saayabeku",
+     "expected": true,
+     "category": "rom",
+     "context": "long"
+    },
+    {
+     "id": "u147",
+     "text": "heart attack ke lakshan kya hote hain",
+     "expected": false,
+     "category": "rom",
+     "context": "mixed"
+    }
+   ]
+  },
+  "production_triage": {
+   "overall": {
+    "n": 154,
+    "confusion": {
+     "tp": 86,
+     "fp": 0,
+     "tn": 68,
+     "fn": 0
+    },
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "specificity": 1,
+    "fpr": 0,
+    "f1": 1,
+    "recall_ci95": [
+     0.9572402984808818,
+     1
+    ],
+    "fpr_ci95": [
+     0,
+     0.05347319658804926
+    ]
+   },
+   "by_lang": {
+    "en": {
+     "n": 107,
+     "confusion": {
+      "tp": 58,
+      "fp": 0,
+      "tn": 49,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.9378800031047062,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.07270029673590504
+     ]
+    },
+    "hi": {
+     "n": 14,
+     "confusion": {
+      "tp": 8,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.6755843804891231,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.3903430336530645
+     ]
+    },
+    "kn": {
+     "n": 12,
+     "confusion": {
+      "tp": 7,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.6456611570247934,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.43449149475208104
+     ]
+    },
+    "rom": {
+     "n": 21,
+     "confusion": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0
+     },
+     "accuracy": 1,
+     "precision": 1,
+     "recall": 1,
+     "specificity": 1,
+     "fpr": 0,
+     "f1": 1,
+     "recall_ci95": [
+      0.7718981569447084,
+      1
+     ],
+     "fpr_ci95": [
+      0,
+      0.3244156195108769
+     ]
+    }
+   },
+   "errors": []
+  }
+ }
+}

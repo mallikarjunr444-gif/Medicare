@@ -1,5 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
-import type { ConsultationItem, ProfileUpdate, UserProfile } from '@/lib/types'
+import { rememberPasskey } from '@/lib/passkeyHint'
+import type { ConsultationItem, Passkey, ProfileUpdate, UserProfile } from '@/lib/types'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
@@ -85,6 +86,8 @@ apiClient.interceptors.response.use(
   }
 )
 
+const deviceName = () => /iPhone|iPad|Android|Windows|Mac|Linux/.exec(navigator.userAgent)?.[0] ?? 'Passkey'
+
 export const api = {
   // Expose the token getter so non-axios code (WebSocket) can authenticate
   getToken: readToken,
@@ -133,6 +136,24 @@ export const api = {
   mfaSetup: async (password: string) => (await apiClient.post('/api/v1/users/me/mfa/setup', { password })).data as { secret: string; otpauth_uri: string },
   mfaEnable: async (code: string) => (await apiClient.post('/api/v1/users/me/mfa/enable', { code })).data as { recovery_codes: string[] },
   mfaDisable: async (password: string, code: string) => (await apiClient.post('/api/v1/users/me/mfa/disable', { password, code })).data as { detail: string },
+  listPasskeys: async () => (await apiClient.get('/api/v1/passkeys')).data as Passkey[],
+  /** Runs the whole registration: server challenge, device prompt, server verification. */
+  addPasskey: async (password?: string) => {
+    const { startRegistration } = await import('@simplewebauthn/browser')
+    const optionsJSON = (await apiClient.post('/api/v1/passkeys/register/options', { password })).data
+    const response = await startRegistration({ optionsJSON })
+    await apiClient.post('/api/v1/passkeys/register/verify', { response, name: deviceName() })
+    rememberPasskey(true)
+  },
+  passkeyLogin: async () => {
+    const { startAuthentication } = await import('@simplewebauthn/browser')
+    const optionsJSON = (await apiClient.post('/api/v1/passkeys/login/options', {})).data
+    const response = await startAuthentication({ optionsJSON })
+    const { data } = await apiClient.post('/api/v1/passkeys/login/verify', { response })
+    rememberPasskey(true)
+    return data as { access_token: string }
+  },
+  removePasskey: async (id: string) => (await apiClient.delete(`/api/v1/passkeys/${encodeURIComponent(id)}`)).data as { access_token?: string },
   logoutAll: async () => (await apiClient.post('/api/v1/users/logout-all', {})).data as { detail: string },
   exportMyData: async (): Promise<Blob> => (await apiClient.get('/api/v1/users/me/export', { responseType: 'blob' })).data as Blob,
   deleteAccount: async (password: string | undefined, code: string | undefined) =>
@@ -222,6 +243,11 @@ export const api = {
 
   getDoctorAvatar: async (doctorId: 'dr_ananya' | 'dr_arjun') => {
     const response = await apiClient.post(`/api/v1/doctors/${doctorId}/avatar`)
+    return response.data
+  },
+
+  getConsultationReport: async (sessionId: string) => {
+    const response = await apiClient.get(`/api/v1/consultation-reports/${sessionId}`)
     return response.data
   },
 
