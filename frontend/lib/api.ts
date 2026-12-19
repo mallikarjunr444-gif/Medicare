@@ -88,6 +88,12 @@ apiClient.interceptors.response.use(
 
 const deviceName = () => /iPhone|iPad|Android|Windows|Mac|Linux/.exec(navigator.userAgent)?.[0] ?? 'Passkey'
 
+function ensurePasskeySupported() {
+  if (typeof window === 'undefined') throw new DOMException('Passkeys require a browser.', 'NotSupportedError')
+  if (!window.isSecureContext) throw new DOMException('Passkeys require HTTPS or localhost.', 'SecurityError')
+  if (!window.PublicKeyCredential || !navigator.credentials) throw new DOMException('This browser or device does not support passkeys.', 'NotSupportedError')
+}
+
 export const api = {
   // Expose the token getter so non-axios code (WebSocket) can authenticate
   getToken: readToken,
@@ -139,6 +145,7 @@ export const api = {
   listPasskeys: async () => (await apiClient.get('/api/v1/passkeys')).data as Passkey[],
   /** Runs the whole registration: server challenge, device prompt, server verification. */
   addPasskey: async (password?: string) => {
+    ensurePasskeySupported()
     const { startRegistration } = await import('@simplewebauthn/browser')
     const optionsJSON = (await apiClient.post('/api/v1/passkeys/register/options', { password })).data
     const response = await startRegistration({ optionsJSON })
@@ -146,6 +153,7 @@ export const api = {
     rememberPasskey(true)
   },
   passkeyLogin: async () => {
+    ensurePasskeySupported()
     const { startAuthentication } = await import('@simplewebauthn/browser')
     const optionsJSON = (await apiClient.post('/api/v1/passkeys/login/options', {})).data
     const response = await startAuthentication({ optionsJSON })

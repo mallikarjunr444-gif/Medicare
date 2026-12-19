@@ -662,6 +662,28 @@ Requires Node 20+. Next.js 16 differs from older releases: read [`frontend/AGENT
 
 ---
 
+## Configuration reference
+
+![Environment](https://img.shields.io/badge/config-worker%20%7C%20Firebase%20%7C%20AI-4B5563?style=flat-square&logo=dotenv&logoColor=white)
+
+| Name | Kind | Purpose |
+|---|---|---|
+| `DATABASE_URL`, `JWT_SECRET_KEY` | secret | Required. Neon connection string; token signing key (32+ chars) |
+| `FIREBASE_PROJECT_ID` | var | Firebase project whose ID tokens the API accepts |
+| `CORS_ORIGINS` | var | Exact allowed website origins (no wildcards) |
+| `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY` | secret | Main, backup and emergency chat providers; Gemini also powers voice |
+| `TTS_PROVIDER`, `TTS_VOICE_MALE`, `TTS_VOICE_FEMALE` | var | Voice engine and doctor voices |
+| `INDIC_TTS_URL`, `INDIC_TTS_API_KEY` | var / secret | Optional self-hosted Hindi and Kannada voice |
+| `EMAIL_API_KEY`, `EMAIL_FROM`, `APP_URL` | secret / var | Verification and reset email |
+| `SENTRY_DSN` | secret | Error reporting |
+| `PSYCHOLOGIST_EMAILS` | var | Emails granted the psychologist role |
+| `AI_USER_HOURLY_CAP`, `AI_DAILY_CAP` | var | Per-user and global AI usage caps |
+| `MFA_ENC_KEY` | secret | Optional dedicated key for encrypting two-step secrets |
+
+Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker secrets with `npx wrangler secret put <NAME>`.
+
+---
+
 ## Testing
 
 ![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white) ![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
