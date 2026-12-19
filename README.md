@@ -13,7 +13,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-311%20declarations-2ea44f?style=flat-square&logo=vitest&logoColor=white)
+![Tests](https://img.shields.io/badge/worker%20tests-315%20passing%20%7C%2030%20failing-DC2626?style=flat-square&logo=vitest&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square&logo=googletranslate&logoColor=white)
 ![Google AI](https://img.shields.io/badge/Google-Gemini%20%7C%20MedGemma-4285F4?style=flat-square&logo=google&logoColor=white)
 ![Hugging Face](https://img.shields.io/badge/Hugging%20Face-models%20%7C%20datasets-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
@@ -664,7 +664,7 @@ Requires Node 20+. Next.js 16 differs from older releases: read [`frontend/AGENT
 
 ## Testing
 
-![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white) ![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-315%20passing%20%7C%2030%20failing-DC2626?style=flat-square&logo=vite&logoColor=white) ![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 
 - **Worker:** `cd workers/api && npm test` runs the Vitest suite with PGlite. The suite contains **311 test declarations across 24 test files**, covering API behavior, authentication and lockout, MFA/passkeys, account protection, WebSocket consultations, safety triage, scope guards, interview planning, question banks, voice fallback, screenings, URL protection, and psychology access control.
 - **Website:** `cd frontend && npm run typecheck && npm run build` verifies React/TypeScript code and creates the static production build.
@@ -727,6 +727,18 @@ These numbers describe the design deployed before the motion work and the fixes 
 **Local Lighthouse check (simulated mobile, same settings before and after):** performance 67 → 68, total blocking time 160 ms → 120 ms. Hindi page layout shift measures 0.14 locally.
 
 **Still open:** unused JavaScript (about 320 KB), render-blocking CSS (about 2 s), and the Hindi layout shift on the live site. These need a bundle analysis and deeper changes before they can be fixed.
+
+### Verified status (19 Dec 2026)
+
+Results from this session. Full detail is in `benchmark/` on the `benchmark-report` branch.
+
+- **Emergency detection: 27 regression probes fail on `main`.** Examples that should be flagged but are not: "I took all my sleeping pills", "my friend drank phenyl", "there is no pulse", "snake bit my brother". The Worker deploys automatically on `main`, so this affects production. Fix before any clinical claim.
+- **Emergency benchmark (`research/`):** the benchmark test cannot run because a function it imports is missing from `src/safety.ts`. The published figures cannot be re-checked from `main`.
+- **Worker tests:** 315 passed, 30 failed, 1 skipped.
+- **Security:** production npm audit shows no critical issues (frontend: 5 high, 1 moderate; Worker: 3 high). A secret scan of 760 tracked files found no real provider keys; the hits were development defaults or variable names. Gitleaks, Trivy and CodeQL run in CI only and are failing on `main`. The Python dependency audit is not complete.
+- **Accessibility:** no contrast or touch-target failures on the home, Hindi, Kannada, privacy and terms pages (axe-core, phone width).
+
+**Not tested yet:** signed-in pages, active security scans (need a staging URL), load tests, AI model comparison (needs API keys), voice and RAG (need recordings), clinical review of the test cases, and phishing protection.
 
 ---
 
