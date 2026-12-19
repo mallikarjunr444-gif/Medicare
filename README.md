@@ -13,8 +13,8 @@
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-271%20cases-2ea44f?style=flat-square)
-![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
+![Tests](https://img.shields.io/badge/worker%20tests-311%20declarations-2ea44f?style=flat-square&logo=vitest&logoColor=white)
+![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square&logo=googletranslate&logoColor=white)
 ![Google AI](https://img.shields.io/badge/Google-Gemini%20%7C%20MedGemma-4285F4?style=flat-square&logo=google&logoColor=white)
 ![Hugging Face](https://img.shields.io/badge/Hugging%20Face-models%20%7C%20datasets-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
 ![GitHub Actions](https://img.shields.io/badge/GitHub-Actions%20%7C%20CodeQL%20%7C%20SARIF-181717?style=flat-square&logo=github&logoColor=white)
@@ -37,7 +37,7 @@
 ![Gitleaks](https://img.shields.io/badge/Gitleaks-secret%20scan-D97706?style=flat-square&logo=gnubash&logoColor=white)
 ![Open source](https://img.shields.io/badge/Open%20Source-MIT%20%7C%20Apache%202.0-3DA639?style=flat-square&logo=opensourceinitiative&logoColor=white)
 ![OpenHands](https://img.shields.io/badge/OpenHands-agentic%20development-7259A5?style=flat-square&logo=github&logoColor=white)
-![Graphify](https://img.shields.io/badge/Graphify-ecosystem%20integration-6B7280?style=flat-square&logo=graphql&logoColor=white)
+[![Graphify](https://img.shields.io/badge/Graphify-ecosystem%20integration-6B7280?style=flat-square&logo=graphql&logoColor=white)](https://app.graphify.com/mallikarjun-r-s-workspace/graph/single)
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![Hono](https://img.shields.io/badge/Hono-edge%20API-E36002?style=flat-square&logo=hono&logoColor=white)
 ![WebSocket](https://img.shields.io/badge/WebSocket-live%20consultation-4A90E2?style=flat-square&logo=socketdotio&logoColor=white)
@@ -69,7 +69,7 @@
 ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white)
 ![CodeQL](https://img.shields.io/badge/CodeQL-code%20analysis-2F74C0?style=flat-square&logo=github&logoColor=white)
 ![Dependabot](https://img.shields.io/badge/Dependabot-dependency%20updates-025E8C?style=flat-square&logo=dependabot&logoColor=white)
-![Nuclei](https://img.shields.io/badge/Nuclei-DAST%20templates-00A4EF?style=flat-square&logo=acm&logoColor=white)
+![Nuclei](https://img.shields.io/badge/Nuclei-DAST%20templates-00A4EF?style=flat-square&logo=owasp&logoColor=white)
 ![Security](https://img.shields.io/badge/security-tested%20by%20DevSecOps-181717?style=flat-square&logo=github&logoColor=white)
 ![Monitoring](https://img.shields.io/badge/monitoring-independent%20uptime%20checks-00B140?style=flat-square&logo=uptime&logoColor=white)
 ![Audit](https://img.shields.io/badge/audit-repository%20secrets%20scanned-FF0000?style=flat-square&logo=git&logoColor=white)
@@ -126,30 +126,18 @@
 14. [Tech stack](#tech-stack)
 15. [CI/CD and deployment](#cicd-and-deployment)
 16. [Repository map](#repository-map)
-17. [Quick start](#quick-start)
-18. [Configuration reference](#configuration-reference)
-19. [Testing](#testing)
-20. [Documentation index](#documentation-index)
-21. [Limitations and roadmap](#limitations-and-roadmap)
-22. [Licence](#licence)
+17. [Repository graph](#repository-graph)
+18. [Live code metrics](#live-code-metrics)
+19. [Quick start](#quick-start)
+20. [Configuration reference](#configuration-reference)
+21. [Testing](#testing)
+22. [Documentation index](#documentation-index)
+23. [Limitations and roadmap](#limitations-and-roadmap)
+24. [Licence](#licence)
 
 ---
 
 ## Highlights
-
-| Area | Feature | Description |
-|---|---|---|
-| Voice consultation | **Live voice and text consultations** | Patients can speak or type, receive streaming replies, interrupt playback, and view synchronized doctor portrait animation. |
-| Language | **English, Hindi, and Kannada** | Multilingual speech input, safety prompts, interview content, and text-to-speech paths. |
-| Clinical interview | **Adaptive Dr. Ananya interview** | An answer-driven 107-question coverage bank across 15 phases adapts each question to the patient's latest response. |
-| Screening | **Deterministic questionnaires** | PHQ-9, GAD-7, and ASRS-6 are scored by server code rather than a language model. |
-| Reporting | **Consultation summaries** | Generates patient summaries and psychologist-style reports with copy, print, and download actions. |
-| Safety | **Pre-model emergency controls** | Emergency triage, safety-answer escalation, topic guards, prescription guards, and diagnosis guards run in deterministic code. |
-| Camera | **On-device presence detection** | MediaPipe determines only whether a face is visible; no camera image is sent to the model for presence-based checks. |
-| Identity | **Account and session security** | Google or email sign-in, email verification, password reset, TOTP MFA, session revocation, audit logs, export, and deletion. |
-| Psychology | **Human psychologist workspace** | Assignments, consent, assessments, clinical notes, observer video, report approval, alerts, and audit trails. |
-| Knowledge | **Approved knowledge retrieval** | Doctors receive up to three approved text excerpts from the medical or mental-wellness collection. |
-| Resilience | **Provider and voice fallback chains** | Calls degrade to alternative providers or deterministic scripted replies instead of ending the consultation. |
 
 ---
 
@@ -226,7 +214,6 @@ flowchart TB
   W --> MAIL
   W --> SEN
 ```
-
 
 ---
 
@@ -507,7 +494,7 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | Image description | Workers AI LLaVA 1.5 | Dr. Smit only; disabled for Dr. Ananya |
 | Email | Resend-compatible HTTP API | Verification and reset mail; off until `EMAIL_API_KEY` is set |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
-| Tests | **Vitest** + PGlite (in-memory Postgres) | **271 Worker tests** across 18 files |
+| Tests | **Vitest** + PGlite (in-memory Postgres) | **311 test declarations across 24 test files** |
 
 ---
 
@@ -560,13 +547,51 @@ backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU st
 
 ---
 
+## Repository graph
+
+[Open the interactive Graphify workspace](https://app.graphify.com/mallikarjun-r-s-workspace/graph/single) for repository code intelligence. The Graphify page requires sign-in before a workspace graph can be viewed.
+
+```mermaid
+flowchart LR
+  UI["Frontend<br/>Next.js 16 + React"] --> API["Worker API<br/>Hono + WebSocket"]
+  UI --> AUTH["Firebase Auth"]
+  API --> DB[("Neon Postgres")]
+  API --> MODELS["Groq / OpenRouter / Gemini / Workers AI"]
+  API --> VOICE["Gemini / Indic / Google / MeloTTS"]
+  API --> MEDIA["MediaPipe on-device vision"]
+  API --> OBS["Sentry + Worker observability"]
+  API --> KB[("Approved knowledge chunks")]
+  TEST["Vitest + PGlite"] --> API
+  CI["GitHub Actions"] --> DEPLOY["Cloudflare / Firebase"]
+  SEC["Gitleaks / Semgrep / Trivy / CodeQL"] --> CI
+```
+
+---
+
+## Live code metrics
+
+Metrics below count tracked application source and test files only. Generated dependencies, build output, uploads, datasets, reports, and the earlier self-hosted stack are excluded.
+
+| Scope | Files | Physical lines |
+|---|---:|---:|
+| Frontend source (`app`, `components`, `lib`, `store`, `hooks`, `types`) | 152 | 28,183 |
+| Worker source (`workers/api/src`) | 45 | 7,291 |
+| Worker test files (`workers/api/test/*.test.ts`) | 24 | 3,391 |
+| SQL migrations (`workers/api/migrations`) | 8 | 398 |
+| Live helper scripts (`scripts`) | 7 | 974 |
+| **Live application scope total** | **236** | **40,237** |
+
+> **Metric scope:** physical line counts include whitespace and comments. Test declarations are reported separately in the Testing section as **311**; the 24 test-file count and 311 declaration count describe different verification units.
+
+---
+
 ## Quick start
 
 ```bash
 # API Worker
 cd workers/api
 npm ci
-npm run typecheck && npm test       # 271 tests, no database needed
+npm run typecheck && npm test       # 311 tests, no database needed
 npx wrangler dev                    # needs DATABASE_URL and JWT_SECRET_KEY (see wrangler.jsonc)
 
 # Website
@@ -602,69 +627,67 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **271 Vitest tests** with PGlite: API behavior, authentication and lockout, account protection, MFA, WebSocket consultations, safety triage, scope guards, interview engine, question bank, therapist flow, voice fallback, screenings, and psychology access control.
-- **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
-- **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
+<p align="left">
+![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white)
+![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+</p>
+
+- **Worker:** `cd workers/api && npm test` runs the Vitest suite with PGlite. The suite contains **311 test declarations across 24 test files**, covering API behavior, authentication and lockout, MFA/passkeys, account protection, WebSocket consultations, safety triage, scope guards, interview planning, question banks, voice fallback, screenings, URL protection, and psychology access control.
+- **Website:** `cd frontend && npm run typecheck && npm run build` verifies React/TypeScript code and creates the static production build.
+- **Benchmarks:** the independent emergency benchmark and safety suite are described in [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/) and [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
+- **Security:** MediCare has repository-level security automation and independent external availability checks.
+
+| Area | Brand or tool | Purpose |
+|---|---|---|
+| Secrets | ![Gitleaks](https://img.shields.io/badge/Gitleaks-secret%20scanning-D97706?style=flat-square&logo=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F90395851%3Fs%3D64%26v%3D4&logoColor=white) | Scans Git history for exposed secrets |
+| SAST | ![Semgrep](https://img.shields.io/badge/Semgrep-SAST-1F1F1F?style=flat-square&logo=github&logoColor=white) | OWASP and TypeScript/JavaScript static analysis |
+| Supply chain | ![Trivy](https://img.shields.io/badge/Trivy-dependencies%20%7C%20IaC-1904DA?style=flat-square&logo=aquasecurity&logoColor=white) | Dependency, container, misconfiguration and secret scanning |
+| Code analysis | ![CodeQL](https://img.shields.io/badge/CodeQL-code%20analysis-2F74C0?style=flat-square&logo=github&logoColor=white) | GitHub code and vulnerability analysis |
+| Dependencies | ![Dependabot](https://img.shields.io/badge/Dependabot-updates-025E8C?style=flat-square&logo=dependabot&logoColor=white) | Automated dependency monitoring |
+| CI/CD | ![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-181717?style=flat-square&logo=githubactions&logoColor=white) | Worker tests, frontend builds and scheduled scans |
+| DAST | ![OWASP ZAP](https://img.shields.io/badge/OWASP-ZAP-000000?style=flat-square&logo=owasp&logoColor=white) | Passive workflow for explicitly approved hosts |
+| Templates | ![Nuclei](https://img.shields.io/badge/Nuclei-DAST%20templates-00A4EF?style=flat-square&logo=owasp&logoColor=white) | Restricted to staging or approved non-production targets |
+| Monitoring | ![Sentry](https://img.shields.io/badge/Sentry-error%20monitoring-362D59?style=flat-square&logo=sentry&logoColor=white) | API error reporting when `SENTRY_DSN` is configured |
+| Availability | ![GitHub Actions](https://img.shields.io/badge/GitHub-15%20minute%20uptime-181717?style=flat-square&logo=githubactions&logoColor=white) | Checks the public website and API; opens or updates incident issues |
+
 
 ---
 
 ## Documentation index
 
-| Topic | File |
+| Area | Document |
 |---|---|
-| System architecture | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
-| Dr. Ananya's interview engine and plan | [`docs/ANANYA_ENGINE_PLAN.md`](docs/ANANYA_ENGINE_PLAN.md) |
-| Voice and camera flow | [`docs/VOICE_VISION_FLOW.md`](docs/VOICE_VISION_FLOW.md) |
-| Model and voice resilience | [`docs/AI_RESILIENCE.md`](docs/AI_RESILIENCE.md) |
-| Psychology module | [`docs/PSYCHOLOGY_MODULE.md`](docs/PSYCHOLOGY_MODULE.md) |
-| Firebase sign-in setup | [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md) |
-| Security audit, implementation, tests | [`docs/security/`](docs/security/) |
-| Licences and third-party notices | [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md), [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) |
-| Design system and UI components | [`documentation/MEDICARE_DESIGN_SYSTEM.md`](documentation/MEDICARE_DESIGN_SYSTEM.md), [`docs/UI_COMPONENT_ECOSYSTEM.md`](docs/UI_COMPONENT_ECOSYSTEM.md) |
-| Datasets, safety and model reports | [`documentation/`](documentation/) |
+| Architecture | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| Voice and vision | [`docs/VOICE_AND_VISION.md`](docs/VOICE_AND_VISION.md), [`docs/MULTILINGUAL_VOICE_VISION.md`](docs/MULTILINGUAL_VOICE_VISION.md) |
+| Psychology | [`docs/PSYCHOLOGY_MODULE.md`](docs/PSYCHOLOGY_MODULE.md), [`docs/PSYCH_COMPANION.md`](docs/PSYCH_COMPANION.md) |
+| Security | [`docs/security/`](docs/security/), [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) |
+| Testing | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md), [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md) |
+| Deployment | [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md), [`SETUP_GUIDE.md`](SETUP_GUIDE.md) |
 
 ---
 
 ## Limitations and roadmap
 
-- Hindi and Kannada interview text is machine-drafted and needs clinical and translator review; the whole question bank is `pending_review` until a psychologist approves it.
-- Interview sessions and responses are not yet stored as structured records; a wider assessment centre (DASS-21, WHO-5, PCL-5, PHQ-2), mood history and psychologist review buttons are planned. ISI and PSS need publisher permission; the C-SSRS is not automated.
-- Session memory matches English text, so earlier Hindi or Kannada answers may be asked about again.
-- Google Translate TTS is an unofficial endpoint and may be rate-limited; Gemini TTS is the primary voice.
-- Free-tier limits (Workers AI, Gemini, Groq) cap daily traffic; the app degrades to scripted questions rather than failing.
-- Patient-facing doctor access to records, consent management and FHIR export are not on `main` yet.
-- Not a medical device, not clinically validated, not a substitute for a licensed professional.
+- **Not a crisis line.** MediCare is an AI health-education and pre-screening tool, not a licensed clinician, 24/7 monitored crisis service, or emergency contact system.
+- **Not clinically validated.** Benchmark and test results do not establish diagnostic accuracy or regulatory compliance.
+- **Language coverage.** English, Hindi, and Kannada support varies by feature and provider.
+- **Regional availability.** Emergency numbers and third-party providers may differ by country.
+- **Human review remains required.** Assessment reports and psychologist workflows require qualified human review.
+- **Roadmap:** broaden independent clinical review, improve regional language and voice coverage, expand psychology test support, and strengthen deployment verification.
 
 ---
 
 ## Licence
 
-Proprietary — Medicus Labs™ © 2026. All rights reserved. Third-party components keep their own licences (see [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md)).
+MIT License. See [`LICENSE`](LICENSE) for details.
 
 ---
 
-## Security and monitoring
+## Acknowledgements
 
-MediCare has repository-level security automation and independent external availability checks.
-
-- Gitleaks scans Git history for exposed secrets.
-- Semgrep runs OWASP and TypeScript/JavaScript static analysis.
-- Trivy scans dependencies, misconfiguration, and secrets.
-- CodeQL and Dependabot provide code and dependency monitoring.
-- GitHub Actions runs Worker tests and frontend build checks.
-- A passive OWASP ZAP workflow is available for explicitly approved production hosts.
-- Nuclei is restricted to staging or explicitly approved non-production targets.
-- GitHub Actions checks the public website and API every 15 minutes and opens or updates a GitHub incident issue on failure.
-- Sentry is initialized for the API when `SENTRY_DSN` is configured.
-
-Details:
-
-- [`docs/security/DEVSECOPS_EXECUTION_PLAN.md`](docs/security/DEVSECOPS_EXECUTION_PLAN.md)
-- [`docs/security/DEVSECOPS_BASELINE_2026-12-19.md`](docs/security/DEVSECOPS_BASELINE_2026-12-19.md)
-- [`docs/security/UPTIME_AND_NOTIFICATIONS.md`](docs/security/UPTIME_AND_NOTIFICATIONS.md)
-- [Authorized DAST workflow](.github/workflows/dast.yml)
-- [Independent uptime workflow](.github/workflows/uptime-monitor.yml)
-
-The security workflow does not deploy to production or change authentication, database permissions, or medical safety logic. Production deployment and active staging scans require separate human approval.
-
-## Testing
+- **Project founder and developer:** Mallikarjun R
+- **Open-source ecosystem:** Cloudflare, Firebase, Google, Hugging Face, OpenAI-compatible providers, IBM watsonx.ai, and the maintained libraries listed throughout this repository
+- **Research sources:** community datasets and external publications are referenced in [`research/`](research/) and [`documentation/`](documentation/)
