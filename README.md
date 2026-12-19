@@ -20,12 +20,32 @@
 ![GitHub Actions](https://img.shields.io/badge/GitHub-Actions%20%7C%20CodeQL%20%7C%20SARIF-181717?style=flat-square&logo=github&logoColor=white)
 ![MIT license](https://img.shields.io/badge/license-MIT-green?style=flat-square&logo=opensourceinitiative&logoColor=white)
 ![Safety benchmark](https://img.shields.io/badge/safety%20benchmark-94.4%25%20recall-2ea44f?style=flat-square&logo=medibangpaint&logoColor=white)
+![Sentry](https://img.shields.io/badge/Sentry-error%20monitoring-362D59?style=flat-square&logo=sentry&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-AI%20provider-F55036?style=flat-square&logo=groq&logoColor=white)
+![OpenRouter](https://img.shields.io/badge/OpenRouter-AI%20fallback-6467F2?style=flat-square&logo=openrouter&logoColor=white)
+![IBM Watsonx](https://img.shields.io/badge/IBM-watsonx.ai-052FAD?style=flat-square&logo=ibm&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-on--device%20vision-0097A7?style=flat-square&logo=google&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-self--hosted%20services-2496ED?style=flat-square&logo=docker&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Cloudflare Turnstile](https://img.shields.io/badge/Turnstile-bot%20protection-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+![Google Safe Browsing](https://img.shields.io/badge/Google-Safe%20Browsing-4285F4?style=flat-square&logo=google&logoColor=white)
+![URLhaus](https://img.shields.io/badge/URLhaus-threat%20feed-0A3D91?style=flat-square&logo=abuseipdb&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?style=flat-square&logo=vite&logoColor=white)
+![Semgrep](https://img.shields.io/badge/Semgrep-SAST-1F1F1F?style=flat-square&logo=semgrep&logoColor=white)
+![Trivy](https://img.shields.io/badge/Trivy-security%20scan-1904DA?style=flat-square&logo=aquasecurity&logoColor=white)
+![Gitleaks](https://img.shields.io/badge/Gitleaks-secret%20scan-D97706?style=flat-square&logo=gnubash&logoColor=white)
+![Open source](https://img.shields.io/badge/Open%20Source-MIT%20%7C%20Apache%202.0-3DA639?style=flat-square&logo=opensourceinitiative&logoColor=white)
+![OpenHands](https://img.shields.io/badge/OpenHands-agentic%20development-7259A5?style=flat-square&logo=github&logoColor=white)
+![Graphify](https://img.shields.io/badge/Graphify-ecosystem%20integration-6B7280?style=flat-square&logo=graphql&logoColor=white)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
 
 </div>
 
 ---
+
+> **Platform ecosystem:** live or configured integrations include Next.js, Cloudflare Workers, Firebase, Neon/PostgreSQL, Google Gemini/MedGemma, Hugging Face, Groq, OpenRouter, IBM watsonx.ai, MediaPipe, Sentry, Docker/FastAPI, GitHub Actions, and the URL-security stack. OpenHands and Graphify are shown as open developer/ecosystem tools; they are not claimed as live runtime dependencies unless explicitly configured in the repository.
 
 > **Honest scope.** Dr. Smit and Dr. Ananya are **AI assistants, not licensed clinicians.** They never diagnose, never prescribe, and never decide that a person is safe. Emergencies are handed to human help immediately (India: **112**, KIRAN **1800-599-0019**, Tele-MANAS **14416**). MediCare is a pre-screening and health-education tool, not a regulated medical service or medical device, and it has not been clinically validated.
 
