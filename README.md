@@ -13,7 +13,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/worker%20tests-288%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/worker%20tests-290%20passing-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
@@ -149,7 +149,7 @@ flowchart TB
   subgraph Back["Data and external services"]
     direction LR
     DB[("Neon Postgres<br/>users, sessions, messages,<br/>knowledge, psych tables")]
-    LLM["Chat LLMs<br/>Groq, OpenRouter, Gemini"]
+    LLM["Chat LLMs<br/>MedGemma 2 (self-hosted), Groq,<br/>OpenRouter, Gemini"]
     TTS["Voice<br/>Gemini TTS, Indic TTS,<br/>Google Translate TTS"]
     MAIL["Email API<br/>verification, reset"]
     SEN["Sentry<br/>errors only"]
@@ -204,7 +204,7 @@ flowchart TD
 flowchart LR
   subgraph Chat["Chat model chain (each step only if configured)"]
     direction LR
-    M1["Main<br/>Groq<br/>AI_API_KEY"] --> M2["Backup<br/>OpenRouter<br/>AI_FALLBACK_API_KEY"] --> M3["Emergency<br/>Gemini 2.5 Flash<br/>GEMINI_API_KEY"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B<br/>then Gemma 4"] --> M5["Scripted question<br/>degraded reply"]
+    M0["MedGemma 2<br/>Dr. Smit only, self-hosted<br/>MEDGEMMA_BASE_URL"] --> M1["Main<br/>Groq<br/>AI_API_KEY"] --> M2["Backup<br/>OpenRouter<br/>AI_FALLBACK_API_KEY"] --> M3["Emergency<br/>Gemini 2.5 Flash<br/>GEMINI_API_KEY"] --> M4["Workers AI<br/>Llama 4 Scout / 3.3 70B<br/>then Gemma 4"] --> M5["Scripted question<br/>degraded reply"]
   end
   subgraph Voice["Voice chain (per sentence chunk)"]
     direction LR
@@ -212,6 +212,7 @@ flowchart LR
   end
 ```
 
+- When `MEDGEMMA_BASE_URL` is set, Dr. Smit tries his own MedGemma 2 server first (`services/medgemma`). If that server is down or slow, the normal provider chain answers, so Dr. Smit never goes silent.
 - A model that produces no output for about 12 s counts as stuck and the next provider takes over; one reply is capped at about 40 s overall.
 - With three or more providers each gets one try before failing over, so the emergency provider is reached inside the time budget.
 - Hindi and Kannada get a larger token budget (700 vs 320) because those scripts use more tokens.
@@ -402,13 +403,13 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 | API | **Cloudflare Worker**, **Hono**, TypeScript, WebSocket | Routes under `/api/v1/*` |
 | Database | **Neon Postgres** over HTTP | bcrypt runs inside Postgres to fit the Workers CPU limit |
 | Knowledge retrieval | Postgres full-text search over approved `knowledge_chunks`, 3 excerpts per turn | Loaded by `scripts/load_knowledge.py` |
-| Chat models | Groq → OpenRouter → Gemini → **Workers AI** (Llama 4 Scout, Llama 3.3 70B, Gemma 4) | Each step optional |
+| Chat models | **MedGemma 2 E4B-it** (Dr. Smit only, self-hosted, optional) → Groq → OpenRouter → Gemini → **Workers AI** (Llama 4 Scout, Llama 3.3 70B, Gemma 4) | Each step optional; any failure falls through to the next |
 | Speech to text | Browser recognition or Workers AI **Whisper large-v3-turbo** | |
 | Text to speech | Gemini TTS → optional self-hosted Indic TTS → Google Translate TTS → MeloTTS → device voice | |
 | Image description | Workers AI LLaVA 1.5 | Dr. Smit only; disabled for Dr. Ananya |
 | Email | Resend-compatible HTTP API | Verification and reset mail; off until `EMAIL_API_KEY` is set |
 | Monitoring | Sentry (Cloudflare SDK), Worker observability | |
-| Tests | **Vitest** + PGlite (in-memory Postgres) | **288 worker tests** in 22 files |
+| Tests | **Vitest** + PGlite (in-memory Postgres) | **290 worker tests** (1 skipped) in 23 files |
 
 ---
 
@@ -455,10 +456,14 @@ docs/                     Architecture, voice and vision, psychology, security, 
 documentation/            Earlier reports and dataset audits
 scripts/                  Knowledge loader and helper scripts
 .github/workflows/        CI, deploys, security, migrations, knowledge loader
-backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU stack (not used by the live site)
+services/medgemma/     Optional MedGemma 2 server for Dr. Smit (see its README)
+services/indic-tts/    Optional Hindi and Kannada voice server
+backend/ ai-engine/ avatar-engine/   Earlier self-hosted Python/GPU stack (not used by the live site)
 ```
 
-> **Not used by the live site.** `backend/` (FastAPI), `ai-engine/`, `services/`, `avatar-engine/`, `ai-avatar-system/` and the Docker, Caddy and nginx files are an earlier self-hosted GPU stack (faster-whisper, silero-vad, Qdrant, Indic-Speak, lip-sync, MedGemma experiments). Production runs on the Worker, Neon and Firebase described above. See [`documentation/`](documentation/) and [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md) to revive it.
+> **Optional services.** `services/medgemma` and `services/indic-tts` are used by the live site only when their URL is configured; the Worker works without them.
+>
+> **Not used by the live site.** `backend/` (FastAPI), `ai-engine/`, `services/avatar-engine/`, `ai-avatar-system/` and the Docker, Caddy and nginx files are an earlier self-hosted GPU stack (faster-whisper, silero-vad, Qdrant, Indic-Speak, lip-sync, MedGemma experiments). Production runs on the Worker, Neon and Firebase described above. See [`documentation/`](documentation/) and [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md) to revive it.
 
 ---
 
@@ -468,7 +473,7 @@ backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU st
 # API Worker
 cd workers/api
 npm ci
-npm run typecheck && npm test       # 288 tests, no database needed
+npm run typecheck && npm test       # 290 tests, no database needed
 npx wrangler dev                    # needs DATABASE_URL and JWT_SECRET_KEY (see wrangler.jsonc)
 
 # Website
@@ -492,6 +497,8 @@ Requires Node 20+. Next.js 16 differs from older releases: read [`frontend/AGENT
 | `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY` | secret | Main, backup and emergency chat providers; Gemini also powers voice |
 | `TTS_PROVIDER`, `TTS_VOICE_MALE`, `TTS_VOICE_FEMALE` | var | Voice engine and doctor voices |
 | `INDIC_TTS_URL`, `INDIC_TTS_API_KEY` | var / secret | Optional self-hosted Hindi and Kannada voice |
+| `MEDGEMMA_BASE_URL`, `MEDGEMMA_API_KEY` | var / secret | Optional self-hosted MedGemma 2 server for Dr. Smit (OpenAI-compatible URL ending in `/v1`). Unset = off |
+| `MEDGEMMA_MODEL`, `MEDGEMMA_DOCTORS`, `MEDGEMMA_STALL_MS` | var | Model name (default `google/medgemma-2-E4B-it`), which doctors use it (default `dr_arjun`), stall timeout |
 | `EMAIL_API_KEY`, `EMAIL_FROM`, `APP_URL` | secret / var | Verification and reset email |
 | `SENTRY_DSN` | secret | Error reporting |
 | `PSYCHOLOGIST_EMAILS` | var | Emails granted the psychologist role |
@@ -504,7 +511,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-- **Worker:** `cd workers/api && npm test` runs **288 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
+- **Worker:** `cd workers/api && npm test` runs **290 tests** with Vitest on an in-process Postgres (PGlite): API behaviour, auth and lockout, account protection, MFA, WebSocket loop, safety triage, scope guard, interview engine, question bank, therapist flow, voice chain, self-check, psychology access control.
 - **Website:** type-checked (`npm run typecheck`) and production-built in CI; the vision check has its own unit tests.
 - **Security:** Gitleaks, Semgrep, Trivy and `npm audit` run on every pull request and weekly. Results and gaps: [`docs/security/SECURITY_TEST_REPORT.md`](docs/security/SECURITY_TEST_REPORT.md), [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
