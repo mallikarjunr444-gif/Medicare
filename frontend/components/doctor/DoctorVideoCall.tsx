@@ -1,5 +1,6 @@
 'use client'
 
+import { startEmergencyAlarm } from '@/lib/emergencyAlarm'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { BrandLogo } from '@/components/ui/BrandLogo'
 import {
@@ -139,6 +140,15 @@ export function DoctorVideoCall({
   const [consultationSeconds, setConsultationSeconds] = useState(0)
   const [inputText, setInputText] = useState('')
   const [activeTriage, setActiveTriage] = useState<TriageLevel>(1)
+  const [alarmSilenced, setAlarmSilenced] = useState(false)
+  useEffect(() => {
+    if (activeTriage !== 4) setAlarmSilenced(false)
+  }, [activeTriage])
+  // Loud alarm while a possible emergency is shown. It keeps ringing until silenced or the call ends.
+  useEffect(() => {
+    if (activeTriage !== 4 || alarmSilenced) return
+    return startEmergencyAlarm()
+  }, [activeTriage, alarmSilenced])
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false)
   const [isReportDrawerOpen, setIsReportDrawerOpen] = useState(false)
   const [isSpecialistModalOpen, setIsSpecialistModalOpen] = useState(false)
@@ -1126,6 +1136,14 @@ export function DoctorVideoCall({
                       </p>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setAlarmSilenced(true)}
+                    disabled={alarmSilenced}
+                    className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-white/60 px-4 text-[14px] font-bold text-white hover:bg-white/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                  >
+                    {alarmSilenced ? 'Alarm silenced' : 'Silence alarm'}
+                  </button>
                   <a
                     href="tel:112"
                     className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 text-[14px] font-bold text-clinic-brick-deep hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
