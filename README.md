@@ -87,6 +87,9 @@
 
 ## Meet the doctors
 
+![AI Assistant](https://img.shields.io/badge/AI-assistant-6366F1?style=flat-square&logo=openai&logoColor=white)
+![Multilingual](https://img.shields.io/badge/EN%20%7C%20HI%20%7C%20KN-supported-0F766E?style=flat-square&logo=googletranslate&logoColor=white)
+
 <table align="center">
   <tr>
     <td align="center" width="50%">
@@ -139,9 +142,15 @@
 
 ## Highlights
 
+![Live](https://img.shields.io/badge/status-live-2EA44F?style=flat-square&logo=googlechrome&logoColor=white)
+![Voice](https://img.shields.io/badge/voice-live-4285F4?style=flat-square&logo=google&logoColor=white)
+![Safety](https://img.shields.io/badge/safety-deterministic-DC2626?style=flat-square&logo=shield&logoColor=white)
+
 ---
 
 ## How a patient uses it
+
+![Patient flow](https://img.shields.io/badge/patient-flow-6366F1?style=flat-square&logo=googlechrome&logoColor=white)
 
 ```mermaid
 flowchart LR
@@ -166,6 +175,10 @@ flowchart LR
 ---
 
 ## System architecture
+
+![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+![Neon](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
 
 ```mermaid
 flowchart TB
@@ -219,6 +232,8 @@ flowchart TB
 
 ## One consultation turn
 
+![WebSocket](https://img.shields.io/badge/WebSocket-streaming-4A90E2?style=flat-square&logo=socketdotio&logoColor=white)
+
 What happens each time the patient speaks. The first three decisions are **rule-based code that runs before any AI model**, so no model output can block or alter them.
 
 ```mermaid
@@ -246,6 +261,8 @@ flowchart TD
 ---
 
 ## Reliability: model and voice fallbacks
+
+![Fallback](https://img.shields.io/badge/resilience-provider%20fallback-0F766E?style=flat-square&logo=githubactions&logoColor=white)
 
 ```mermaid
 flowchart LR
@@ -276,6 +293,8 @@ flowchart LR
 
 ## Dr. Ananya's adaptive interview
 
+![Adaptive](https://img.shields.io/badge/interview-adaptive-7259A5?style=flat-square&logo=theconversation&logoColor=white)
+
 ```mermaid
 flowchart TD
   S["Session opens, language chosen"] --> G["Dr. Ananya greets first:<br/>AI disclosure, skip anytime,<br/>one open question"]
@@ -303,13 +322,15 @@ flowchart TD
 
 ## Self-check questionnaires
 
+![Assessments](https://img.shields.io/badge/scoring-PHQ--9%20%7C%20GAD--7%20%7C%20ASRS--6-2563EB?style=flat-square&logo=chartdotjs&logoColor=white)
+
 During a consultation a signed-in person can complete **PHQ-9**, **GAD-7** or **ASRS-6**. A language model never computes or interprets a score.
 
 ```mermaid
 flowchart LR
   A["Patient opens self-check<br/>in the call"] --> B["Answers items<br/>validated by server"]
   B --> C["Scored by code<br/>psychScoring.ts"]
-  C --> D[("Saved to<br/>self_check_results")]
+  C --> D[("Saved to<br/>self/>check_results")]
   C --> E{"PHQ-9 item 9<br/>above zero?"}
   E -- yes --> F["Fixed, localized support text<br/>112 and KIRAN<br/>never model-written"]
   E -- no --> G["Neutral thank-you,<br/>score not shown to patient"]
@@ -322,6 +343,9 @@ Instruments are screening tools, not diagnoses. Attribution and version are stor
 ---
 
 ## Voice and camera
+
+![MediaPipe](https://img.shields.io/badge/MediaPipe-on--device%20vision-0097A7?style=flat-square&logo=google&logoColor=white)
+![Speech](https://img.shields.io/badge/speech-EN%20%7C%20HI%20%7C%20KN-4285F4?style=flat-square&logo=googletranslate&logoColor=white)
 
 ```mermaid
 sequenceDiagram
@@ -350,6 +374,9 @@ sequenceDiagram
 ---
 
 ## Accounts and security
+
+![Firebase Auth](https://img.shields.io/badge/Firebase-auth-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![Passkeys](https://img.shields.io/badge/WebAuthn-passkeys-5F6368?style=flat-square&logo=1password&logoColor=white)
 
 ```mermaid
 flowchart TD
@@ -570,6 +597,8 @@ flowchart LR
 
 ## Live code metrics
 
+![Tracked source](https://img.shields.io/badge/tracked%20live%20scope-236%20files%20%7C%2040%2C237%20lines-0F766E?style=flat-square&logo=github&logoColor=white)
+
 Metrics below count tracked application source and test files only. Generated dependencies, build output, uploads, datasets, reports, and the earlier self-hosted stack are excluded.
 
 | Scope | Files | Physical lines |
@@ -627,13 +656,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-<p align="left">
-![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white)
-![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white)
-![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
-![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
-</p>
+![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white) ![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 
 - **Worker:** `cd workers/api && npm test` runs the Vitest suite with PGlite. The suite contains **311 test declarations across 24 test files**, covering API behavior, authentication and lockout, MFA/passkeys, account protection, WebSocket consultations, safety triage, scope guards, interview planning, question banks, voice fallback, screenings, URL protection, and psychology access control.
 - **Website:** `cd frontend && npm run typecheck && npm run build` verifies React/TypeScript code and creates the static production build.
@@ -656,15 +679,15 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ---
 
-## Documentation index
+![Documentation](https://img.shields.io/badge/docs-architecture%20%7C%20testing%20%7C%20deployment-2563EB?style=flat-square&logo=gitbook&logoColor=white)
 
 | Area | Document |
 |---|---|
 | Architecture | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
-| Voice and vision | [`docs/VOICE_AND_VISION.md`](docs/VOICE_AND_VISION.md), [`docs/MULTILINGUAL_VOICE_VISION.md`](docs/MULTILINGUAL_VOICE_VISION.md) |
-| Psychology | [`docs/PSYCHOLOGY_MODULE.md`](docs/PSYCHOLOGY_MODULE.md), [`docs/PSYCH_COMPANION.md`](docs/PSYCH_COMPANION.md) |
-| Security | [`docs/security/`](docs/security/), [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) |
-| Testing | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md), [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md) |
+| Voice and vision | [`docs/VOICE_VISION_FLOW.md`](docs/VOICE_VISION_FLOW.md) |
+| Psychology | [`docs/PSYCHOLOGY_MODULE.md`](docs/PSYCHOLOGY_MODULE.md) |
+| Security | [`docs/security/`](docs/security/) |
+| Testing | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
 | Deployment | [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md), [`SETUP_GUIDE.md`](SETUP_GUIDE.md) |
 
 ---
