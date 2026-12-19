@@ -410,6 +410,9 @@ Reports: [`docs/security/`](docs/security/) (audit, implementation, test report,
 
 ## Safety design
 
+![Safety](https://img.shields.io/badge/safety-pre--model%20guards-DC2626?style=flat-square&logo=shield&logoColor=white)
+![Triage](https://img.shields.io/badge/triage-deterministic-0F766E?style=flat-square&logo=checkmarx&logoColor=white)
+
 | Layer | How it works | Uses an AI model? |
 |---|---|---|
 | Emergency triage | Rule-based levels 1 to 4 on every message; level 4 stops normal conversation and shows 112 / KIRAN / Tele-MANAS | No |
@@ -426,6 +429,9 @@ Emergency levels: **1** general guidance · **2** assessment advised (>48 h) · 
 ---
 
 ## Safety benchmark
+
+![Recall](https://img.shields.io/badge/recall-94.4%25-2EA44F?style=flat-square&logo=chartdotjs&logoColor=white)
+![F1](https://img.shields.io/badge/F1-93.5%25-6366F1?style=flat-square&logo=chartdotjs&logoColor=white)
 
 The independent emergency-detection benchmark evaluates the deterministic triage engine on 145 frozen cases across English, Hindi, Kannada, Romanized Hindi, Romanized Kannada, and code-mixed text. The dataset and runner are separate from the bundled regression suite and must not be tuned to individual benchmark cases.
 
@@ -461,11 +467,17 @@ The benchmark passing threshold is recall at or above 90%. This result is a mode
 
 ## Psychology module (for human psychologists)
 
+![Psychology](https://img.shields.io/badge/human-supervised-7259A5?style=flat-square&logo=theconversation&logoColor=white)
+![Jitsi](https://img.shields.io/badge/Jitsi-observer%20video-1D76F1?style=flat-square&logo=jitsi&logoColor=white)
+
 A psychologist role (set by `PSYCHOLOGIST_EMAILS` or `users.is_psychologist`) unlocks a workspace for: dashboard and assignments, consent records, intake, interview, assigned PHQ-9 / GAD-7 / ASRS-6 / Mini-IPIP, licensed-test entry, clinical notes, observer invitations (Jitsi video), report drafting with approval, alerts and a full audit log. Access control is enforced in the Worker and covered by tests. See [`docs/PSYCHOLOGY_MODULE.md`](docs/PSYCHOLOGY_MODULE.md).
 
 ---
 
 ## Data model
+
+![Postgres](https://img.shields.io/badge/Postgres-Neon-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Schema](https://img.shields.io/badge/schema-migrations%20001--005-6BA81E?style=flat-square&logo=databricks&logoColor=white)
 
 Core account, consultation and screening tables sit beside the psychology module. Access control is enforced in the Worker routes (the app uses Neon over HTTP, not row-level security).
 
@@ -505,6 +517,10 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 
 ## Tech stack
 
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+
 | Layer | Technology | Notes |
 |---|---|---|
 | Website | **Next.js 16** (static export), React 18, TypeScript, Tailwind CSS 3, Zustand 5, TanStack Query 5 | Firebase Hosting (`medicare-care`); a Cloudflare static-assets build (`medicare-web`) also exists |
@@ -527,6 +543,9 @@ Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_
 
 ## CI/CD and deployment
 
+![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-181717?style=flat-square&logo=githubactions&logoColor=white)
+![Deploy](https://img.shields.io/badge/deploy-Cloudflare%20%7C%20Firebase-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+
 ```mermaid
 flowchart LR
   PR["Pull request"] --> CI["CI<br/>Worker: typecheck + tests<br/>Website: typecheck + build"]
@@ -547,7 +566,9 @@ flowchart LR
 
 ## Repository map
 
-```
+![Repository](https://img.shields.io/badge/repository-frontend%20%7C%20worker%20%7C%20docs-181717?style=flat-square&logo=github&logoColor=white)
+
+```text
 frontend/                 Next.js website (app/, components/, lib/, store/)
   components/doctor/        Video call, speech, camera gate, self-check, summary modal
   components/psychology/    Psychologist workspace, tasks, observer
@@ -576,7 +597,7 @@ backend/ ai-engine/ services/ avatar-engine/   Earlier self-hosted Python/GPU st
 
 ## Repository graph
 
-[Open the interactive Graphify workspace](https://app.graphify.com/mallikarjun-r-s-workspace/graph/single) for repository code intelligence. The Graphify page requires sign-in before a workspace graph can be viewed.
+[![Graphify](https://img.shields.io/badge/Graphify-code%20graph-6B7280?style=flat-square&logo=graphql&logoColor=white)](https://app.graphify.com/mallikarjun-r-s-workspace/graph/single)
 
 ```mermaid
 flowchart LR
@@ -600,22 +621,23 @@ flowchart LR
 <!-- LIVE_METRICS_START -->
 ![Live code metrics](assets/medicare-live-metrics.svg)
 
-Metrics below count tracked application source and test files only. Generated dependencies, build output, uploads, datasets, reports, and the earlier self-hosted stack are excluded.
+The repository-wide count covers tracked UTF-8 text files, including source, JSON datasets/configuration, Markdown, YAML, SQL, shell, and other text. Generated dependencies and build output are excluded.
 
-| Scope | Files | Physical lines |
+| Repository category | Files | Physical lines |
 |---|---:|---:|
-| Frontend source (`app`, `components`, `lib`, `store`, `hooks`, `types`) | 152 | 28,183 |
-| Worker source (`workers/api/src`) | 45 | 7,291 |
-| Worker test files (`workers/api/test/*.test.ts`) | 24 | 3,391 |
-| SQL migrations (`workers/api/migrations`) | 8 | 398 |
-| Live helper scripts (`scripts`) | 8 | 1,152 |
-| **Live application scope total** | **237** | **40,415** |
+| **All tracked text** | **731** | **456,252** |
+| Code | 496 | 96,573 |
+| JSON data and configuration | 46 | 339,375 |
+| Markdown, YAML, SQL and other text | 189 | 20,304 |
 
-> **Metric scope:** physical line counts include whitespace and comments. Test declarations are reported separately in the Testing section. The metrics refresh on every push and on a scheduled run.
+> **Metric scope:** physical line counts include whitespace and comments. Binary files, generated dependencies, `.next`, `node_modules`, build output, coverage, and cache directories are excluded. The card refreshes on Git push, every 15 minutes in GitHub Actions, and every second from the local watcher.
 <!-- LIVE_METRICS_END -->
 ---
 
 ## Quick start
+
+![Node](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![npm](https://img.shields.io/badge/npm-package%20manager-CB3837?style=flat-square&logo=npm&logoColor=white)
 
 ```bash
 # API Worker
@@ -636,6 +658,8 @@ Requires Node 20+. Next.js 16 differs from older releases: read [`frontend/AGENT
 ---
 
 ## Configuration reference
+
+![Environment](https://img.shields.io/badge/config-worker%20%7C%20Firebase%20%7C%20AI-4B5563?style=flat-square&logo=dotenv&logoColor=white)
 
 | Name | Kind | Purpose |
 |---|---|---|
