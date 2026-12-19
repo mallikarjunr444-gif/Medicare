@@ -47,6 +47,7 @@ ${psychReportText(s.psychReport)}
 =====================================================
 Record ID: #${s.id.slice(0, 8).toUpperCase()}
 Date: ${s.consultationDate}
+Patient: ${s.patientName || 'Not recorded'}
 AI assistant: ${assistantName(s)} (AI-generated, not a licensed clinician)
 Language: ${s.languageLabel}
 Duration: ${s.durationFormatted}
@@ -171,6 +172,7 @@ function buildPrintHtml(s: ConsultationSummaryData): string {
     <div class="meta">Report ID #${e(s.id.slice(0, 8).toUpperCase())} · ${e(s.consultationDate)}</div>
   </div>
   <div class="grid">
+    <div><b>Patient</b>${e(s.patientName || 'Not recorded')}</div>
     <div><b>AI assistant</b>${e(assistantName(s))}</div>
     <div><b>Language</b>${e(s.languageLabel)}</div>
     <div><b>Duration</b>${e(s.durationFormatted)}</div>
@@ -298,6 +300,7 @@ export function ConsultationSummaryModal({
 
   const metaItems: { icon: LucideIcon; label: string; value: string; accent?: boolean }[] = [
     { icon: Calendar, label: 'Date', value: summary.consultationDate },
+    { icon: User, label: 'Patient', value: summary.patientName || 'Not recorded' },
     { icon: Stethoscope, label: 'AI assistant', value: assistantName(summary), accent: true },
     { icon: Languages, label: 'Language', value: summary.languageLabel },
     { icon: Clock, label: 'Duration', value: summary.durationFormatted },
@@ -328,7 +331,7 @@ export function ConsultationSummaryModal({
                   id="consultation-summary-title"
                   className="truncate text-base font-semibold tracking-tight sm:text-lg"
                 >
-                  {summary.psychReport ? 'Psychological Consultation Report' : 'Clinical Consultation Summary'}
+                  {reportTitle(summary)}
                 </h2>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-clinic-muted">
                   <span className="inline-flex items-center gap-1">

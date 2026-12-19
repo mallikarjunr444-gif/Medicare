@@ -1,5 +1,6 @@
 'use client'
 
+import { useAuth } from '@/lib/auth/AuthProvider'
 import { startEmergencyAlarm } from '@/lib/emergencyAlarm'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { BrandLogo } from '@/components/ui/BrandLogo'
@@ -138,6 +139,7 @@ export function DoctorVideoCall({
   const cameraOkRef = useRef(false)
   useEffect(() => { cameraOkRef.current = cameraOk; if (cameraOk) setCameraHadBeenOk(true) }, [cameraOk])
   const [consultationSeconds, setConsultationSeconds] = useState(0)
+  const { profile } = useAuth()
   const [inputText, setInputText] = useState('')
   const [activeTriage, setActiveTriage] = useState<TriageLevel>(1)
   const [alarmSilenced, setAlarmSilenced] = useState(false)
@@ -836,14 +838,17 @@ export function DoctorVideoCall({
     setDoctorVideoSrc(null)
 
     const summary: ConsultationSummaryData = {
-      id: `CONS-CKM-${new Date().getTime()}`,
-      consultationDate: new Date().toLocaleDateString('en-IN', {
+      // Unique per session, so every saved report can be found again.
+      id: endedSessionId || `CONS-${new Date().getTime()}`,
+      // Date the consultation started, not the moment it ended.
+      consultationDate: new Date(Date.now() - consultationSeconds * 1000).toLocaleDateString('en-IN', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
       }),
       doctorId,
       doctorName: doctor.formalTitle,
+      patientName: profile?.full_name?.trim() || undefined,
       language,
       languageLabel:
         SUPPORTED_LANGUAGES.find((l) => l.code === language)?.label || 'English',

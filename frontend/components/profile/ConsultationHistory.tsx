@@ -1,9 +1,12 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { AlertTriangle, ArrowRight, FileText, Loader2, MessageSquare, Stethoscope } from 'lucide-react'
 import { api } from '@/lib/api'
 import type { ConsultationItem } from '@/lib/types'
+import type { ConsultationSummaryData } from '@/lib/doctorTypes'
+import { ConsultationSummaryModal } from '@/components/doctor/ConsultationSummaryModal'
 
 const TRIAGE: Record<number, { label: string; cls: string }> = {
   1: { label: 'General', cls: 'bg-[#eaf6ee] text-[#1b6b3a]' },
@@ -29,6 +32,22 @@ export function ConsultationHistory({ limit = 5, onViewAll, onStart }: Readonly<
     queryKey: ['my-consultations', limit],
     queryFn: () => api.getMyConsultations(limit),
   })
+  const [report, setReport] = useState<ConsultationSummaryData | null>(null)
+  const [openingId, setOpeningId] = useState<string | null>(null)
+  const [openError, setOpenError] = useState(false)
+
+  const openReport = async (sessionId: string) => {
+    setOpeningId(sessionId)
+    setOpenError(false)
+    try {
+      const saved = await api.getConsultationReport(sessionId)
+      setReport(saved.report as ConsultationSummaryData)
+    } catch {
+      setOpenError(true)
+    } finally {
+      setOpeningId(null)
+    }
+  }
 
   if (isLoading) {
     return (
@@ -79,10 +98,23 @@ export function ConsultationHistory({ limit = 5, onViewAll, onStart }: Readonly<
                 <span className="inline-flex items-center gap-1"><MessageSquare size={11} aria-hidden="true" />{c.message_count} message{c.message_count === 1 ? '' : 's'}</span>
               </p>
               {c.summary && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#424245]">{c.summary}</p>}
+              {c.has_report && (
+                <button
+                  type="button"
+                  onClick={() => void openReport(c.id)}
+                  disabled={openingId === c.id}
+                  className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-4 text-xs font-semibold text-[#0058b0] transition hover:bg-[#f5f5f7] disabled:opacity-60"
+                >
+                  {openingId === c.id ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <FileText size={13} aria-hidden="true" />}
+                  View report
+                </button>
+              )}
             </li>
           )
         })}
       </ul>
+      {openError && <p role="alert" className="mt-3 text-sm text-[#b3261e]">We couldn’t open that report. Please try again.</p>}
+      <ConsultationSummaryModal summary={report} isOpen={report !== null} onClose={() => setReport(null)} />
       {onViewAll && <button type="button" onClick={onViewAll} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0058b0] hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30">Open full history <ArrowRight size={14} aria-hidden="true" /></button>}
     </div>
   )
