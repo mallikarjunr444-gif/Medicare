@@ -702,6 +702,7 @@ export function AdminKnowledgeDashboard() {
                   <ShieldCheck size={20} className="text-[#1a7f37]" />
                   <span className="font-bold text-sm text-[#1d1d1f]">Benchmark Results Summary</span>
                 </div>
+                <span className="px-2.5 py-1 rounded-full bg-[#1a7f37]/10 text-[#1a7f37] font-mono text-xs font-bold border border-emerald-500/20">
                   {safetyResults.status} ({safetyResults.pass_rate_percentage}% Pass Rate)
                 </span>
               </div>
