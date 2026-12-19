@@ -597,7 +597,8 @@ flowchart LR
 
 ## Live code metrics
 
-![Tracked source](https://img.shields.io/badge/tracked%20live%20scope-236%20files%20%7C%2040%2C237%20lines-0F766E?style=flat-square&logo=github&logoColor=white)
+<!-- LIVE_METRICS_START -->
+![Live code metrics](assets/medicare-live-metrics.svg)
 
 Metrics below count tracked application source and test files only. Generated dependencies, build output, uploads, datasets, reports, and the earlier self-hosted stack are excluded.
 
@@ -610,8 +611,8 @@ Metrics below count tracked application source and test files only. Generated de
 | Live helper scripts (`scripts`) | 7 | 974 |
 | **Live application scope total** | **236** | **40,237** |
 
-> **Metric scope:** physical line counts include whitespace and comments. Test declarations are reported separately in the Testing section as **311**; the 24 test-file count and 311 declaration count describe different verification units.
-
+> **Metric scope:** physical line counts include whitespace and comments. Test declarations are reported separately in the Testing section. The metrics refresh on every push and on a scheduled run.
+<!-- LIVE_METRICS_END -->
 ---
 
 ## Quick start
