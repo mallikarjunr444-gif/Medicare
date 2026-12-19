@@ -124,7 +124,7 @@ export default function Home() {
 
   const handleStartDoctorConsultation = (doctorId: DoctorId) => {
     setSelectedDoctor(doctorId)
-    navigate('consultation')
+    openAIConsultation()
   }
 
   const handleResumeFromHistory = (avatarId: string, sessionId: string) => {

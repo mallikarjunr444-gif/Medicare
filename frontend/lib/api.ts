@@ -88,6 +88,12 @@ apiClient.interceptors.response.use(
 
 const deviceName = () => /iPhone|iPad|Android|Windows|Mac|Linux/.exec(navigator.userAgent)?.[0] ?? 'Passkey'
 
+function ensurePasskeySupported() {
+  if (typeof window === 'undefined') throw new DOMException('Passkeys require a browser.', 'NotSupportedError')
+  if (!window.isSecureContext) throw new DOMException('Passkeys require HTTPS or localhost.', 'SecurityError')
+  if (!window.PublicKeyCredential || !navigator.credentials) throw new DOMException('This browser or device does not support passkeys.', 'NotSupportedError')
+}
+
 export const api = {
   // Expose the token getter so non-axios code (WebSocket) can authenticate
   getToken: readToken,
@@ -175,12 +181,6 @@ export const api = {
   },
 
   getMyProfile: async (): Promise<UserProfile> => {
-    const response = await apiClient.get('/api/v1/profile')
-    return response.data
-  },
-
-  updateMyProfile: async (data: ProfileUpdate): Promise<UserProfile> => {
-    const response = await apiClient.put('/api/v1/profile', data)
     return response.data
   },
 

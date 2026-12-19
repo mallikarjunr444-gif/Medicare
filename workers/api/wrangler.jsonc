@@ -15,7 +15,7 @@
     // Must equal NEXT_PUBLIC_FIREBASE_PROJECT_ID in the website build. Verify it in Firebase Console > Project settings.
     "FIREBASE_PROJECT_ID": "medicus-labs",
     "ENVIRONMENT": "development",
-    "CORS_ORIGINS": "http://localhost:3000",
+    "CORS_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,https://medicare-web.mallikarjunr444.workers.dev,https://medicare-care.web.app,https://medicare-care.firebaseapp.com,https://medicus-labs.web.app,https://medicus-labs.firebaseapp.com",
     "AUTH_COOKIE_NAME": "access_token",
     "AUTH_COOKIE_SECURE": "false",
     "AUTH_COOKIE_SAMESITE": "lax",
