@@ -577,3 +577,31 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 ## Licence
 
 Proprietary — Medicus Labs™ © 2026. All rights reserved. Third-party components keep their own licences (see [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md)).
+
+---
+
+## Security and monitoring
+
+MediCare has repository-level security automation and independent external availability checks.
+
+- Gitleaks scans Git history for exposed secrets.
+- Semgrep runs OWASP and TypeScript/JavaScript static analysis.
+- Trivy scans dependencies, misconfiguration, and secrets.
+- CodeQL and Dependabot provide code and dependency monitoring.
+- GitHub Actions runs Worker tests and frontend build checks.
+- A passive OWASP ZAP workflow is available for explicitly approved production hosts.
+- Nuclei is restricted to staging or explicitly approved non-production targets.
+- GitHub Actions checks the public website and API every 15 minutes and opens or updates a GitHub incident issue on failure.
+- Sentry is initialized for the API when `SENTRY_DSN` is configured.
+
+Details:
+
+- [`docs/security/DEVSECOPS_EXECUTION_PLAN.md`](docs/security/DEVSECOPS_EXECUTION_PLAN.md)
+- [`docs/security/DEVSECOPS_BASELINE_2026-12-19.md`](docs/security/DEVSECOPS_BASELINE_2026-12-19.md)
+- [`docs/security/UPTIME_AND_NOTIFICATIONS.md`](docs/security/UPTIME_AND_NOTIFICATIONS.md)
+- [Authorized DAST workflow](.github/workflows/dast.yml)
+- [Independent uptime workflow](.github/workflows/uptime-monitor.yml)
+
+The security workflow does not deploy to production or change authentication, database permissions, or medical safety logic. Production deployment and active staging scans require separate human approval.
+
+## Testing
