@@ -717,7 +717,16 @@ Lighthouse run on the **live** site (`https://medicare-care.web.app/`) on 19 Dec
 
 Main issues on the mobile home page: render-blocking CSS (about 1.2 s), 2.2 s of main-thread work, about 68 KB of unused JavaScript, low-contrast buttons and small touch targets in the Compare and Highlights sections, and layout shift on the Hindi page.
 
-These numbers describe the design deployed before the motion work. The hero motion on `apple-motion-v2` has not been benchmarked yet.
+These numbers describe the design deployed before the motion work and the fixes below.
+
+**Changes on `readme-upgrade` (not yet deployed):**
+- Contrast: darkened low-contrast text in the compare tabs, highlight kickers, hero footnote and rotating hero word. An axe-core scan at 390px width finds no contrast or touch-target failures on the home, Hindi, Kannada, privacy or terms pages.
+- Touch targets: highlight carousel dots are now 24px tap areas.
+- Booking modal loads only when opened, which lowers blocking time on the home page.
+
+**Local Lighthouse check (simulated mobile, same settings before and after):** performance 67 → 68, total blocking time 160 ms → 120 ms. Hindi page layout shift measures 0.14 locally.
+
+**Still open:** unused JavaScript (about 320 KB), render-blocking CSS (about 2 s), and the Hindi layout shift on the live site. These need a bundle analysis and deeper changes before they can be fixed.
 
 ---
 
