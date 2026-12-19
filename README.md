@@ -15,6 +15,11 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Hosting-FFCA28?style=flat-square&logo=firebase&logoColor=black)
 ![Tests](https://img.shields.io/badge/worker%20tests-271%20cases-2ea44f?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20KN-6366f1?style=flat-square)
+![Google AI](https://img.shields.io/badge/Google-Gemini%20%7C%20MedGemma-4285F4?style=flat-square&logo=google&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-models%20%7C%20datasets-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
+![GitHub Actions](https://img.shields.io/badge/GitHub-Actions%20%7C%20CodeQL%20%7C%20SARIF-181717?style=flat-square&logo=github&logoColor=white)
+![MIT license](https://img.shields.io/badge/license-MIT-green?style=flat-square&logo=opensourceinitiative&logoColor=white)
+![Safety benchmark](https://img.shields.io/badge/safety%20benchmark-94.4%25%20recall-2ea44f?style=flat-square&logo=medibangpaint&logoColor=white)
 
 **Parent brand:** Medicus Labs™ · **Founder:** Mallikarjun R
 
@@ -380,6 +385,8 @@ xychart-beta
 
 The benchmark passing threshold is recall at or above 90%. This result is a model-independent safety-engine measurement, not a clinical trial or proof of medical accuracy. Native-speaker and clinical review remain pending for 99 machine-drafted regional cases. Full methodology: [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/).
 
+> **How to read “94.4%”:** this is emergency-detection **benchmark recall** for the deterministic triage engine. It is not a security score, a clinical safety certification, or a guarantee that every emergency or malicious link will be detected.
+
 ---
 
 ## Psychology module (for human psychologists)
@@ -577,3 +584,31 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 ## Licence
 
 Proprietary — Medicus Labs™ © 2026. All rights reserved. Third-party components keep their own licences (see [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md)).
+
+---
+
+## Security and monitoring
+
+MediCare has repository-level security automation and independent external availability checks.
+
+- Gitleaks scans Git history for exposed secrets.
+- Semgrep runs OWASP and TypeScript/JavaScript static analysis.
+- Trivy scans dependencies, misconfiguration, and secrets.
+- CodeQL and Dependabot provide code and dependency monitoring.
+- GitHub Actions runs Worker tests and frontend build checks.
+- A passive OWASP ZAP workflow is available for explicitly approved production hosts.
+- Nuclei is restricted to staging or explicitly approved non-production targets.
+- GitHub Actions checks the public website and API every 15 minutes and opens or updates a GitHub incident issue on failure.
+- Sentry is initialized for the API when `SENTRY_DSN` is configured.
+
+Details:
+
+- [`docs/security/DEVSECOPS_EXECUTION_PLAN.md`](docs/security/DEVSECOPS_EXECUTION_PLAN.md)
+- [`docs/security/DEVSECOPS_BASELINE_2026-12-19.md`](docs/security/DEVSECOPS_BASELINE_2026-12-19.md)
+- [`docs/security/UPTIME_AND_NOTIFICATIONS.md`](docs/security/UPTIME_AND_NOTIFICATIONS.md)
+- [Authorized DAST workflow](.github/workflows/dast.yml)
+- [Independent uptime workflow](.github/workflows/uptime-monitor.yml)
+
+The security workflow does not deploy to production or change authentication, database permissions, or medical safety logic. Production deployment and active staging scans require separate human approval.
+
+## Testing

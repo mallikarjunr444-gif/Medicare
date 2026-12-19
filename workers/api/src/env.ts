@@ -13,6 +13,16 @@ export interface Env {
   APP_URL?: string;
   /** Optional dedicated key for encrypting MFA secrets (defaults to a HKDF derivation of JWT_SECRET_KEY). */
   MFA_ENC_KEY?: string;
+  /** Google Safe Browsing API key. Never exposed to the frontend. */
+  GSB_API_KEY?: string;
+  /** Opt-in gate for sending explicitly submitted URLs to external threat feeds. */
+  URL_SCAN_EXTERNAL_ENABLED?: string;
+  /** When true, consult the public URLhaus API after explicit user consent. */
+  URLHAUS_ENABLED?: string;
+  /** Optional recipient for confirmed-threat email alerts. */
+  SECURITY_ALERT_EMAIL?: string;
+  /** Optional Cloudflare Turnstile verification secret. */
+  TURNSTILE_SECRET_KEY?: string;
   // Vars
   ENVIRONMENT: string;
   CORS_ORIGINS: string;
