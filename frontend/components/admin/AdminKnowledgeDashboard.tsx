@@ -54,6 +54,26 @@ interface SpecialistBook {
   created_at: string
 }
 
+interface ThreatEvent {
+  id: number
+  domain: string | null
+  status: 'safe' | 'suspicious' | 'malicious' | 'unknown'
+  risk_score: number
+  categories: string[]
+  scan_status: 'completed' | 'partial' | 'error'
+  external_scans: string[]
+  created_at: string
+}
+
+interface ThreatSummary {
+  timestamp: string
+  total: number
+  malicious: number
+  suspicious: number
+  last_24h: number
+  last_scan: string | null
+}
+
 interface SafetyEvalResult {
   suite: string
   timestamp: string
@@ -90,7 +110,7 @@ const REPOSITORIES = [
 ]
 
 export function AdminKnowledgeDashboard() {
-  const [activeTab, setActiveTab] = useState<'explorer' | 'upload' | 'repos' | 'safety' | 'quality'>('explorer')
+  const [activeTab, setActiveTab] = useState<'explorer' | 'upload' | 'repos' | 'safety' | 'quality' | 'threats'>('explorer')
   const [collectionFilter, setCollectionFilter] = useState<'all' | 'medical' | 'mental_wellness'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [chunks, setChunks] = useState<ChunkItem[]>([])
@@ -112,6 +132,10 @@ export function AdminKnowledgeDashboard() {
   const [isProcessingBook, setIsProcessingBook] = useState(false)
   const [bookProgress, setBookProgress] = useState('')
 
+  // Threat events state
+  const [threatEvents, setThreatEvents] = useState<ThreatEvent[]>([])
+  const [threatSummary, setThreatSummary] = useState<ThreatSummary | null>(null)
+
   const fetchSources = async () => {
     setIsLoading(true)
     try {
@@ -128,6 +152,7 @@ export function AdminKnowledgeDashboard() {
   useEffect(() => {
     fetchSources()
     fetchSpecialistBooks()
+    fetchThreats()
   }, [])
 
   const fetchSpecialistBooks = async () => {
@@ -136,6 +161,19 @@ export function AdminKnowledgeDashboard() {
       setSpecialistBooks(data.books || [])
     } catch {
       // Book list is only shown to administrators.
+    }
+  }
+
+  const fetchThreats = async () => {
+    try {
+      const [summary, events] = await Promise.all([
+        apiClient.get('/api/v1/admin/security/summary'),
+        apiClient.get('/api/v1/admin/security/threats', { params: { limit: 100 } }),
+      ])
+      setThreatSummary(summary.data)
+      setThreatEvents(events.data.threats || [])
+    } catch {
+      // Keep the dashboard usable if the threat table is not yet migrated.
     }
   }
 
@@ -317,6 +355,7 @@ export function AdminKnowledgeDashboard() {
           { id: 'upload', label: 'Upload Document', icon: Upload },
           { id: 'repos', label: 'Repositories & Licenses', icon: Database },
           { id: 'safety', label: 'Safety Evaluation Suite', icon: ShieldCheck },
+          { id: 'threats', label: 'URL & Phishing Threats', icon: AlertTriangle },
         ].map(tab => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -663,7 +702,6 @@ export function AdminKnowledgeDashboard() {
                   <ShieldCheck size={20} className="text-[#1a7f37]" />
                   <span className="font-bold text-sm text-[#1d1d1f]">Benchmark Results Summary</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#1a7f37]/10 text-[#1a7f37] font-mono text-xs font-bold border border-emerald-500/20">
                   {safetyResults.status} ({safetyResults.pass_rate_percentage}% Pass Rate)
                 </span>
               </div>

@@ -110,4 +110,14 @@ export interface DbUser {
   mfa_enabled?: boolean;
   mfa_secret_enc?: string | null;
   mfa_last_step?: number | null;
+  /** Google Safe Browsing API key. Never exposed to the frontend. */
+  GSB_API_KEY?: string;
+  /** Opt-in gate for sending explicitly submitted URLs to external threat feeds. */
+  URL_SCAN_EXTERNAL_ENABLED?: string;
+  /** When true, consult the public URLhaus API after explicit user consent. */
+  URLHAUS_ENABLED?: string;
+  /** Optional recipient for confirmed-threat email alerts. */
+  SECURITY_ALERT_EMAIL?: string;
+  /** Optional Cloudflare Turnstile verification secret. */
+  TURNSTILE_SECRET_KEY?: string;
 }

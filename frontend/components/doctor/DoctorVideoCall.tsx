@@ -75,6 +75,7 @@ import type {
 import { DOCTORS } from '@/lib/doctorTypes'
 import { toast } from 'react-hot-toast'
 import type { WsMessage } from '@/lib/types'
+import { SafeExternalLink } from '@/components/security/SafeExternalLink'
 
 interface ActionCardData {
   type: 'specialist_recommendation' | 'appointment_confirmation' | 'breathing_exercise' | 'report_analysis'
@@ -1341,9 +1342,9 @@ export function DoctorVideoCall({
                         <ul className="space-y-1">
                           {item.sources.map((source) => (
                             <li key={source.url}>
-                              <a href={source.url} target="_blank" rel="noreferrer" className="text-[13px] font-semibold leading-snug text-clinic-teal underline underline-offset-2 hover:text-clinic-teal-deep">
+                              <SafeExternalLink href={source.url} target="_blank" rel="noreferrer" className="text-[13px] font-semibold leading-snug text-clinic-teal underline underline-offset-2 hover:text-clinic-teal-deep">
                                 {source.title} ({source.year})
-                              </a>
+                              </SafeExternalLink>
                             </li>
                           ))}
                         </ul>
@@ -1446,7 +1447,7 @@ export function DoctorVideoCall({
               <span className="text-clinic-muted">Health information only</span>
               <a href="tel:112" className="inline-flex items-center gap-1.5 font-bold text-clinic-brick-deep underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-brick/25 rounded">
                 <PhoneCall size={14} aria-hidden="true" />
-                Emergency? Call 112
+                112
               </a>
             </div>
           </div>
