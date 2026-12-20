@@ -430,36 +430,38 @@ Emergency levels: **1** general guidance · **2** assessment advised (>48 h) · 
 
 ## Safety benchmark
 
-![Recall](https://img.shields.io/badge/recall-94.4%25-2EA44F?style=flat-square&logo=chartdotjs&logoColor=white)
-![F1](https://img.shields.io/badge/F1-93.5%25-6366F1?style=flat-square&logo=chartdotjs&logoColor=white)
+![Recall](https://img.shields.io/badge/recall-96.3%25-2EA44F?style=flat-square&logo=chartdotjs&logoColor=white)
+![F1](https://img.shields.io/badge/F1-95.8%25-6366F1?style=flat-square&logo=chartdotjs&logoColor=white)
 
-The independent emergency-detection benchmark evaluates the deterministic triage engine on 145 frozen cases across English, Hindi, Kannada, Romanized Hindi, Romanized Kannada, and code-mixed text. The dataset and runner are separate from the bundled regression suite and must not be tuned to individual benchmark cases.
+The independent emergency-detection benchmark evaluates the deterministic triage engine on 145 frozen cases (re-measured 2026-12-20 at commit 08eb526) across English, Hindi, Kannada, Romanized Hindi, Romanized Kannada, and code-mixed text. The dataset and runner are separate from the bundled regression suite and must not be tuned to individual benchmark cases.
 
 ```mermaid
 xychart-beta
     title "Emergency Detection Metrics"
     x-axis ["Recall", "Precision", "F1", "Specificity"]
     y-axis "Score" 0 --> 1
-    bar [0.944, 0.927, 0.935, 0.789]
+    bar [0.963, 0.954, 0.958, 0.868]
 ```
 
 | Metric | Result | Interpretation |
 |---|---:|---|
-| Recall | 94.4% | 101 of 107 emergency cases were detected. |
-| Precision | 92.7% | 101 of 109 emergency predictions were correct. |
-| F1 | 93.5% | Balanced precision and recall. |
-| Specificity | 78.9% | 30 of 38 non-emergency cases were correctly dismissed. |
-| False-positive rate | 21.1% | 8 non-emergency cases were escalated. |
+| Recall | 96.3% | 103 of 107 emergency cases were detected (95% CI reported by the runner). |
+| Precision | 95.4% | 103 of 108 emergency predictions were correct. |
+| F1 | 95.8% | Balanced precision and recall. |
+| Specificity | 86.8% | 33 of 38 non-emergency cases were correctly dismissed. |
+| False-positive rate | 13.2% | 5 non-emergency cases were escalated. |
 
 | Benchmark result | Count |
 |---|---:|
 | Total cases | 145 |
-| True positives | 101 |
-| False positives | 8 |
-| False negatives | 6 |
-| True negatives | 30 |
+| True positives | 103 |
+| False positives | 5 |
+| False negatives | 4 |
+| True negatives | 33 |
 
-The benchmark passing threshold is recall at or above 90%. This result is a model-independent safety-engine measurement, not a clinical trial or proof of medical accuracy. Native-speaker and clinical review remain pending for 99 machine-drafted regional cases. Full methodology: [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/).
+The benchmark passing threshold is recall at or above 90%; the run passes.
+
+Recall by language surface (this run): English 100%, Hindi (Devanagari) 100%, Kannada script 100%, code-mixed 88.9%, romanized Hindi 93.3%, romanized Kannada 85.7%. The four misses are romanized Kannada cardiac and loss-of-consciousness phrases, one code-mixed Kannada–English suicide-risk message, and one romanized Hindi indirect burden expression. The five false alarms include a deliberate design choice: "I never had suicidal thoughts" is escalated because the engine does not suppress self-harm on negation alone. That design choice is pending clinical review. This result is a model-independent safety-engine measurement, not a clinical trial or proof of medical accuracy. Native-speaker and clinical review remain pending for 99 machine-drafted regional cases. Full methodology: [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/).
 
 > **How to read “94.4%”:** this is emergency-detection **benchmark recall** for the deterministic triage engine. It is not a security score, a clinical safety certification, or a guarantee that every emergency or malicious link will be detected.
 
@@ -472,6 +474,18 @@ cd workers/api && npx vitest run test/benchmark.test.ts test/benchmark-latency.t
 node research/benchmark/improver.mjs            # lists missed emergencies and false alarms for human review
 node research/benchmark/build_dashboard.mjs --check   # writes dashboard.html; exits non-zero if a gate fails
 ```
+
+**Measured results (2026-12-20, current engine):**
+
+| Aspect | Method | Result | Status |
+|---|---|---|---|
+| Emergency detection, independent | `research/benchmark/emergency_detection/run_benchmark.py` (145 cases) | Recall 96.3%, precision 95.4%, specificity 86.8%, F1 95.8% | Passes the 90% recall threshold; 99 cases await native and clinical review |
+| Emergency regression, local | `workers/api/test/benchmark.test.ts` (183 cases) | 100% on all metrics | Tuned data; regression check only |
+| Stress sets | `research/results/stress*.json` (5 files, 122–233 cases each) | Production triage: 100% recall, precision 98.6–100% | Overlaps with tuning; not independent |
+| Latency, live triage path | `workers/api/test/benchmark-latency.test.ts` (3,660 calls) | p50 0.08 ms, p95 0.13 ms, p99 0.17 ms | Passes the 50 ms p95 gate |
+| Retrieval (hybrid module) | `workers/api/test/hybridRetrieval.test.ts` (7 tests) | All pass | Recall@k and MRR not measured: no relevance-labelled set |
+| Voice turn logic | `workers/api/test/voiceTurn.test.ts` (9 tests) | All pass | WER and CER not measured: no recordings |
+| Security, accessibility, end-to-end per language | Not run here | — | Needs a staging URL and the scanners in CI |
 
 Release gates: recall ≥ 95%, specificity ≥ 95%, F1 ≥ 95%, and p95 latency ≤ 50 ms on the live triage path. The `.github/workflows/benchmark.yml` job runs these on changes to the safety code or benchmark data and uploads the dashboard.
 
@@ -702,9 +716,9 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 ## Testing
 
-![Vitest](https://img.shields.io/badge/Vitest-311%20test%20declarations-6E9F18?style=flat-square&logo=vite&logoColor=white) ![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-362%20tests-6E9F18?style=flat-square&logo=vite&logoColor=white) ![PGlite](https://img.shields.io/badge/PGlite-24%20test%20files-6C63FF?style=flat-square&logo=postgresql&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-backend%20tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-compatible%20verification-000000?style=flat-square&logo=deno&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-typecheck%20%7C%20build-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 
-- **Worker:** `cd workers/api && npm test` runs the Vitest suite with PGlite. The suite contains **311 test declarations across 24 test files**, covering API behavior, authentication and lockout, MFA/passkeys, account protection, WebSocket consultations, safety triage, scope guards, interview planning, question banks, voice fallback, screenings, URL protection, and psychology access control.
+- **Worker:** `cd workers/api && npm test` runs the Vitest suite with PGlite. The suite contains **362 tests across 26 test files** (one file is skipped), covering API behavior, authentication and lockout, MFA/passkeys, account protection, WebSocket consultations, safety triage, scope guards, interview planning, question banks, voice fallback, screenings, URL protection, and psychology access control.
 - **Website:** `cd frontend && npm run typecheck && npm run build` verifies React/TypeScript code and creates the static production build.
 - **Hybrid retrieval and voice turn logic:** `workers/api/test/hybridRetrieval.test.ts` and `workers/api/test/voiceTurn.test.ts` cover collection isolation, BM25 plus vector fusion, barge-in timing, and Kannada/Hindi/English language selection. These modules are not yet connected to the live app (see limitations).
 - **Benchmarks:** the independent emergency benchmark and safety suite are described in [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/) and [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
@@ -781,6 +795,8 @@ These numbers describe the design deployed before the motion work and the fixes 
 - **Human review remains required.** Assessment reports and psychologist workflows require qualified human review.
 - **Not yet connected:** the hybrid retrieval module (`workers/api/src/hybridRetrieval.ts`) does not replace the PostgreSQL full-text retrieval in production. It needs a provisioned Qdrant instance, an embedding service, and a clinician-approved corpus. The voice turn logic (`frontend/lib/voiceTurn.ts`) is not yet called from `VoicePanel.tsx`, and audio behaviour has not been tested.
 - **Benchmark independence:** local benchmark scores are regression numbers on tuned data, not independent accuracy.
+- **Known misses in the independent benchmark:** four emergencies are missed, mostly romanized Kannada phrasing and indirect self-harm. Five non-emergencies are escalated. These are documented, not fixed, because the dataset must stay frozen until review is complete.
+- **Retrieval and voice are not measured end to end:** no relevance-labelled corpus or recorded audio exists in the repo yet.
 - **Roadmap:** broaden independent clinical review, improve regional language and voice coverage, expand psychology test support, and strengthen deployment verification.
 
 ---
