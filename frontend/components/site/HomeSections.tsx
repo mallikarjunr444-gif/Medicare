@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import dynamic from 'next/dynamic'
-import { Activity, Brain, FileText, Pill, ShieldAlert } from 'lucide-react'
+import { Activity, Brain, ExternalLink, FileText, Pill, ShieldAlert } from 'lucide-react'
 import { MotionButton } from '@/components/ui/motion-button'
 import { TextWordCarousel } from '@/components/ui/text-word-carousel'
 import { TiltSpotlightCard } from '@/components/ui/tilt-spotlight-card'
@@ -492,7 +492,7 @@ export function SiteFooter() {
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <span className="text-[12px] font-medium text-[#1d1d1f]">Available on Product Hunt</span>
             <a
-              href="https://www.producthunt.com/products/medicus-labs?embed=true&utm_source=badge&utm_medium=badge&utm_campaign=badge-medicare-2"
+              href="https://www.producthunt.com/products/medicus-labs?launch=medicare-2"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -510,7 +510,7 @@ export function SiteFooter() {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center rounded text-[14px] font-medium text-[#1d1d1f] hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
           >
-            Also on Indie Hackers <span aria-hidden="true" className="ml-1">↗</span>
+            Also on Indie Hackers <ExternalLink aria-hidden="true" className="ml-1 h-3.5 w-3.5" />
           </a>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#d2d2d7] pt-5 text-[12px]">
