@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SetDocumentLang } from '@/components/site/SetDocumentLang'
 
 export interface LandingCopy {
   lang: 'kn' | 'hi'
@@ -13,6 +14,8 @@ export const LANGUAGE_ALTERNATES = { en: '/', kn: '/kn/', hi: '/hi/', 'x-default
 
 export function LanguageLanding({ copy }: { copy: LandingCopy }) {
   return (
+    <>
+    <SetDocumentLang lang={copy.lang} />
     <main id="main-content" lang={copy.lang} className="mx-auto min-h-[100dvh] max-w-[720px] px-5 py-14 text-[#1d1d1f]">
       <h1 className="text-[34px] font-semibold leading-[1.3] sm:text-[44px]">{copy.title}</h1>
       <p className="mt-5 text-[19px] leading-[1.7] text-[#6e6e73]">{copy.intro}</p>
@@ -40,5 +43,6 @@ export function LanguageLanding({ copy }: { copy: LandingCopy }) {
         <a href="/privacy/" lang="en">Privacy</a><a href="/terms/" lang="en">Terms</a>
       </nav>
     </main>
+    </>
   )
 }

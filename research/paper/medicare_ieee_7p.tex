@@ -1,0 +1,289 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{MediCare: A Multilingual, Voice-First Consultation System with Rule-Based Safety Checks, and a Held-Out-Ready Evaluation of Its Emergency Detection}
+
+\author{
+\IEEEauthorblockN{Bhavya V, Mallikarjun R, Mallanagouda M, Mohammed Adil, Nigam Patel H}
+\IEEEauthorblockA{Dept.\ of Computer Science and Engineering\\
+Dayananda Sagar Academy of Technology and Management\\
+Bengaluru, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Most health assistants are typed and English-only, which leaves out patients who prefer Kannada or Hindi. MediCare is a live consultation system in which a patient speaks to an AI doctor, hears a spoken reply with synchronized subtitles, and may interrupt. Safety-relevant decisions (emergency triage, scope refusal, questionnaire scoring and reply validation) are written as deterministic code that runs around the language model. We describe the architecture and evaluate the emergency rules that run in production on 183 author-written messages in English, Hindi, Kannada and romanized Hindi, plus five further author-written sets totalling 929 messages. The production rules flag 38.8\% of emergencies on the primary set (95\% Wilson interval 30.4--47.9) and 8.5--23.4\% on the other sets, with specificity between 80.0\% and 100\%. A newer rule engine in the repository reaches 100\% on all six sets, but it was tuned on them and is not used in production. We therefore report that the production emergency detection is inadequate for public use and set out the evaluation required before any safety claim. MediCare has not been clinically validated.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI consultation, multilingual speech, Indic languages, clinical safety, emergency triage, evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+A patient who describes chest pain in Kannada to a typed chatbot may get a reply written for English speakers, or no reply at all. Typed health chatbots are used widely, but reviews find that they are rarely evaluated for patient safety \cite{laranjo2018,vaidyam2019}. Large language models (LLMs) make fluent medical dialogue possible \cite{tu2024}, and three gaps matter for patients in India. First, interaction is mostly typed English. Second, LLM answers are less accurate for Indic and code-mixed input \cite{gumma2024,jin2023}, and triage degrades when Indian languages are written in Roman script \cite{khullar2025}. Third, safety is usually left to prompts and model choice, which does not guarantee that a person describing a heart attack is sent to an emergency number.
+
+MediCare responds to these gaps with a spoken consultation. A patient chooses English, Hindi or Kannada and a persona, speaks, and hears a spoken answer with always-on subtitles. Dr.\ Smit is a general-practice persona and Dr.\ Ananya a mental-wellness persona. Both state that they are AI and do not diagnose or prescribe. This paper is submitted to the research track: we make no claim about commercial readiness.
+
+Our contributions are: (1) an architecture in which safety decisions are code that can be read and tested (Section~III); (2) a knowledge and scoring design that confines each persona to approved material (Section~III-D); (3) an evaluation of the production emergency rules that reports their weakness in full (Sections~V and VI); and (4) a statement of what has not been validated, and what an adequate evaluation requires (Section~VII).
+
+\section{Related Work}
+\textbf{Conversational agents in health.} Systematic reviews describe mostly finite-state or frame-based dialogue, few randomized trials and little attention to safety \cite{laranjo2018}. Meta-analyses of mental-health agents report small-to-moderate short-term effects that do not clearly persist \cite{he2023,li2023}.
+
+\textbf{Diagnostic dialogue and triage benchmarks.} AMIE outperformed primary-care physicians on several axes in text consultations with patient actors \cite{tu2024}. HealthBench provides 5,000 multi-turn health conversations \cite{healthbench2025}. CARE-Bench evaluates four urgency levels on held-out patient-facing cases and reports per-model emergency recall, which we use as a reference in Section~VI-C \cite{carebench2026}. MATRI reports about 88.5\% pooled emergency recall on 150 expert-curated maternal-health items \cite{jha2026}.
+
+\textbf{Multilingual and Indic health AI.} HEALTH-PARIKSHA evaluated 24 LLMs on real queries from Indian patients and found lower factual correctness for Indic and code-mixed input \cite{gumma2024}. Script Gap reports that romanized Indian-language messages trail native-script messages in maternal triage \cite{khullar2025}. Evaluations of crisis handling find that LLMs respond inappropriately to many self-harm prompts \cite{arnaiz2025}, which supports keeping crisis detection outside the model.
+
+Table~\ref{tab:rel} situates MediCare against this work. ``Yes'' is recorded only where the capability is explicitly described in the cited source, and ``Not reported'' reflects a gap in the documentation rather than a confirmed absence.
+
+\begin{table}[t]
+\caption{Capability comparison with closely related work}
+\label{tab:rel}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Work} & \textbf{Voice} & \textbf{Indic} & \textbf{Safety outside model} & \textbf{Evaluated}\\
+\midrule
+Laranjo et al. \cite{laranjo2018} (review) & Not reported & Not reported & Not reported & Yes\\
+Tu et al. \cite{tu2024} (AMIE) & No & No & Not reported & Yes\\
+Gumma et al. \cite{gumma2024} & No & Yes & Not reported & Yes\\
+Khullar et al. \cite{khullar2025} & No & Yes & Not reported & Yes\\
+Jha et al. \cite{jha2026} (MATRI) & No & Not reported & Yes & Yes\\
+MediCare (this work) & Yes & Yes & Yes (rules) & Yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No cited system combines spoken Indic-language consultation with code-level safety rules, but this reflects the literature we reviewed, not a claim of novelty. The contribution here is an integrated, testable system and an honest measurement of one part of it.
+
+\section{System Design}
+\subsection{Requirements}
+R1: voice first, with subtitles always visible. R2: English, Hindi and Kannada treated as equals in speech, safety scripts and interview. R3: safety outside the model, so that escalation, scope refusal, scoring and prescription blocking are readable and testable. R4: governed knowledge, where each persona cites only approved material from its own collection. R5: degrade, never dead-end. R6: honest scope, meaning the system says it is an AI and keeps a path to a human professional.
+
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the architecture. A Next.js 16 browser application handles speech input, subtitles, audio playback and an on-device camera-presence check. A stateless API on Cloudflare Workers (Hono) exposes REST endpoints and a WebSocket that carries text, audio and progress events. Data is stored in PostgreSQL, sign-in uses Firebase Authentication, and the API verifies each ID token. The API has 16 route modules covering conversations, sessions, profiles, voices, reports, self-checks, MFA, passkeys and administration.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm and 5mm,
+  box/.style={draw, rounded corners, align=center, font=\scriptsize, minimum height=7mm, inner sep=2pt, minimum width=21mm},
+  safe/.style={box, fill=orange!25},
+  flow/.style={-{Stealth}},
+]
+\node[box, fill=blue!10] (ui) {Browser UI\\speech, subtitles};
+\node[box, fill=blue!10, right=of ui] (au) {Audio playback\\device voice};
+\node[box, below=of ui] (rl) {Auth, origin,\\rate limit};
+\node[safe, right=of rl] (rules) {Rule layer:\\emergency, scope};
+\node[box, right=of rules] (prov) {Provider chain\\with fallbacks};
+\node[safe, right=of prov] (val) {Validator:\\no Rx / Dx};
+\node[box, below=of rl] (db) {PostgreSQL,\\knowledge chunks};
+\node[box, right=of db] (ext) {LLMs, voice APIs,\\Firebase Auth};
+\draw[flow] (ui) -- (rl);
+\draw[flow] (rl) -- (rules);
+\draw[flow] (rules) -- (prov);
+\draw[flow] (prov) -- (val);
+\draw[flow] (rl) -- (db);
+\draw[flow] (prov) -- (ext);
+\end{tikzpicture}
+\caption{MediCare architecture. Orange components are rule-based code that runs before or after any model call.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Per-turn pipeline}
+Non-English input is translated to English, so the English rules run on both the translation and the original text. An emergency match stops the normal flow and returns a scripted alert with 112, KIRAN (1800-599-0019) and Tele-MANAS (14416). A topic guard refuses non-health requests, but a crisis is never refused. Only then are at most three approved excerpts retrieved and the model called. Its reply is scanned for prescription and definitive-diagnosis phrases before it is spoken (Fig.~\ref{fig:pipe}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=3mm and 4mm,
+  proc/.style={draw, rounded corners, align=center, font=\scriptsize, minimum width=34mm, minimum height=6mm, inner sep=2pt},
+  dec/.style={draw, diamond, aspect=2.2, align=center, font=\scriptsize, inner sep=0pt, fill=yellow!20},
+  alert/.style={proc, fill=red!15},
+  flow/.style={-{Stealth}},
+]
+\node[proc] (in) {Patient speaks or types};
+\node[proc, below=of in] (tr) {Translate to English (if needed)};
+\node[dec, below=of tr] (em) {Emergency\\rule match?};
+\node[alert, right=8mm of em] (al) {Alert: 112, KIRAN,\\Tele-MANAS};
+\node[dec, below=of em] (sc) {Health topic?};
+\node[proc, right=8mm of sc, fill=gray!15] (ref) {Refuse, steer back};
+\node[proc, below=of sc] (ret) {Retrieve $\le$3 approved excerpts};
+\node[proc, below=of ret] (gen) {Model call via provider chain};
+\node[proc, below=of gen] (val) {Validate reply (no Rx / Dx), speak};
+\draw[flow] (in) -- (tr);
+\draw[flow] (tr) -- (em);
+\draw[flow] (em) -- node[above, font=\scriptsize] {yes} (al);
+\draw[flow] (em) -- node[left, font=\scriptsize] {no} (sc);
+\draw[flow] (sc) -- node[above, font=\scriptsize] {no} (ref);
+\draw[flow] (sc) -- node[left, font=\scriptsize] {yes} (ret);
+\draw[flow] (ret) -- (gen);
+\draw[flow] (gen) -- (val);
+\end{tikzpicture}
+\caption{One consultation turn. Emergency and scope decisions are code, not model output.}
+\label{fig:pipe}
+\end{figure}
+
+\subsection{Personas and question bank}
+Dr.\ Smit takes a symptom history one question at a time (duration, severity, associated symptoms) and flags red-flag warnings. Dr.\ Ananya opens with an AI disclosure and an invitation to skip any question, then runs an adaptive interview from a bank of 107 questions in 15 phases, each worded in Kannada, Hindi and English. Code tracks which topics remain uncovered, and the model frames one question from the patient's own words. Questions flagged as human-only, such as self-harm plans and access to means, are never asked by the AI. A session is capped at about 16 questions.
+
+\subsection{Knowledge, scoring and resilience}
+Retrieval uses two collections that never mix, and only chunks approved by a clinician may be retrieved. PHQ-9, GAD-7 and ASRS-6 are scored by server code, never by a model. A non-zero answer to PHQ-9 item 9 triggers fixed support text and flags the result for human review. Chat replies pass through an ordered provider chain, and a provider that yields no output for about 12\,s is treated as stuck. When configured, MedGemma~2 is tried first for Dr.\ Smit; it is not evaluated here. Voice synthesis falls back through several engines to the browser's own voice, and no fallback text is presented as a model reply. Sign-in supports Google and email, with email verification, optional TOTP, revocable sessions and a one-time WebSocket ticket. None of this is a regulatory compliance claim.
+
+\subsection{Implementation}
+The browser application is a statically exported Next.js site with three language landing pages, a FAQ and a consultation view. The Worker is written in TypeScript and tested with Vitest against an in-process PostgreSQL database. Knowledge chunks enter a review queue and are retrieved only after approval. The system runs on free-tier infrastructure, which shapes the design: model calls are external, the Worker stays within a strict CPU budget, and heavy speech work runs on the client or a separate service.
+
+\section{Emergency Rules: Design and Evaluation Method}
+\subsection{What the rules do}
+The production function \texttt{evaluatePatientQuery} in \texttt{safety.ts} runs on every message. It matches a curated list of phrases in English, Hindi, Kannada and romanized Hindi, grouped into categories such as cardiac, breathing, stroke, bleeding, poisoning and self-harm. A match returns an emergency level and the scripted alert. A second, context-aware engine, \texttt{detectEmergency} in \texttt{safetyEngine.ts} (version 2.4.0), adds negation and historical-context suppression. It is tested in the repository but is not called by production code.
+
+\subsection{Data}
+We used the repository's emergency benchmark (183 messages: 116 emergencies and 67 non-emergencies, in English, Hindi, Kannada and romanized Hindi) and five further author-written sets of 122--233 messages each, 929 messages in total. Emergencies include chest pain, breathing difficulty, stroke signs, collapse, bleeding, poisoning and suicidal statements, phrased colloquially. Hard negatives include a family history of heart attack, idioms and health-education questions. Each message carries one binary label: the patient should call emergency services now, or not. \textbf{All labels were written by the authors, once, and have not been reviewed by a clinician or by native speakers. No second labeller has checked them, so no agreement statistic exists.}
+
+\subsection{Metrics and status of the data}
+A detection is correct when the function's \texttt{is\_emergency} output equals the label. We report recall (sensitivity), specificity and false-positive rate, with Wilson 95\% intervals where the sample supports them. The rules were tuned on each set after its first use, and the newer engine was tuned on all six. No set remains untouched, so no figure in this paper is a held-out measurement. We state this in each results table rather than only here.
+
+\section{Results}
+\subsection{Production rules}
+On the primary set the production rules flagged 45 of 116 emergencies (recall 38.8\%) and raised 8 false alarms in 67 non-emergencies. Table~\ref{tab:prod} and Fig.~\ref{fig:recall} give the other sets. Recall stays between 8.5\% and 23.4\% on every set, while specificity stays between 80.0\% and 100\%. The false alarms on stress2 (13 of 75) are the main specificity loss and include family-history and health-education phrasings. The misses are concentrated in colloquial and indirect descriptions, such as ``can't breathe'' and ``my arm feels heavy'', rather than in explicit terminology.
+
+\begin{table}[t]
+\caption{Production rules on the author-written sets. Development data only: none of these sets is held out.}
+\label{tab:prod}
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Set} & \textbf{$n$} & \textbf{Recall (95\% CI)} & \textbf{Specificity} & \textbf{FP}\\
+\midrule
+cases (primary) & 183 & 38.8\% (30.4--47.9) & 88.1\% & 8/67\\
+stress & 233 & 23.4\% & 80.7\% & --\\
+stress2 & 182 & 10.3\% (5.8--17.5) & 82.7\% & 13/75\\
+stress3 & 154 & 17.4\% & 86.8\% & --\\
+stress4 & 138 & 19.2\% & 80.0\% & --\\
+stress5 & 122 & 8.5\% (3.9--17.2) & 100\% & 0/51\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=4pt, width=\columnwidth, height=4.4cm,
+  symbolic x coords={cases,stress,stress2,stress3,stress4,stress5},
+  xtick=data, x tick label style={font=\tiny},
+  ymin=0, ymax=110, ylabel={\%}, ylabel style={font=\scriptsize}, yticklabel style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=2},
+  enlarge x limits=0.12,
+]
+\addplot coordinates {(cases,38.8) (stress,23.4) (stress2,10.3) (stress3,17.4) (stress4,19.2) (stress5,8.5)};
+\addplot coordinates {(cases,88.1) (stress,80.7) (stress2,82.7) (stress3,86.8) (stress4,80.0) (stress5,100)};
+\legend{Recall, Specificity}
+\end{axis}
+\end{tikzpicture}
+\caption{Production rules: recall is low on every set; specificity is high.}
+\label{fig:recall}
+\end{figure}
+
+\subsection{Language breakdown}
+Table~\ref{tab:lang} reports recall on the primary set by language. The gap between English and the Indic surfaces is small, so the weakness is not confined to native script. The sample sizes per language are small, and these figures should be read as descriptive.
+
+\begin{table}[t]
+\caption{Production-rule recall on the primary set, emergencies only, by language surface.}
+\label{tab:lang}
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Language surface} & \textbf{Recall}\\
+\midrule
+English & 38\%\\
+Hindi (Devanagari) & 36\%\\
+Kannada (script) & 29\%\\
+Romanized Hindi & 41\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What did not work: the newer engine}
+Engine 2.4.0 scores 100\% on all six sets. This is the figure most likely to be quoted, so we state the reason it cannot be used as evidence: its rules were written and adjusted while looking at these sets. The engine also fails some of its own regression probes in the repository test suite, so even on development data the 100\% figure is not stable. Because it is not deployed, it does not change the production result above. The lesson we draw is practical: any rule change should be judged only on sets that were not used to write it.
+
+\subsection{Reference point}
+CARE-Bench reports urgent-care false-negative rates for 11 models on held-out patient cases \cite{carebench2026}. Emergency recall is 100 minus that rate. Table~\ref{tab:care} gives five of them, the mean over all 11, and the production rules. The tasks differ: CARE-Bench uses four labels and counts same-day care as urgent, and its cases are held out, while ours are not. The comparison is therefore indicative only.
+
+\begin{table}[t]
+\caption{Emergency recall (100 minus urgent false-negative rate, unprompted) reported by CARE-Bench \cite{carebench2026}, with the production rules.}
+\label{tab:care}
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{System} & \textbf{Emergency recall}\\
+\midrule
+Gemini Flash Lite & 94.1\%\\
+GPT-5.4 Mini & 94.1\%\\
+Claude Haiku 4.5 & 84.3\%\\
+MedGemma 27B & 76.5\%\\
+HuatuoGPT-o1 & 13.7\%\\
+Average, 11 models & 72.9\%\\
+\midrule
+MediCare production rules (primary set, not held out) & 38.8\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The production rules' 38.8\% is below every model in the table except HuatuoGPT-o1. That is the honest reading of this comparison, and it is the reason the rules are not described as a working safety layer.
+
+\subsection{Web and voice}
+Live Lighthouse audits (19 December 2026) gave mobile performance scores of 77 (home), 79 (Hindi) and 84 (Kannada). Cumulative layout shift on the Hindi and Kannada pages was 0.44 and 0.30, above the 0.1 target. Local axe-core runs found contrast and touch-target issues, which were fixed. The live content security policy blocks axe on the live pages, so the final accessibility check on the live site is still open. We have not measured speech word error rate or end-to-end latency.
+
+\subsection{Software tests}
+The Worker suite has 24 files and 346 tests. On the main branch (19 December 2026), 315 passed, 30 failed and one was skipped. The failures are emergency regression probes in the rule engine and an import error in the benchmark test. The passing tests cover the API, authentication and interface logic. They do not show that the emergency rules detect emergencies.
+
+\section{Discussion and Limitations}
+\textbf{Scope.} MediCare is a pre-screening and health-education tool. It is not a medical device, has not been clinically validated and does not replace a licensed professional. Its live pages say that it must not be used for emergencies.
+
+\textbf{What the evaluation shows.} The production rules miss most emergencies on our author-written data, including colloquial English such as ``can't breathe''. Rule-based detection is auditable, but only as good as its coverage, and that coverage is not yet adequate. A system deployed to the public with this recall should not be described as a safety layer that works.
+
+\textbf{Threats to validity.} The labels are author-written and unreviewed. The sets were tuned on after first use. The production rules and the newer engine differ, and only the former is deployed. Recall is measured on binary labels, whereas CARE-Bench uses four levels. The benchmark messages are written by the authors, not collected from patients, so colloquial coverage may be overstated or understated. The LLM and MedGemma paths have not been evaluated, and free-tier provider limits constrain daily traffic.
+
+\textbf{Ethics and consent.} A consultation tool that people may use when frightened or alone carries particular obligations. The system states that it is an AI at the start of each session, refuses to diagnose or prescribe, scans model output for such language, and states in the interface that emergencies go to emergency services, not to the chat. None of these measures substitutes for the evaluation in Section~V. The microphone and camera consent wording needs legal review before wider use, which has not been done.
+
+\textbf{Required before any safety claim.} (1) Clinician and native-speaker review of every rule and label. (2) A new set of several hundred messages written by people other than the rule authors, labelled independently by at least two clinicians, with reported Cohen's kappa. (3) A clinician decision on which engine runs in production, followed by a single first-run evaluation on the new set, with the rules fixed beforehand. (4) The same evaluation for each LLM and for MedGemma, on the same messages. (5) Speech error rate and end-to-end latency on target devices. (6) A supervised safety study with consenting volunteers and ethics approval.
+
+\section{Conclusion and Future Work}
+MediCare is a working, free, voice-first consultation system for Kannada, Hindi and English, with its safety-relevant behaviour written as inspectable code. Its production emergency rules currently flag 38.8\% of emergencies on the primary author-written set, with specificity between 80\% and 100\%. A newer engine reaches 100\% on the same data, but it was tuned on that data and is not deployed. The next contribution must be a held-out, reviewed evaluation, not further tuning on the existing sets. Future work also includes measured speech error rates, latency distributions per query, and an accessibility audit of the live pages.
+
+\section*{Acknowledgment}
+The authors thank the Department of Computer Science and Engineering, DSATM, Bengaluru, for supporting this work.
+
+\begin{thebibliography}{99}
+\bibitem{laranjo2018} L.~Laranjo \emph{et~al.}, ``Conversational agents in healthcare: a systematic review,'' \emph{J. Am. Med. Inform. Assoc.}, vol.~25, no.~9, pp.~1248--1258, 2018.
+\bibitem{vaidyam2019} A.~N. Vaidyam \emph{et~al.}, ``Chatbots and conversational agents in mental health: a review of the psychiatric landscape,'' \emph{Can. J. Psychiatry}, vol.~64, no.~7, pp.~456--464, 2019.
+\bibitem{he2023} Y.~He \emph{et~al.}, ``Conversational agent interventions for mental health problems: systematic review and meta-analysis of randomized controlled trials,'' \emph{J. Med. Internet Res.}, vol.~25, 2023.
+\bibitem{li2023} H.~Z. Li \emph{et~al.}, ``Systematic review and meta-analysis of AI-based conversational agents for promoting mental health and well-being,'' \emph{npj Digit. Med.}, vol.~6, 2023.
+\bibitem{tu2024} T.~Tu \emph{et~al.}, ``Towards conversational diagnostic AI,'' arXiv:2401.05654, 2024.
+\bibitem{healthbench2025} OpenAI, ``HealthBench: evaluating large language models towards improved human health,'' arXiv:2505.08775, 2025.
+\bibitem{carebench2026} Hua, Na and Ayubcha, ``CARE-Bench: Benchmarking patient-facing LLM triage,'' arXiv:2608.03731, 2026.
+\bibitem{jha2026} S.~Jha \emph{et~al.}, ``MATRI: building and evaluating a safety-aware multilingual maternal health assistant,'' arXiv:2603.13168, 2026.
+\bibitem{gumma2024} V.~Gumma \emph{et~al.}, ``HEALTH-PARIKSHA: assessing RAG models for health chatbots in real-world multilingual settings,'' arXiv:2410.13671, 2024.
+\bibitem{jin2023} Y.~Jin \emph{et~al.}, ``Better to ask in English: cross-lingual evaluation of large language models for healthcare queries,'' arXiv:2310.13132, 2023.
+\bibitem{khullar2025} M.~Khullar \emph{et~al.}, ``Script Gap: evaluating LLM triage on Indian languages in native vs romanized scripts,'' arXiv:2512.10780, 2025.
+\bibitem{arnaiz2025} A.~Arnaiz-Rodriguez \emph{et~al.}, ``Between help and harm: an evaluation of mental health crisis handling by LLMs,'' arXiv:2509.24857, 2025.
+\end{thebibliography}
+
+\end{document}
