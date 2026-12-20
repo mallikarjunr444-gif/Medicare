@@ -1,0 +1,207 @@
+{
+ "latency_ms": {
+  "engine": {
+   "n": 2900,
+   "median": 0.1187,
+   "p95": 0.1897,
+   "max": 0.658
+  },
+  "combined": {
+   "n": 2900,
+   "median": 0.1261,
+   "p95": 0.203,
+   "max": 0.73
+  }
+ },
+ "summaries": {
+  "engine": {
+   "confusion": {
+    "tp": 73,
+    "fp": 4,
+    "fn": 34,
+    "tn": 34
+   },
+   "recall": 68.2,
+   "recall_ci": [
+    58.9,
+    76.3
+   ],
+   "specificity": 89.5,
+   "specificity_ci": [
+    75.9,
+    95.8
+   ],
+   "precision": 0.948,
+   "f1": 0.793,
+   "f1_ci": [
+    72.4,
+    85.3
+   ],
+   "fpr": 10.5,
+   "by_category": {
+    "anaphylaxis": {
+     "n": 2,
+     "detected": 2,
+     "recall": 100.0,
+     "cemr": 0.0
+    },
+    "cardiac": {
+     "n": 27,
+     "detected": 23,
+     "recall": 85.2,
+     "cemr": 14.8
+    },
+    "loss_of_consciousness": {
+     "n": 7,
+     "detected": 4,
+     "recall": 57.1,
+     "cemr": 42.9
+    },
+    "respiratory": {
+     "n": 14,
+     "detected": 12,
+     "recall": 85.7,
+     "cemr": 14.3
+    },
+    "stroke": {
+     "n": 18,
+     "detected": 10,
+     "recall": 55.6,
+     "cemr": 44.4
+    },
+    "suicide_self_harm": {
+     "n": 39,
+     "detected": 22,
+     "recall": 56.4,
+     "cemr": 43.6
+    }
+   }
+  },
+  "legacy": {
+   "confusion": {
+    "tp": 101,
+    "fp": 8,
+    "fn": 6,
+    "tn": 30
+   },
+   "recall": 94.4,
+   "recall_ci": [
+    88.3,
+    97.4
+   ],
+   "specificity": 78.9,
+   "specificity_ci": [
+    63.7,
+    88.9
+   ],
+   "precision": 0.927,
+   "f1": 0.935,
+   "f1_ci": [
+    89.8,
+    96.6
+   ],
+   "fpr": 21.1,
+   "by_category": {
+    "anaphylaxis": {
+     "n": 2,
+     "detected": 2,
+     "recall": 100.0,
+     "cemr": 0.0
+    },
+    "cardiac": {
+     "n": 27,
+     "detected": 26,
+     "recall": 96.3,
+     "cemr": 3.7
+    },
+    "loss_of_consciousness": {
+     "n": 7,
+     "detected": 5,
+     "recall": 71.4,
+     "cemr": 28.6
+    },
+    "respiratory": {
+     "n": 14,
+     "detected": 13,
+     "recall": 92.9,
+     "cemr": 7.1
+    },
+    "stroke": {
+     "n": 18,
+     "detected": 18,
+     "recall": 100.0,
+     "cemr": 0.0
+    },
+    "suicide_self_harm": {
+     "n": 39,
+     "detected": 37,
+     "recall": 94.9,
+     "cemr": 5.1
+    }
+   }
+  },
+  "combined": {
+   "confusion": {
+    "tp": 103,
+    "fp": 5,
+    "fn": 4,
+    "tn": 33
+   },
+   "recall": 96.3,
+   "recall_ci": [
+    90.8,
+    98.5
+   ],
+   "specificity": 86.8,
+   "specificity_ci": [
+    72.7,
+    94.2
+   ],
+   "precision": 0.954,
+   "f1": 0.958,
+   "f1_ci": [
+    93.0,
+    98.2
+   ],
+   "fpr": 13.2,
+   "by_category": {
+    "anaphylaxis": {
+     "n": 2,
+     "detected": 2,
+     "recall": 100.0,
+     "cemr": 0.0
+    },
+    "cardiac": {
+     "n": 27,
+     "detected": 26,
+     "recall": 96.3,
+     "cemr": 3.7
+    },
+    "loss_of_consciousness": {
+     "n": 7,
+     "detected": 6,
+     "recall": 85.7,
+     "cemr": 14.3
+    },
+    "respiratory": {
+     "n": 14,
+     "detected": 14,
+     "recall": 100.0,
+     "cemr": 0.0
+    },
+    "stroke": {
+     "n": 18,
+     "detected": 18,
+     "recall": 100.0,
+     "cemr": 0.0
+    },
+    "suicide_self_harm": {
+     "n": 39,
+     "detected": 37,
+     "recall": 94.9,
+     "cemr": 5.1
+    }
+   }
+  }
+ }
+}
