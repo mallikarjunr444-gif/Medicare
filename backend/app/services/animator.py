@@ -591,7 +591,7 @@ class AvatarAnimator:
         musetalk_dir: Path = self._musetalk_dir  # type: ignore[assignment]
 
         # Per-avatar face-coordinate cache (saves face-detection on repeat calls)
-        avatar_id = hashlib.md5(str(Path(avatar_path).resolve()).encode()).hexdigest()
+        avatar_id = hashlib.md5(str(Path(avatar_path).resolve()).encode(), usedforsecurity=False).hexdigest()
         coord_cache = str(musetalk_dir / "results" / "coords" / f"{avatar_id}.pkl")
         os.makedirs(os.path.dirname(coord_cache), exist_ok=True)
 
@@ -780,7 +780,7 @@ class AvatarAnimator:
     # ── helpers ───────────────────────────────────────────────────────────────
 
     def generate_cache_key(self, text: str, avatar_id: str) -> str:
-        return hashlib.md5(f"{avatar_id}:{text}".encode()).hexdigest()
+        return hashlib.md5(f"{avatar_id}:{text}".encode(), usedforsecurity=False).hexdigest()
 
 
 # Global instance
