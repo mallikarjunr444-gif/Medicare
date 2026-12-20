@@ -37,9 +37,9 @@ written by people who never saw the rules exists.
 | `CHANGELOG.md` | Record of every change to the dataset |
 | `llm_baseline.py` | LLM-only triage baseline (needs `ANTHROPIC_API_KEY`); writes `research/results/emergency/llm-baseline.json` in `reproduce.py` format |
 | `reproduce.py` | One-command reproduction of the rules-layer tables, Wilson and bootstrap intervals, and McNemar comparison |
-| `heldout_tools.py` | Cohen's kappa per language for a labelling sheet; SHA-256 freeze of a held-out file (refuses to overwrite) |
+| `heldout_tools.py` | Agreement per language for a labelling sheet (Cohen's kappa for two labellers, Fleiss' kappa for three or more); SHA-256 freeze of a held-out file (refuses to overwrite) |
 | `labelling_sheet_template.csv` | Header for the held-out labelling sheet (two labellers, `label_a`/`label_b`) |
-| `voice_eval.py` | WER/CER per language and emergency recall on reference text vs ASR output; takes a manifest with ASR hypotheses already filled in |
+| `voice_eval.py` | WER/CER per language and emergency recall on reference text vs ASR output; takes a manifest with ASR hypotheses filled in, or runs `--asr-cmd` with `{audio}` substituted (no shell) |
 
 ## Metrics to report
 

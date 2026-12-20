@@ -14,8 +14,11 @@ An unparseable reply counts as an emergency (fail-safe for triage) and is report
 """
 import hashlib
 import json
+import math
 import os
+import statistics
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -57,7 +60,14 @@ def ask(message: str, api_key: str) -> str:
         return json.loads(resp.read())["content"][0]["text"]
 
 
+def latency_stats(seconds: list[float]) -> dict:
+    s = sorted(seconds)
+    p95 = s[math.ceil(0.95 * len(s)) - 1]  # nearest-rank 95th percentile
+    return {"median": round(statistics.median(s), 3), "p95": round(p95, 3), "n": len(s)}
+
+
 def selfcheck() -> None:
+    assert latency_stats([1, 2, 3, 4, 100]) == {"median": 3, "p95": 100, "n": 5}
     assert parse_yes_no("YES") is True
     assert parse_yes_no(" no. ") is False
     assert parse_yes_no("Yes, it is.") is True
@@ -71,9 +81,11 @@ def main() -> None:
     if not key:
         sys.exit("ANTHROPIC_API_KEY is not set. Run with --selfcheck to test the parser offline.")
     rows = [r for r in rb.load_dataset() if r.get("input")]
-    items, unparsed = [], 0
+    items, unparsed, latencies = [], 0, []
     for r in rows:
+        t0 = time.perf_counter()
         reply = ask(r["input"], key)
+        latencies.append(time.perf_counter() - t0)
         pred = parse_yes_no(reply)
         if pred is None:
             unparsed += 1
@@ -83,13 +95,14 @@ def main() -> None:
     result = {
         "label": "llm-baseline", "commit": rp.git_commit(), "model": MODEL, "prompt_sha256": PROMPT_SHA,
         "dataset": {"file": rb.DATASET.name, "sha256": rp.sha256(rb.DATASET), "n": len(items)},
-        "unparsed": unparsed, "summary": rp.summarise(items), "items": items,
+        "unparsed": unparsed, "latency_s": latency_stats(latencies), "summary": rp.summarise(items), "items": items,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
     s = result["summary"]
     print(f"llm-baseline ({MODEL}): recall {s['recall']}% CI {s['recall_ci']}, "
           f"specificity {s['specificity']}%, FP {s['confusion']['fp']}, unparsed {unparsed}")
+    print(f"latency per message: median {result['latency_s']['median']}s, p95 {result['latency_s']['p95']}s")
     print(f"wrote {OUT}")
 
 
