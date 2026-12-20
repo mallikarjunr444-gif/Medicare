@@ -7,6 +7,7 @@ natural facial mesh morphing, real-time oral cavity depth, and syllable-synchron
 
 import sys
 import math
+import tempfile
 import wave
 import subprocess
 from pathlib import Path
@@ -35,7 +36,7 @@ def generate_video(photo_path: str, audio_path: str, output_path: str):
     mw_base = int(w * 0.055)
     mh_base = int(h * 0.022)
 
-    frames_dir = Path("/tmp/medicare_ananya_frames")
+    frames_dir = Path(tempfile.mkdtemp(prefix="medicare_ananya_"))
     frames_dir.mkdir(parents=True, exist_ok=True)
 
     # Frame generation loop

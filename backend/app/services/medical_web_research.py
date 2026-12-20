@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET  # untrusted XML: blocks entity-expansion attacks
 from dataclasses import dataclass
 import httpx
 

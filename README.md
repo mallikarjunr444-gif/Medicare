@@ -822,6 +822,65 @@ Every item from the engineering roadmap is listed below with its current score, 
 
 ---
 
+## Analysis and flowcharts (2026-12-20)
+
+Measured on branch `feat/adversarial-tests-llm-baseline`. Results are from the commands shown, not from production.
+
+| Check | Tool | Result |
+|---|---|---|
+| Worker unit tests | vitest | 399 passed, 10 expected failures (known Hindi and Kannada safety gaps), 1 skipped |
+| Production dependency audit | npm audit | 0 vulnerabilities (`workers/api`, `frontend`) |
+| Python security scan | bandit (`-ll`) | 4 medium in `backend/app`, 6 medium in `services/`, none in the avatar backend or `streamlit_app` |
+| Benchmark reproduction | `reproduce.py --check` | Dataset hash and all 145 predictions match the archived run |
+
+Not measured: the Python backend test suite, frontend lint and typecheck, the GitHub-side CodeQL and DAST workflows, load and latency under traffic.
+
+### How a message is decided
+
+Every patient message passes these checks in order. Emergencies are escalated before any model call, and off-topic or injection attempts are refused before any model call.
+
+```mermaid
+flowchart TD
+  M([Patient message]) --> E{"Emergency rules<br/>evaluatePatientQuery"}
+  E -- yes --> ESC["Emergency message<br/>triage 4, is_emergency"]
+  E -- no --> D{"Standalone engine<br/>detectEmergency"}
+  D -- yes --> ESC
+  D -- no --> Y{"Answering a pending<br/>safety question with yes?"}
+  Y -- yes --> ESC
+  Y -- no --> S{"Scope check<br/>checkScope"}
+  S -- "off_topic / prompt_injection" --> R["Scope refusal"]
+  S -- allowed --> AI["Model reply"]
+  AI --> V{"validateAiResponse"}
+  V -- "clean" --> OUT([Reply to patient])
+  V -- "prescription or diagnosis wording" --> RW["Rewrite the wording<br/>and add a note"]
+  RW --> OUT
+  V -- "empty result" --> FB["Fallback reply"]
+  FB --> OUT
+```
+
+The two emergency checks only ever add an escalation. The safety-question branch (`answersSafetyYes`) is what escalates a bare "yes" after a safety question. Scope refusal is never used on an emergency.
+
+### How the benchmark is reproduced
+
+```mermaid
+flowchart LR
+  DS[("dataset_v1.jsonc<br/>145 frozen cases")] --> RUN["reproduce.py --label mine"]
+  RUN --> ENG["Node shim runs<br/>the TypeScript engine"]
+  ENG --> PRED["Per-case predictions"]
+  PRED --> OUT["research/results/emergency/mine.json"]
+  ARCH[("Archived run<br/>main-2e9a3d6.json")] --> CMP{"--check<br/>same dataset hash<br/>and same predictions?"}
+  OUT --> CMP
+  CMP -- yes --> PASS(["Exit 0"])
+  CMP -- no --> FAIL(["Exit 1, changed IDs listed"])
+```
+
+### Open items from this analysis
+
+- Hugging Face model downloads are not pinned to a revision (`services/medgemma`, `services/indic-tts`). Pinning needs a commit SHA chosen by a maintainer.
+- Ten known safety gaps (Hindi and Kannada prescriptions, off-topic and injection phrasing) are recorded as expected failures. Fixing them changes safety rules and needs clinical sign-off.
+- Commit `7cbdd59` changes the emergency engine and is not merged. It needs clinical sign-off before merging.
+- The Python backend test suite and the ML dependency upgrades need a machine that can install the full stack.
+
 ## Limitations and roadmap
 
 ![Scope](https://img.shields.io/badge/scope-human%20review%20required-DC2626?style=flat-square&logo=shield&logoColor=white)

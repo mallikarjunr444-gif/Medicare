@@ -11,7 +11,7 @@ import json
 import logging
 import os
 import re
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET  # untrusted XML: blocks entity-expansion attacks
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
