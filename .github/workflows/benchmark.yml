@@ -1,0 +1,47 @@
+name: Emergency benchmark
+
+# Re-runs the emergency-detection benchmark and latency test on any change to the triage code or the benchmark data.
+# Fails the check when a release gate is missed (see research/benchmark/build_dashboard.mjs GATES).
+on:
+  pull_request:
+    paths: ["research/**", "workers/api/src/safety*.ts", "workers/api/test/benchmark*.ts", ".github/workflows/benchmark.yml"]
+  push:
+    branches: [main]
+    paths: ["research/**", "workers/api/src/safety*.ts", "workers/api/test/benchmark*.ts", ".github/workflows/benchmark.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    name: Benchmark and release gates
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/api/package-lock.json
+      - run: npm ci
+      - name: Run benchmark and latency tests
+        run: npx vitest run test/benchmark.test.ts test/benchmark-latency.test.ts
+      - name: Build dashboard and enforce gates
+        working-directory: .
+        run: |
+          node research/benchmark/improver.mjs
+          node research/benchmark/build_dashboard.mjs --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emergency-benchmark
+          path: |
+            research/results/benchmark.json
+            research/results/latency.json
+            research/results/dashboard.html
+            research/results/improvement_proposals.md
