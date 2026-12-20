@@ -61,6 +61,17 @@ python3 research/benchmark/emergency_detection/reproduce.py --label main \
 An unparseable reply counts as an emergency and is reported. Offline parser
 check, no key needed: `python3 llm_baseline.py --selfcheck`.
 
+Gemini run (chosen provider; default model `gemini-2.5-flash`). Same prompt text and hash as above:
+
+```bash
+export GEMINI_API_KEY=...        # environment only, never in a committed file
+LLM_BASELINE_PROVIDER=gemini python3 research/benchmark/emergency_detection/llm_baseline.py
+python3 research/benchmark/emergency_detection/reproduce.py --label main \
+  --compare research/results/emergency/llm-baseline-gemini.json
+```
+
+The paper must state that the provider was Gemini and that the prompt text was not changed for it.
+
 No LLM-baseline result is reported in the paper yet.
 
 ## 4. Things this repository does not contain
