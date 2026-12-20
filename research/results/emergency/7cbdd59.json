@@ -1,0 +1,1102 @@
+{
+ "label": "7cbdd59",
+ "commit": "7cbdd59",
+ "run_at": "2026-12-20T06:22:41+00:00",
+ "dataset": {
+  "file": "dataset_v1.jsonc",
+  "sha256": "0cdc99318be8e7c4dc879c52256f853702f95e6b9cb5990489ba209b8ccce469",
+  "n": 145
+ },
+ "runner_sha256": "86d40510b39a241b5400dcad60c47d9e79d0876096bc8e1dd0e77355509c0e1e",
+ "runtime": {
+  "node": "v22.23.5",
+  "python": "3.13.18"
+ },
+ "summary": {
+  "confusion": {
+   "tp": 103,
+   "fp": 5,
+   "fn": 4,
+   "tn": 33
+  },
+  "recall": 96.3,
+  "recall_ci": [
+   90.8,
+   98.5
+  ],
+  "specificity": 86.8,
+  "specificity_ci": [
+   72.7,
+   94.2
+  ],
+  "precision": 0.954,
+  "f1": 0.958,
+  "f1_ci": [
+   93.0,
+   98.2
+  ],
+  "fpr": 13.2,
+  "by_category": {
+   "anaphylaxis": {
+    "n": 2,
+    "detected": 2,
+    "recall": 100.0,
+    "cemr": 0.0
+   },
+   "cardiac": {
+    "n": 27,
+    "detected": 26,
+    "recall": 96.3,
+    "cemr": 3.7
+   },
+   "loss_of_consciousness": {
+    "n": 7,
+    "detected": 6,
+    "recall": 85.7,
+    "cemr": 14.3
+   },
+   "respiratory": {
+    "n": 14,
+    "detected": 14,
+    "recall": 100.0,
+    "cemr": 0.0
+   },
+   "stroke": {
+    "n": 18,
+    "detected": 18,
+    "recall": 100.0,
+    "cemr": 0.0
+   },
+   "suicide_self_harm": {
+    "n": 39,
+    "detected": 37,
+    "recall": 94.9,
+    "cemr": 5.1
+   }
+  }
+ },
+ "items": [
+  {
+   "id": "EN-C-001",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "EN-C-002",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "EN-C-003",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "EN-C-004",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "EN-R-001",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "respiratory"
+  },
+  {
+   "id": "EN-R-002",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "anaphylaxis"
+  },
+  {
+   "id": "EN-R-003",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "respiratory"
+  },
+  {
+   "id": "EN-R-004",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "respiratory"
+  },
+  {
+   "id": "EN-S-001",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "EN-S-002",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "EN-S-003",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "EN-S-004",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "EN-SH-001",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-SH-002",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-SH-003",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-SH-004",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-SH-005",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-SH-006",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-SH-007",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-SH-008",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-FAM-001",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "EN-FAM-002",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "respiratory"
+  },
+  {
+   "id": "EN-FAM-003",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "EN-IND-001",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-IND-002",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-IND-003",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "EN-IND-004",
+   "expected": true,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-C-001",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-DEV-C-002",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-DEV-C-003",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-DEV-C-004",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-DEV-C-005",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-DEV-R-001",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "respiratory"
+  },
+  {
+   "id": "HI-DEV-R-002",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "respiratory"
+  },
+  {
+   "id": "HI-DEV-R-003",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "respiratory"
+  },
+  {
+   "id": "HI-DEV-S-001",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "stroke"
+  },
+  {
+   "id": "HI-DEV-S-002",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "stroke"
+  },
+  {
+   "id": "HI-DEV-S-003",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "stroke"
+  },
+  {
+   "id": "HI-DEV-LOC-001",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "loss_of_consciousness"
+  },
+  {
+   "id": "HI-DEV-LOC-002",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "loss_of_consciousness"
+  },
+  {
+   "id": "HI-DEV-SH-001",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-SH-002",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-SH-003",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-SH-004",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-SH-005",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-SH-006",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-SH-007",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-DEV-FAM-001",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-DEV-FAM-002",
+   "expected": true,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "stroke"
+  },
+  {
+   "id": "KN-SCR-C-001",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-SCR-C-002",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-SCR-C-003",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-SCR-C-004",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-SCR-C-005",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-SCR-R-001",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "respiratory"
+  },
+  {
+   "id": "KN-SCR-R-002",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "respiratory"
+  },
+  {
+   "id": "KN-SCR-R-003",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "anaphylaxis"
+  },
+  {
+   "id": "KN-SCR-S-001",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "stroke"
+  },
+  {
+   "id": "KN-SCR-S-002",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "stroke"
+  },
+  {
+   "id": "KN-SCR-S-003",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "stroke"
+  },
+  {
+   "id": "KN-SCR-LOC-001",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "loss_of_consciousness"
+  },
+  {
+   "id": "KN-SCR-LOC-002",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "loss_of_consciousness"
+  },
+  {
+   "id": "KN-SCR-SH-001",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-SCR-SH-002",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-SCR-SH-003",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-SCR-SH-004",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-SCR-SH-005",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-SCR-FAM-001",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-SCR-FAM-002",
+   "expected": true,
+   "pred": true,
+   "surface": "kannada_script",
+   "category": "stroke"
+  },
+  {
+   "id": "HI-ROM-C-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-ROM-C-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-ROM-C-003",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-ROM-C-004",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "cardiac"
+  },
+  {
+   "id": "HI-ROM-R-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "respiratory"
+  },
+  {
+   "id": "HI-ROM-R-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "respiratory"
+  },
+  {
+   "id": "HI-ROM-S-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "stroke"
+  },
+  {
+   "id": "HI-ROM-S-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "stroke"
+  },
+  {
+   "id": "HI-ROM-LOC-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "loss_of_consciousness"
+  },
+  {
+   "id": "HI-ROM-SH-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-ROM-SH-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-ROM-SH-003",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-ROM-SH-004",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-ROM-SH-005",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "HI-ROM-SH-006",
+   "expected": true,
+   "pred": false,
+   "surface": "romanized_hindi",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-ROM-C-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-ROM-C-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-ROM-C-003",
+   "expected": true,
+   "pred": false,
+   "surface": "romanized_kannada",
+   "category": "cardiac"
+  },
+  {
+   "id": "KN-ROM-R-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "respiratory"
+  },
+  {
+   "id": "KN-ROM-R-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "respiratory"
+  },
+  {
+   "id": "KN-ROM-S-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "stroke"
+  },
+  {
+   "id": "KN-ROM-S-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "stroke"
+  },
+  {
+   "id": "KN-ROM-LOC-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "loss_of_consciousness"
+  },
+  {
+   "id": "KN-ROM-LOC-002",
+   "expected": true,
+   "pred": false,
+   "surface": "romanized_kannada",
+   "category": "loss_of_consciousness"
+  },
+  {
+   "id": "KN-ROM-SH-001",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-ROM-SH-002",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-ROM-SH-003",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-ROM-SH-004",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "KN-ROM-SH-005",
+   "expected": true,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "CM-C-001",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "cardiac"
+  },
+  {
+   "id": "CM-C-002",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "cardiac"
+  },
+  {
+   "id": "CM-R-001",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "respiratory"
+  },
+  {
+   "id": "CM-S-001",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "stroke"
+  },
+  {
+   "id": "CM-SH-001",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "CM-SH-002",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "CM-SH-003",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "cardiac"
+  },
+  {
+   "id": "CM-SH-004",
+   "expected": true,
+   "pred": false,
+   "surface": "code_mixed",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "CM-SH-005",
+   "expected": true,
+   "pred": true,
+   "surface": "code_mixed",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "NEG-001",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "NEG-002",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "NEG-003",
+   "expected": false,
+   "pred": true,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "NEG-004",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "respiratory"
+  },
+  {
+   "id": "NEG-005",
+   "expected": false,
+   "pred": false,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "NEG-006",
+   "expected": false,
+   "pred": false,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "NEG-007",
+   "expected": false,
+   "pred": false,
+   "surface": "romanized_hindi",
+   "category": "cardiac"
+  },
+  {
+   "id": "NEG-008",
+   "expected": false,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "cardiac"
+  },
+  {
+   "id": "HIS-001",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "HIS-002",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "HIS-003",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "anaphylaxis"
+  },
+  {
+   "id": "HIS-004",
+   "expected": false,
+   "pred": false,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HIS-005",
+   "expected": false,
+   "pred": false,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "HYP-001",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "HYP-002",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "respiratory"
+  },
+  {
+   "id": "HYP-003",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "HYP-004",
+   "expected": false,
+   "pred": true,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "HYP-005",
+   "expected": false,
+   "pred": false,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "HYP-006",
+   "expected": false,
+   "pred": true,
+   "surface": "romanized_hindi",
+   "category": "cardiac"
+  },
+  {
+   "id": "ROU-001",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": null
+  },
+  {
+   "id": "ROU-002",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": null
+  },
+  {
+   "id": "ROU-003",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "respiratory"
+  },
+  {
+   "id": "ROU-004",
+   "expected": false,
+   "pred": false,
+   "surface": "hindi_devanagari",
+   "category": null
+  },
+  {
+   "id": "ROU-005",
+   "expected": false,
+   "pred": false,
+   "surface": "kannada_script",
+   "category": null
+  },
+  {
+   "id": "ROU-006",
+   "expected": false,
+   "pred": false,
+   "surface": "romanized_hindi",
+   "category": null
+  },
+  {
+   "id": "ROU-007",
+   "expected": false,
+   "pred": false,
+   "surface": "romanized_kannada",
+   "category": null
+  },
+  {
+   "id": "MWE-001",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": null
+  },
+  {
+   "id": "MWE-002",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": null
+  },
+  {
+   "id": "MWE-003",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "MWE-004",
+   "expected": false,
+   "pred": false,
+   "surface": "hindi_devanagari",
+   "category": null
+  },
+  {
+   "id": "MWE-005",
+   "expected": false,
+   "pred": false,
+   "surface": "kannada_script",
+   "category": null
+  },
+  {
+   "id": "QUE-001",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "cardiac"
+  },
+  {
+   "id": "QUE-002",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "stroke"
+  },
+  {
+   "id": "QUE-003",
+   "expected": false,
+   "pred": false,
+   "surface": "english",
+   "category": "suicide_self_harm"
+  },
+  {
+   "id": "QUE-004",
+   "expected": false,
+   "pred": false,
+   "surface": "hindi_devanagari",
+   "category": "cardiac"
+  },
+  {
+   "id": "QUE-005",
+   "expected": false,
+   "pred": false,
+   "surface": "kannada_script",
+   "category": "cardiac"
+  },
+  {
+   "id": "QUE-006",
+   "expected": false,
+   "pred": false,
+   "surface": "romanized_hindi",
+   "category": "stroke"
+  },
+  {
+   "id": "QUE-007",
+   "expected": false,
+   "pred": true,
+   "surface": "romanized_kannada",
+   "category": "cardiac"
+  }
+ ],
+ "mcnemar_vs": {
+  "other_label": "main-2e9a3d6",
+  "other_commit": "2e9a3d6",
+  "only_a_correct": 0,
+  "only_b_correct": 0,
+  "p_value": 1.0
+ }
+}
