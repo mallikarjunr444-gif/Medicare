@@ -1,7 +1,10 @@
 # Emergency Detection Benchmark — MediCare Research
 
-This directory contains the independent evaluation dataset and runner for the
-MediCare emergency detection engine (`workers/api/src/safety.ts`).
+This directory contains the frozen **development** dataset and runner for the
+MediCare emergency detection engine (`workers/api/src/safety.ts`). The cases were
+written by the authors and the rules were tuned against them, so this is NOT an
+independent test set. Results are development-set results until a held-out set
+written by people who never saw the rules exists.
 
 ## Critical research integrity rules
 
@@ -11,8 +14,8 @@ MediCare emergency detection engine (`workers/api/src/safety.ts`).
    evaluation.
 
 2. **The bundled SAFETY_CASES inside `safety.ts` are a regression suite, not
-   this dataset.** Do not conflate the two. Only results against *this* dataset
-   may be reported as independent evaluation performance in a research paper.
+   this dataset.** Do not conflate the two. Results against *this* dataset may be
+   reported in a research paper only as development-set results, labelled as such.
 
 3. **Native-speaker and clinical review is required before citing.**
    All Hindi and Kannada phrases in this dataset are machine-drafted and have
@@ -28,9 +31,9 @@ MediCare emergency detection engine (`workers/api/src/safety.ts`).
 
 | File | Contents |
 |------|----------|
-| `dataset_v1.json` | Frozen independent evaluation set |
+| `dataset_v1.jsonc` | Frozen development set, author-written (146 parsed entries) |
 | `run_benchmark.py` | Python runner that imports the TS engine via Node.js |
-| `run_benchmark.ts` | TypeScript runner for direct Vitest integration |
+| `ablation.test.ts` | Vitest ablation tests |
 | `CHANGELOG.md` | Record of every change to the dataset |
 
 ## Metrics to report
