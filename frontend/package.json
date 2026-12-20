@@ -58,5 +58,8 @@
     "fsevents@2.3.3": true,
     "protobufjs@7.6.6": true,
     "unrs-resolver@1.12.2": true
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
   }
 }

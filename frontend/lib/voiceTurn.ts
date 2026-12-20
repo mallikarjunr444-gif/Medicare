@@ -8,9 +8,9 @@ export type Script = 'devanagari' | 'kannada' | 'latin' | 'none';
 export function scriptCounts(text: string): Record<Script, number> {
   const c: Record<Script, number> = { devanagari: 0, kannada: 0, latin: 0, none: 0 };
   for (const ch of text) {
-    if (/\p{Script=Devanagari}/u.test(ch)) c.devanagari++;
-    else if (/\p{Script=Kannada}/u.test(ch)) c.kannada++;
-    else if (/\p{L}/u.test(ch)) c.latin++;
+    if (new RegExp('\\p{Script=Devanagari}', 'u').test(ch)) c.devanagari++;
+    else if (new RegExp('\\p{Script=Kannada}', 'u').test(ch)) c.kannada++;
+    else if (new RegExp('\\p{L}', 'u').test(ch)) c.latin++;
   }
   return c;
 }
