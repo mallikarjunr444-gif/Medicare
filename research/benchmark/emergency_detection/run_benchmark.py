@@ -16,8 +16,8 @@ Requires:
 The dataset is dataset_v1.jsonc. JSONC comments are stripped before parsing.
 
 IMPORTANT: This script must NOT be used to tune the safety engine rules.
-Run it only after the rules are frozen, and report its output as the
-independent evaluation result.
+Run it only after the rules are frozen, and report its output as a
+development-set result (not an independent evaluation).
 """
 
 import json
@@ -102,7 +102,7 @@ def main():
     build_shim()
 
     print(f"\n{'=' * 72}")
-    print("MediCare Emergency Detection — Independent Benchmark")
+    print("MediCare Emergency Detection — Development-Set Benchmark")
     print(f"Dataset: {DATASET.name}  |  Cases: {len(cases)}")
     print(f"{'=' * 72}\n")
 
