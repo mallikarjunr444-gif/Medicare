@@ -783,6 +783,38 @@ These numbers describe the design deployed before the motion work and the fixes 
 
 ---
 
+## Scorecard: measured results and guidance
+
+Every item from the engineering roadmap is listed below with its current score, how it was measured, and the next step. Figures are from commit `ab99d06` on 2026-12-20. Items marked *not measured* have no working measurement yet.
+
+| Roadmap item | Score or status | How measured | Guidance |
+|---|---|---|---|
+| Emergency detection (independent set) | Recall 96.3%, precision 95.4%, specificity 86.8%, F1 95.8% (145 cases) | `research/benchmark/emergency_detection/run_benchmark.py` | Do not publish until the 99 pending cases are native- and clinician-reviewed. Fix the four misses (romanized Kannada, indirect self-harm) only after review, and keep a separate set for any tuning. |
+| Negation, history, hypotheticals | Covered by the independent set; current false alarms include "I never had suicidal thoughts" and two hypothetical questions | Error list from the same run | The negation design choice is pending clinical review. Hypothetical questions are escalated only in romanized Hindi. |
+| Explainable detection output | Every decision carries rule, category, span, and suppression reason; test passes | `workers/api/test/safetyEngine.test.ts` | Format is covered by tests; no separate score. |
+| Voice: language switching (Kannada/Hindi/English) | 85% on 20 author-written turns before the romanized-rule fix; 100% after (in-sample) | `research/results/lang_switch.json` | The post-fix figure is in-sample. Build a held-out turn set with native speakers before quoting any accuracy. |
+| Voice: barge-in (stop on interruption) | Logic tested: 300 ms sustained speech, 400 ms echo guard, blip reset (5 tests pass) | `workers/api/test/voiceTurn.test.ts` | Measure stop latency on a real device with recorded interruptions. |
+| Voice: speech recognition WER and CER, noise, low internet, live subtitles | *Not measured* | `research/voice_eval.mjs` is ready but needs recordings and human transcripts | Record speakers in Kannada, Hindi and English, transcribe by hand, then run the tool. |
+| Hybrid RAG: retrieval quality | Keyword channel: Recall@3 1.0 on 12 standard queries; Recall@3 0.50, MRR 0.42 on 6 paraphrase queries | `research/rag_eval/` with `research/rag_eval.mjs` | Add BGE-M3 embeddings and rerun the paraphrase subset. The vector channel must beat 0.50 to justify its cost. |
+| Hybrid RAG: clinical isolation by domain and language | Tested: no cross-domain or cross-language result (1 test) | `workers/api/test/hybridRetrieval.test.ts` | Not yet connected to production retrieval. |
+| Patient intelligence dashboard | *Not built* | None | Needs product decisions on which metrics patients see. |
+| Security: dependency vulnerabilities | High-severity findings 3 → 0 after `npm audit fix`; full test suite, typecheck and dry-run build still pass | `npm audit` in `workers/api` | Keep the audit in CI. The fixed findings were in development tooling, not the deployed code. |
+| Security: cross-user access to consultations | Covered by existing tests, which pass | Full worker suite (364 tests) | Add a dedicated cross-user test per record type. |
+| Security: signed URLs, retention, audit logs, deletion | *Not scored* | Code exists in `account.ts` and the psychology routes | Write a test for each expiry and deletion path. |
+| Security: OWASP ZAP and DAST | Workflow exists; not run against an approved host | `.github/workflows/dast.yml` | Run against staging only, with the host approved. |
+| Benchmark dashboard and release gates | Built. Gates: recall, specificity, F1 ≥ 95%; p95 ≤ 50 ms | `research/benchmark/build_dashboard.mjs --check` | The gate job is in `benchmark.yml`. Its first run on GitHub Actions has not been checked from here. |
+| Latency: P50, P95, P99 | Engine only: p50 0.08 ms, p95 0.13 ms, p99 0.17 ms over 3,660 calls | `workers/api/test/benchmark-latency.test.ts` | End-to-end WebSocket and LLM latency are *not measured*. |
+| Reliability and uptime | *Not scored* | `.github/workflows/uptime-monitor.yml` exists but has no history yet | Let it run for a period, then report uptime. |
+| Multilingual performance | Recall by surface: English 100%, Hindi (Devanagari) 100%, Kannada script 100%, code-mixed 88.9%, romanized Hindi 93.3%, romanized Kannada 85.7% | Independent set (same run as above) | Romanized Kannada is the weakest surface. Prioritise it. |
+| Accessibility (WCAG 2.2 AA) | *Not run* | None. No accessibility tooling in the frontend | Add axe or Playwright checks to CI. |
+| Monitoring (Sentry, Prometheus) | Sentry configured on the worker when `SENTRY_DSN` is set; *not measured* | `workers/api/src` | Prometheus is not integrated. |
+| LLM responses (factuality, groundedness, safety) | *Not measured* | `research/eval/` needs model API keys and a live pipeline | Run the eval harness with keys in a staging environment. |
+| Browser and load testing (Playwright, k6) | *Not integrated* | None | Add both to CI after a staging URL exists. |
+
+**Verification at this commit:** 364 worker tests pass (1 file skipped), `tsc --noEmit` passes, and the Wrangler dry-run build succeeds.
+
+---
+
 ## Limitations and roadmap
 
 ![Scope](https://img.shields.io/badge/scope-human%20review%20required-DC2626?style=flat-square&logo=shield&logoColor=white)
