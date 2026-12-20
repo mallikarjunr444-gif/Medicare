@@ -80,6 +80,8 @@ class GnaniVoiceService:
 
     def __init__(self):
         self.base_url = (getattr(settings, "GNANI_BASE_URL", None) or "https://api.vachana.ai").rstrip("/")
+        if not self.base_url.startswith("https://"):  # urlopen would also accept file:// or other schemes
+            raise ValueError("GNANI_BASE_URL must start with https://")
         self.tts_model = getattr(settings, "GNANI_TTS_MODEL", None) or "timbre-v2.5"
         self.stt_model = getattr(settings, "GNANI_STT_MODEL", None) or "prisma-v3.0"
         self.default_voice = getattr(settings, "GNANI_DEFAULT_VOICE", None) or "Nalini"
