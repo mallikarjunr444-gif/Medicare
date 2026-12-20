@@ -113,13 +113,17 @@ def main():
     by_category: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     failures = []
 
+    errors = []
     for case in cases:
         note = case.get("note", "")
         review = case.get("review_status", "pending_native_review")
         try:
             result = evaluate_one(case["input"])
         except Exception as e:
+            # A failed case must never be dropped: dropping it would silently
+            # shrink the denominator. Collect every failure and abort below.
             print(f"  ERROR evaluating {case['id']}: {e}", file=sys.stderr)
+            errors.append(case["id"])
             continue
 
         got = result["is_emergency"]
@@ -146,6 +150,12 @@ def main():
                 "expected": expected, "got": got, "surface": surface,
                 "category": category, "review": review, "note": note,
             })
+
+    if errors:
+        print(f"\nABORT: {len(errors)} of {len(cases)} cases failed to run "
+              f"({', '.join(errors[:10])}{' ...' if len(errors) > 10 else ''}).", file=sys.stderr)
+        print("No metrics are reported, because a partial run is not a result.", file=sys.stderr)
+        return 1
 
     # ── Overall metrics ──────────────────────────────────────────────────────
     m = compute_metrics(overall["tp"], overall["fp"], overall["fn"], overall["tn"])
