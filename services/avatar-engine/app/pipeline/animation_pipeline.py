@@ -7,6 +7,7 @@ audio-video synchronization, and real-time streaming chunks.
 import asyncio
 import logging
 import json
+import tempfile
 from pathlib import Path
 from typing import Dict, Any, Optional
 
@@ -76,7 +77,7 @@ class AvatarAnimationPipeline:
         ref_photo = profile["reference_photo"]
 
         if target_state == "speaking" and audio_path:
-            out_path = f"/tmp/avatar_speech_{doctor_id}.mp4"
+            out_path = str(Path(tempfile.mkdtemp()) / f"avatar_speech_{doctor_id}.mp4")  # private dir, not shared /tmp
             result = await self.musetalk.generate_speech_video(
                 reference_image_path=ref_photo,
                 audio_path=audio_path,
