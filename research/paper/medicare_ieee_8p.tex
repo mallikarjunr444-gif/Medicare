@@ -325,6 +325,26 @@ Live Lighthouse audits (19 December 2026) gave mobile performance scores of 77 (
 \subsection{Software tests}
 The Worker suite has 24 files and 346 tests. On \texttt{main} (19 December 2026), 315 passed, 30 failed and one was skipped. The failures are emergency regression probes and an import error in the benchmark test. On the branch, 17 tests fail. The passing tests cover the API, authentication and interface logic; they do not show that the emergency rules detect emergencies.
 
+\subsection{Reconciliation with the earlier draft}
+An earlier draft of this work reported different figures. Table~\ref{tab:recon} lists each earlier claim and its status in this paper. We do not carry forward any claim that we could not reproduce from the repository.
+
+\begin{table}[t]
+\caption{Earlier claims and their status. ``Not reproduced'' means the claim could not be traced to a file or run in the repository.}
+\label{tab:recon}
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm}p{2.9cm}p{1.9cm}@{}}
+\toprule
+\textbf{Earlier claim} & \textbf{Current evidence} & \textbf{Status}\\
+\midrule
+225 passing tests & 346 tests; 315 pass on \texttt{main} & Superseded\\
+50 held-out emergency messages, 2 caught & Not in the repository; benchmark is 145 items, not held out & Not reproduced\\
+80-message pilot audit (Table IV) & Matches the changelog's 80-item description; file has 145 & Unreconciled\\
+38.8\% recall, main & Frozen run gives 68.2\% & Not reproduced\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Reproducibility checklist}
 Table~\ref{tab:repro} lists what a reader needs to repeat the frozen run and what is still missing.
 
