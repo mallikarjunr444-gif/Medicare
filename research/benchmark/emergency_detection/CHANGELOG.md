@@ -8,6 +8,20 @@ Add new cases only in a new dataset version (dataset_v2.jsonc etc.).
 
 ---
 
+## Engine change (not a dataset change) — 2026-12-20
+
+- `safetyEngine.ts`: a contrast word ("but", "however", "lekin", ...) now resets
+  negation, so "no fever but I am having chest pain" is not suppressed.
+- `safetyEngine.ts`: history cues are read within the current sentence only, so
+  "I had chest pain last year. Now I have chest pain..." is not suppressed.
+- `safetyEngine.ts`: the cardiac combo accepts "holding/clutching his chest" as
+  its pain group, so "my father is holding his chest ... sweating ... grey" is flagged.
+- `dataset_v1.jsonc` is unchanged (SHA-256 0cdc99318be8). Frozen-set predictions
+  are identical to the archived run (0 of 145 differ). See `probe_results.md`.
+- `ablation.test.ts`: "independent" replaced by "development-set" in the header and describe block.
+
+---
+
 ## v1.0.0 — 2026-12-04
 
 **Author:** MediCare team

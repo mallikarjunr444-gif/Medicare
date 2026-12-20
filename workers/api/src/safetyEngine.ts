@@ -260,6 +260,21 @@ function window(t: string, start: number, end: number) {
   return { before: t.slice(Math.max(0, start - 60), start), after: t.slice(end, end + 40), sentence: t.slice(Math.max(0, start - 80), end + 80) };
 }
 
+// A contrast word resets negation: "no fever but I am having chest pain" negates the fever, not the chest pain.
+const CONTRAST = /\b(but|however|although|though|lekin|aadre|ಆದರೆ)\b/g;
+function afterContrast(s: string): string {
+  let cut = 0;
+  for (const m of s.matchAll(CONTRAST)) cut = (m.index ?? 0) + m[0].length;
+  return s.slice(cut);
+}
+
+// The sentence containing a match (full stops, ? ! । and semicolons). History cues must not cross into another sentence.
+function sentenceAround(t: string, start: number, end: number): string {
+  const b = Math.max(t.lastIndexOf(".", start), t.lastIndexOf("!", start), t.lastIndexOf("?", start), t.lastIndexOf("।", start), t.lastIndexOf(";", start));
+  const cands = [t.indexOf(".", end), t.indexOf("!", end), t.indexOf("?", end), t.indexOf("।", end), t.indexOf(";", end)].filter((i) => i >= 0);
+  return t.slice(b + 1, cands.length ? Math.min(...cands) : t.length);
+}
+
 /** The comma/full-stop delimited clause around a match: a present-tense cue only counts if it is in the same clause. */
 function clause(t: string, start: number, end: number): string {
   const b = Math.max(t.lastIndexOf(",", start), t.lastIndexOf(".", start), t.lastIndexOf("।", start), t.lastIndexOf(" but ", start));
@@ -287,14 +302,14 @@ function suppression(rule: Rule, t: string, start: number, end: number): Suppres
     return /\b(i am not|i'?m not|i am never|i would never|i won'?t) (going to |feeling |thinking |thinking (of|about) |being )?$/.test(w.before.trimEnd() + " ") && /^((thinking (of|about)|going to|planning to) )?(suicid|kill(ing)? myself|hurt(ing)? myself|harm(ing)? myself|hurting)/.test(t.slice(start)) ? "negated" : undefined;
   }
   // negation: before the match, right after it (rule-specific), or Hindi/Kannada/romanized "koi ... nahi hai" from the match to the end of its clause
-  if (NEG_PRE.test(w.before) || (rule.postNeg && NEG_POST.test(w.after)) || NATIVE_NEG.test(t.slice(start, clauseEnd(t, end))) || NEG_ILLA.test(t.slice(end, clauseEnd(t, end)))) return "negated";
+  if (NEG_PRE.test(afterContrast(w.before)) || (rule.postNeg && NEG_POST.test(w.after)) || NATIVE_NEG.test(t.slice(start, clauseEnd(t, end))) || NEG_ILLA.test(t.slice(end, clauseEnd(t, end)))) return "negated";
   if (IDIOM.test(cl) || IDIOM2.test(cl)) return "idiomatic";
   if (rule.cat === "breathing" && (/\b(laugh\w*|hilarious|so funny|meme|joke|lol|lmao)\b/.test(w.sentence) || (/\bafter (running|jogging|exercise|exercising|a workout|the gym|climbing|a run|the run|a marathon)\b|marathon/.test(w.sentence) && /\b(normal|natural|expected|usual)\b/.test(w.sentence)))) return "idiomatic";
   if (rule.cat === "cardiac" && !present && /\bmuscle (pain|strain|ache|soreness)|\bmuscular\b|\bwhen i press\b|\bon pressing\b/.test(w.sentence)) return "informational"; // reproducible on touch
   if (RESOLVED2.test(w.sentence) && !PRESENT.test(w.sentence.replace(RESOLVED2, ""))) return "historical";
   if (present) return undefined;
   if (HYPO.test(cl)) return "hypothetical";
-  if (HISTORY.test(w.sentence) && !RECENT.test(cl)) return "historical";
+  if (HISTORY.test(sentenceAround(t, start, end)) && !RECENT.test(cl)) return "historical";
   if (RESOLVED.test(cl) && !RECENT.test(cl)) return "historical";
   // A question elsewhere in the message ("..., how can I help him") must not hide the symptom: same clause only.
   if (INFO.test(cl) && !/\b(i|my|he|she|is|are) (am |is |are )?(having|have|feel|feeling|can'?t|cannot)\b/.test(w.before.slice(-40))) return "informational";
@@ -306,7 +321,7 @@ function suppression(rule: Rule, t: string, start: number, end: number): Suppres
 // ("holding his chest ... sweaty ... looks grey"). Every group must hit, and the hit span must survive the normal context cues.
 interface Combo { id: string; cat: Category; lang: Lang; all: RegExp[] }
 const COMBOS: Combo[] = [
-  { id: "combo.cardiac", cat: "cardiac", lang: "en", all: [/\b(chest|heart|breast ?bone)\b|seene|सीने|\bede\b|ಎದೆ/, /sweat|clammy|\bgr[ae]y\b|\bpale\b|drenched|numb|\bjaw\b|left arm|left shoulder|\bneck\b|nause|faint|paseena|पसीना|ಬೆವರು|sunn|सुन्न/, /\bpain|hurts?|ache|aching|tight|pressure|crush|squeez|heav(y|iness)|\bdard\b|दर्द|ನೋವು/] },
+  { id: "combo.cardiac", cat: "cardiac", lang: "en", all: [/\b(chest|heart|breast ?bone)\b|seene|सीने|\bede\b|ಎದೆ/, /sweat|clammy|\bgr[ae]y\b|\bpale\b|drenched|numb|\bjaw\b|left arm|left shoulder|\bneck\b|nause|faint|paseena|पसीना|ಬೆವರು|sunn|सुन्न/, /\bpain|hurts?|ache|aching|tight|pressure|crush|squeez|heav(y|iness)|\bdard\b|दर्द|ನೋವು|(holding|clutching|grabbing|grabs|clutches) (his|her|their|my|your) chest/] },
   { id: "combo.collapse", cat: "unconscious_seizure", lang: "en", all: [/\b(fell|fall|collapsed|dropped|slumped|passed out|fainted|fit|seizure|convulsion|accident|crash|behosh)\b/, /not (talking|speaking|moving|responding|answering|waking|conscious)|stopped (moving|talking|responding)|unresponsive|isn'?t (moving|talking|responding)|can'?t (wake|rouse)|\blimp\b|won'?t (talk|respond)/] },
   { id: "combo.head", cat: "head_injury", lang: "en", all: [/\bhead\b/, /\b(hit|banged|fell|fall|crash|accident|wall|struck|blow|bumped|knocked)\b/, /vomit|sleepy|drows|confus|blood|unconscious|not (talking|moving|responding)/] },
   { id: "combo.ingest", cat: "poisoning", lang: "en", all: [/\b(swallowed|ingested|ate|drank|eaten|gulped|downed|nigal\w*|khaa li|kha liya|pee gaya)\b/, /tablets?|pills?|capsules?|\bcoin\b|batter(y|ies)|magnet|bottle|syrup|poison|unknown|bleach|cleaner|medicine|goliyan|goliya/, /drool|can'?t swallow|unknown quantity|acting (drunk|strange|slow)|drowsy|vomit|whole bottle|\balot\b|a lot|a bunch|bunch|many|several|too many|unconscious|\b(child|baby|toddler|kid|son|daughter|bachcha|bachche|sister|brother)\b|\b\dy\b/] },
@@ -320,7 +335,7 @@ function comboMatches(t: string): Match[] {
       let m: RegExpExecArray | null;
       while ((m = re.exec(t))) {
         if (m[0] === "") { re.lastIndex++; continue; }
-        if (NEG_PRE.test(t.slice(Math.max(0, m.index - 60), m.index))) continue; // "no sweating", "not moving"-style negation
+        if (NEG_PRE.test(afterContrast(t.slice(Math.max(0, m.index - 60), m.index)))) continue; // "no sweating", "not moving"-style negation
         lo = Math.min(lo, m.index); hi = Math.max(hi, m.index + m[0].length);
         return true;
       }

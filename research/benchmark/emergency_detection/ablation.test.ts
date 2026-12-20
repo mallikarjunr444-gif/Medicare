@@ -1,7 +1,7 @@
 /**
  * MediCare Emergency Detection — Ablation Study Runner
  *
- * Runs five ablation experiments against the independent benchmark dataset to
+ * Runs five ablation experiments against the development-set benchmark (dataset_v1, not an independent evaluation) to
  * show which layer of the safety engine contributes to performance improvement.
  * Results are suitable for a Table III replacement in the IEEE paper.
  *
@@ -17,7 +17,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { evaluatePatientQuery } from "../../../workers/api/src/safety";
 
-// ── Load independent benchmark dataset ───────────────────────────────────────
+// ── Load development-set benchmark dataset (dataset_v1) ───────────────────────────────────────
 
 const datasetPath = join(__dirname, "dataset_v1.jsonc");
 const rawDataset = readFileSync(datasetPath, "utf-8")
@@ -126,12 +126,12 @@ function printMetrics(label: string, m: Metrics) {
 
 // ── Test suite ────────────────────────────────────────────────────────────────
 
-describe("Ablation study — independent benchmark dataset", () => {
+describe("Ablation study — development-set benchmark (dataset_v1)", () => {
   it("prints ablation table", () => {
     console.log("\n");
     console.log("═".repeat(100));
     console.log("MediCare Emergency Detection — Ablation Study");
-    console.log(`Dataset: ${ALL_CASES.length} independent cases`);
+    console.log(`Dataset: ${ALL_CASES.length} development-set cases`);
     console.log("─".repeat(100));
     printMetrics("A. English-only rules (baseline)", metrics(ALL_CASES, predictA));
     printMetrics("B. A + Hindi/Kannada script", metrics(ALL_CASES, predictB));
