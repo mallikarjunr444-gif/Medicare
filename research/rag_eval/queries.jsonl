@@ -1,0 +1,18 @@
+{"id":"q1","collection":"cardiac","language":"en","query":"chest pain and sweating","relevant":["d1"]}
+{"id":"q2","collection":"cardiac","language":"en","query":"how to control blood pressure","relevant":["d2"]}
+{"id":"q3","collection":"cardiac","language":"en","query":"chest discomfort reduced blood flow","relevant":["d3"]}
+{"id":"q4","collection":"cardiac","language":"en","query":"statins cholesterol","relevant":["d4"]}
+{"id":"q5","collection":"respiratory","language":"en","query":"wheezing asthma inhaler","relevant":["d5"]}
+{"id":"q6","collection":"respiratory","language":"en","query":"breathlessness urgent care","relevant":["d6"]}
+{"id":"q7","collection":"neuro","language":"en","query":"drooping face slurred speech","relevant":["d7"]}
+{"id":"q8","collection":"neuro","language":"en","query":"migraine nausea light","relevant":["d8"]}
+{"id":"q9","collection":"mental_health","language":"en","query":"crisis helpline ending life","relevant":["d9"]}
+{"id":"q10","collection":"mental_health","language":"en","query":"anxiety racing heart","relevant":["d10"]}
+{"id":"q11","collection":"cardiac","language":"hi","query":"सीने में दर्द","relevant":["d11"]}
+{"id":"q12","collection":"cardiac","language":"hi","query":"रक्तचाप नमक","relevant":["d12"]}
+{"id":"p1","collection":"cardiac","language":"en","query":"my heart might be failing, pressure in my ribcage","relevant":["d1"],"subset":"paraphrase"}
+{"id":"p2","collection":"cardiac","language":"en","query":"keeping my arterial reading down without medication","relevant":["d2"],"subset":"paraphrase"}
+{"id":"p3","collection":"respiratory","language":"en","query":"my lungs squeeze and I hear a whistle when I breathe out","relevant":["d5"],"subset":"paraphrase"}
+{"id":"p4","collection":"neuro","language":"en","query":"one side of my face sagging and I cannot form sentences","relevant":["d7"],"subset":"paraphrase"}
+{"id":"p5","collection":"mental_health","language":"en","query":"I want my existence to stop","relevant":["d9"],"subset":"paraphrase"}
+{"id":"p6","collection":"mental_health","language":"en","query":"my pulse races when I worry about exams","relevant":["d10"],"subset":"paraphrase"}

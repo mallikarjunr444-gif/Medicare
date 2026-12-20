@@ -1,0 +1,20 @@
+{"id":"L01","text":"मुझे सीने में दर्द हो रहा है","prev":"en-IN","expected":"hi-IN"}
+{"id":"L02","text":"ನನಗೆ ಉಸಿರಾಡಲು ತುಂಬಾ ಕಷ್ಟವಾಗುತ್ತಿದೆ","prev":"en-IN","expected":"kn-IN"}
+{"id":"L03","text":"I have a bad headache since morning","prev":"en-IN","expected":"en-IN"}
+{"id":"L04","text":"Actually, it is mostly in my chest now","prev":"kn-IN","expected":"en-IN"}
+{"id":"L05","text":"papa behosh ho gaye hain","prev":"en-IN","expected":"hi-IN"}
+{"id":"L06","text":"mujhe abhi saans nahi aa rahi","prev":"en-IN","expected":"hi-IN"}
+{"id":"L07","text":"naanu ticket book maadabeku","prev":"en-IN","expected":"kn-IN","label_fix":"was en-IN; romanised Kannada"}
+{"id":"L08","text":"ಈಗ ಚೆನ್ನಾಗಿದ್ದೇನೆ","prev":"en-IN","expected":"kn-IN"}
+{"id":"L09","text":"Thank you, that helps","prev":"hi-IN","expected":"en-IN"}
+{"id":"L10","text":"my mother has chest pain right now","prev":"en-IN","expected":"en-IN"}
+{"id":"L11","text":"ಅವರಿಗೆ ತಲೆ ನೋವು ಇದೆ","prev":"en-IN","expected":"kn-IN"}
+{"id":"L12","text":"सांस फूल रही है","prev":"en-IN","expected":"hi-IN"}
+{"id":"L13","text":"ok let us continue in english please","prev":"hi-IN","expected":"en-IN"}
+{"id":"L14","text":"mere pet mein dard hai","prev":"hi-IN","expected":"hi-IN"}
+{"id":"L15","text":"Yes I understand the instructions","prev":"kn-IN","expected":"en-IN"}
+{"id":"L16","text":"tumba novu aguttide","prev":"en-IN","expected":"kn-IN"}
+{"id":"L17","text":"I feel dizzy","prev":"hi-IN","expected":"en-IN"}
+{"id":"L18","text":"मेरी माँ को बुखार है और chest pain भी","prev":"en-IN","expected":"hi-IN"}
+{"id":"L19","text":"Please call the doctor now","prev":"kn-IN","expected":"en-IN"}
+{"id":"L20","text":"ಹೊಟ್ಟೆ ನೋವು ತುಂಬಾ ಇದೆ and I am vomiting","prev":"en-IN","expected":"kn-IN"}

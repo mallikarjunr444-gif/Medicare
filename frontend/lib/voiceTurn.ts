@@ -17,22 +17,25 @@ export function scriptCounts(text: string): Record<Script, number> {
 
 export type TtsLang = 'hi-IN' | 'kn-IN' | 'en-IN';
 
-// Common romanised Hindi / Kannada words. Their presence (not the Latin script alone) keeps a romanised
-// turn in its previous language; plain English without these words switches to English.
-const ROMAN_MARKERS = new Set([
-  'nahi', 'nahin', 'hai', 'hain', 'hoon', 'mujhe', 'mere', 'meri', 'mera', 'aa', 'rahi', 'raha', 'kya', 'kyu',
-  'abhi', 'bahut', 'dard', 'saans', 'seene', 'sine', 'ghabrahat', 'bukhar', 'ho', 'ji', 'bhai', 'maa', 'papa',
-  'naanu', 'nanage', 'nanna', 'illa', 'ide', 'iddu', 'ega', 'yaake', 'ellide', 'swalpa', 'novu', 'tumba', 'usiru', 'usiraadalu',
+// Romanised marker words. A Latin-script turn with a Kannada marker is Kannada, with a Hindi marker is Hindi,
+// otherwise English. Markers are chosen to be unlikely in ordinary English ("ho", "aa" and similar are left out).
+const ROMAN_KN = new Set([
+  'naanu', 'nanage', 'nanna', 'illa', 'ide', 'iddu', 'ega', 'yaake', 'ellide', 'swalpa', 'novu', 'tumba',
+  'usiru', 'usiraadalu', 'aguttide', 'maadabeku', 'beku', 'edda', 'enu', 'aadre',
+]);
+const ROMAN_HI = new Set([
+  'nahi', 'nahin', 'hai', 'hain', 'hoon', 'mujhe', 'mere', 'meri', 'mera', 'rahi', 'raha', 'kya',
+  'abhi', 'bahut', 'dard', 'saans', 'seene', 'sine', 'bukhar', 'bhai', 'maa', 'papa', 'behosh', 'gaye', 'gaya',
 ]);
 
-/** Chooses the TTS language from the script of the latest utterance. Romanised Hindi/Kannada stays in the
- *  previous language when it contains romanised marker words; ordinary English switches to English. */
-export function chooseTtsLanguage(text: string, previous: TtsLang = 'en-IN'): TtsLang {
+/** Chooses the TTS language from the script of the latest utterance. For Latin script, romanised marker words
+ *  decide between Kannada and Hindi; text with neither marker set is English. */
+export function chooseTtsLanguage(text: string, _previous: TtsLang = 'en-IN'): TtsLang {
   const c = scriptCounts(text);
   if (c.devanagari > 0 || c.kannada > 0) return c.devanagari >= c.kannada ? 'hi-IN' : 'kn-IN';
   const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
-  const romanised = words.some((w) => ROMAN_MARKERS.has(w));
-  if (romanised && (previous === 'hi-IN' || previous === 'kn-IN')) return previous;
+  if (words.some((w) => ROMAN_KN.has(w))) return 'kn-IN';
+  if (words.some((w) => ROMAN_HI.has(w))) return 'hi-IN';
   return 'en-IN';
 }
 
