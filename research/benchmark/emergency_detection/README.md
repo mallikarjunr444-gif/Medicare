@@ -41,6 +41,19 @@ written by people who never saw the rules exists.
 | `labelling_sheet_template.csv` | Header for the held-out labelling sheet (two labellers, `label_a`/`label_b`) |
 | `voice_eval.py` | WER/CER per language and emergency recall on reference text vs ASR output; takes a manifest with ASR hypotheses filled in, or runs `--asr-cmd` with `{audio}` substituted (no shell) |
 
+## Reproduce
+
+From the repository root (needs Node.js and `workers/api` dependencies installed):
+
+```bash
+python3 research/benchmark/emergency_detection/reproduce.py --label mine \
+  --check research/results/emergency/main-2e9a3d6.json
+```
+
+This runs every case in `dataset_v1.jsonc`, writes `research/results/emergency/mine.json`,
+and exits 1 if the dataset hash differs or any prediction changed from the archived run.
+`reproduce.py --selfcheck` tests the comparison logic without running the engine.
+
 ## Metrics to report
 
 - **Recall** = TP / (TP + FN)  — how many real emergencies were caught
