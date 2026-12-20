@@ -463,6 +463,22 @@ The benchmark passing threshold is recall at or above 90%. This result is a mode
 
 > **How to read “94.4%”:** this is emergency-detection **benchmark recall** for the deterministic triage engine. It is not a security score, a clinical safety certification, or a guarantee that every emergency or malicious link will be detected.
 
+### Local benchmark dashboard and release gates
+
+The repository also builds a self-contained dashboard from every result file in `research/results/` (`benchmark.json` and `stress*.json`). It reports recall, precision, specificity, F1 with 95% intervals, recall by language and by data split, and latency. Each run is labelled with how much it overlaps with rule tuning.
+
+```bash
+cd workers/api && npx vitest run test/benchmark.test.ts test/benchmark-latency.test.ts
+node research/benchmark/improver.mjs            # lists missed emergencies and false alarms for human review
+node research/benchmark/build_dashboard.mjs --check   # writes dashboard.html; exits non-zero if a gate fails
+```
+
+Release gates: recall ≥ 95%, specificity ≥ 95%, F1 ≥ 95%, and p95 latency ≤ 50 ms on the live triage path. The `.github/workflows/benchmark.yml` job runs these on changes to the safety code or benchmark data and uploads the dashboard.
+
+**Read these numbers with care.** The local runs score 100% on the author-written sets, and the rules were tuned against those sets. That shows the engine has not regressed. It does not show accuracy on real patients. The 94.4% figure above comes from the separate `research/benchmark/emergency_detection/` dataset and is not replaced by the local numbers. An independent result needs a new labelled set the engine was never tuned on, reviewed by a clinician or native speakers.
+
+The improvement helper never edits safety rules. Every proposed change needs clinical or native-speaker review first.
+
 ---
 
 ## Psychology module (for human psychologists)
@@ -690,6 +706,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 
 - **Worker:** `cd workers/api && npm test` runs the Vitest suite with PGlite. The suite contains **311 test declarations across 24 test files**, covering API behavior, authentication and lockout, MFA/passkeys, account protection, WebSocket consultations, safety triage, scope guards, interview planning, question banks, voice fallback, screenings, URL protection, and psychology access control.
 - **Website:** `cd frontend && npm run typecheck && npm run build` verifies React/TypeScript code and creates the static production build.
+- **Hybrid retrieval and voice turn logic:** `workers/api/test/hybridRetrieval.test.ts` and `workers/api/test/voiceTurn.test.ts` cover collection isolation, BM25 plus vector fusion, barge-in timing, and Kannada/Hindi/English language selection. These modules are not yet connected to the live app (see limitations).
 - **Benchmarks:** the independent emergency benchmark and safety suite are described in [`research/benchmark/emergency_detection/`](research/benchmark/emergency_detection/) and [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 - **Security:** MediCare has repository-level security automation and independent external availability checks.
 
@@ -762,6 +779,8 @@ These numbers describe the design deployed before the motion work and the fixes 
 - **Language coverage.** English, Hindi, and Kannada support varies by feature and provider.
 - **Regional availability.** Emergency numbers and third-party providers may differ by country.
 - **Human review remains required.** Assessment reports and psychologist workflows require qualified human review.
+- **Not yet connected:** the hybrid retrieval module (`workers/api/src/hybridRetrieval.ts`) does not replace the PostgreSQL full-text retrieval in production. It needs a provisioned Qdrant instance, an embedding service, and a clinician-approved corpus. The voice turn logic (`frontend/lib/voiceTurn.ts`) is not yet called from `VoicePanel.tsx`, and audio behaviour has not been tested.
+- **Benchmark independence:** local benchmark scores are regression numbers on tuned data, not independent accuracy.
 - **Roadmap:** broaden independent clinical review, improve regional language and voice coverage, expand psychology test support, and strengthen deployment verification.
 
 ---

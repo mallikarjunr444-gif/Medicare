@@ -1,12 +1,19 @@
 // Builds a self-contained HTML dashboard from research/results/benchmark.json (+ latency.json if present).
 // Usage: node research/benchmark/build_dashboard.mjs [--check]
 // --check exits non-zero when the context engine falls below the release gates (CI uses this).
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const results = resolve(here, "../results");
+// How much each result file overlaps with rule tuning. Shown next to every number; a clean run needs an unseen set.
+export const TUNING = {
+  "benchmark.json": "dev split used to write rules; heldout split used in v2.2.0 fixes",
+  "stress": "found the v2.2.0 rule fixes (per code comments); treat as tuned, not independent",
+};
+export const tuningFor = (file) => (file.startsWith("stress") ? TUNING.stress : TUNING["benchmark.json"]);
+
 export const GATES = { recall: 0.95, specificity: 0.95, f1: 0.95, p95_ms: 50 }; // release gates, change only with review
 
 const pct = (x) => (x == null ? "—" : (100 * x).toFixed(1) + "%");
@@ -28,7 +35,14 @@ function table(headers, rows) {
     .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
-function render(bench, latency) {
+function renderRun(file, bench) {
+  const approaches = Object.entries(bench.approaches).filter(([, v]) => v.overall);
+  const rows = approaches.map(([k, v]) => [k, v.overall.n, pct(v.overall.recall), ci(v.overall.recall_ci95), pct(v.overall.precision), pct(v.overall.specificity), pct(v.overall.f1)]);
+  return `<h3>${file}</h3><p class="note">n=${bench.dataset.n}; ${bench.dataset.review_status}. <strong>Tuning exposure:</strong> ${tuningFor(file)}.</p>` +
+    table(["Approach", "n", "Recall", "Recall 95% CI", "Precision", "Specificity", "F1"], rows);
+}
+
+function render(bench, latency, runs = []) {
   const fails = gateFailures(bench, latency);
   const approaches = Object.entries(bench.approaches).filter(([, v]) => v.overall);
   const overall = table(
@@ -58,6 +72,7 @@ ${gateBox}
 <h2>Recall by language</h2>${byLang}
 <h2>Recall by source split</h2>${bySrc}
 <h2>Latency (context engine, live path)</h2>${lat}
+<h2>All result files</h2>${runs.map((r) => renderRun(r.file, r.bench)).join("")}
 <p>Gates: recall ≥ ${pct(GATES.recall)}, specificity ≥ ${pct(GATES.specificity)}, F1 ≥ ${pct(GATES.f1)}, p95 ≤ ${GATES.p95_ms} ms.</p>
 </body></html>`;
 }
@@ -67,7 +82,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const bench = JSON.parse(readFileSync(resolve(results, "benchmark.json"), "utf8"));
   const latPath = resolve(results, "latency.json");
   const latency = existsSync(latPath) ? JSON.parse(readFileSync(latPath, "utf8")) : null;
-  writeFileSync(resolve(results, "dashboard.html"), render(bench, latency));
+  const runs = readdirSync(results).filter((f) => /^(benchmark|stress\d*)\.json$/.test(f))
+    .map((file) => ({ file, bench: JSON.parse(readFileSync(resolve(results, file), "utf8")) }));
+  writeFileSync(resolve(results, "dashboard.html"), render(bench, latency, runs));
   const fails = gateFailures(bench, latency);
   console.log(`dashboard written: ${resolve(results, "dashboard.html")}`);
   if (process.argv.includes("--check") && fails.length) { console.error("GATE FAILED:\n- " + fails.join("\n- ")); process.exit(1); }
