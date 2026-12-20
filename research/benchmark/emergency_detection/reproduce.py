@@ -139,9 +139,12 @@ def summarise(items):
 
 
 def main():
+    if "--selfcheck" in sys.argv:
+        return selfcheck()
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", required=True, help="name for this code state, e.g. main")
     ap.add_argument("--compare", help="another predictions JSON to compare against (McNemar)")
+    ap.add_argument("--check", help="archived run JSON; exit 1 if dataset hash or any prediction differs")
     args = ap.parse_args()
 
     cases = rb.load_dataset()
@@ -183,6 +186,29 @@ def main():
         print(f"  McNemar vs {m['other_label']}: only-this-correct={m['only_a_correct']} "
               f"only-other-correct={m['only_b_correct']} p={m['p_value']}")
     print(f"wrote {out_path}")
+
+    if args.check:
+        ref = json.loads(Path(args.check).read_text())
+        changed = diff_items(items, ref["items"])
+        same_data = ref["dataset"]["sha256"] == result["dataset"]["sha256"]
+        print(f"check vs {ref['label']}: dataset {'same' if same_data else 'DIFFERENT'}, "
+              f"{len(changed)} prediction(s) changed {changed[:10]}")
+        if not same_data or changed:
+            raise SystemExit(1)
+
+
+def diff_items(new, ref):
+    """IDs whose prediction differs, or that appear in only one run."""
+    a = {i["id"]: i["pred"] for i in new}
+    b = {i["id"]: i["pred"] for i in ref}
+    return sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+
+
+def selfcheck() -> None:
+    assert diff_items([{"id": "x", "pred": True}], [{"id": "x", "pred": True}]) == []
+    assert diff_items([{"id": "x", "pred": True}], [{"id": "x", "pred": False}]) == ["x"]
+    assert diff_items([{"id": "x", "pred": True}], []) == ["x"]
+    print("selfcheck passed")
 
 
 if __name__ == "__main__":
