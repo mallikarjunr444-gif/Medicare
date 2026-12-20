@@ -488,6 +488,31 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
+        <div className="mt-8 flex flex-col items-center justify-between gap-5 border-y border-[#d2d2d7] py-6 sm:flex-row">
+          <div className="flex flex-col items-center gap-2 sm:items-start">
+            <span className="text-[12px] font-medium text-[#1d1d1f]">Available on Product Hunt</span>
+            <a
+              href="https://www.producthunt.com/products/medicus-labs?embed=true&utm_source=badge&utm_medium=badge&utm_campaign=badge-medicare-2"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1372222&theme=dark&t=1797743053084"
+                alt="MediCare - AI Health Guidance in Kannada, Hindi & English | Product Hunt"
+                width="250"
+                height="54"
+              />
+            </a>
+          </div>
+          <a
+            href="https://www.indiehackers.com/product/medicare"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center rounded text-[14px] font-medium text-[#1d1d1f] hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+          >
+            Also on Indie Hackers <span aria-hidden="true" className="ml-1">↗</span>
+          </a>
+        </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#d2d2d7] pt-5 text-[12px]">
           <p>Copyright © {new Date().getFullYear()} Medicus Labs. All rights reserved.</p>
           <p className="flex gap-4"><a href="/privacy" className="hover:text-[#1d1d1f] hover:underline">Privacy Policy</a><a href="/terms" className="hover:text-[#1d1d1f] hover:underline">Terms of Use</a></p>
