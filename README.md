@@ -630,9 +630,9 @@ The repository-wide count covers tracked UTF-8 text files, including source, JSO
 
 | Repository category | Files | Physical lines |
 |---|---:|---:|
-| **All tracked text** | **740** | **457,838** |
-| Code | 499 | 96,677 |
-| JSON data and configuration | 46 | 339,382 |
+| **All tracked text** | **740** | **457,491** |
+| Code | 499 | 96,696 |
+| JSON data and configuration | 46 | 339,016 |
 | Markdown, YAML, SQL and other text | 195 | 21,779 |
 
 > **Metric scope:** physical line counts include whitespace and comments. Binary files, generated dependencies, `.next`, `node_modules`, build output, coverage, and cache directories are excluded. The card refreshes on Git push, every 15 minutes in GitHub Actions, and every second from the local watcher.

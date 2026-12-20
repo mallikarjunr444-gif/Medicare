@@ -17,12 +17,12 @@
   <text x="50" y="47" class="live">LIVE · TRACKED REPOSITORY TEXT</text>
   <text x="34" y="82" class="title">Repository total</text>
   <text x="510" y="82" class="title">740 files</text>
-  <text x="510" y="108" class="value">457,838 lines</text>
+  <text x="510" y="108" class="value">457,491 lines</text>
 
   <text x="34" y="148" class="label">Code</text>
-  <text x="510" y="148" class="value">499 files · 96,677 lines</text>
+  <text x="510" y="148" class="value">499 files · 96,696 lines</text>
   <text x="34" y="188" class="label">JSON data and configuration</text>
-  <text x="510" y="188" class="value">46 files · 339,382 lines</text>
+  <text x="510" y="188" class="value">46 files · 339,016 lines</text>
   <text x="34" y="228" class="label">Markdown, YAML, SQL and other text</text>
   <text x="510" y="228" class="value">195 files · 21,779 lines</text>
   <text x="34" y="278" class="live">Refresh: Git push · every 15 minutes · local 1-second watcher</text>
