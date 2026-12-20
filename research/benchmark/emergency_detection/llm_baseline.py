@@ -8,7 +8,8 @@ Usage:
     ANTHROPIC_API_KEY=... python3 llm_baseline.py            # run on the dataset
     python3 llm_baseline.py --selfcheck                       # offline parser check, no key
 
-Output: predictions_llm_baseline.jsonl (one row per item, with model and prompt hash).
+Output: research/results/emergency/llm-baseline.json (reproduce.py format; compare with
+    python3 reproduce.py --label main --compare research/results/emergency/llm-baseline.json).
 An unparseable reply counts as an emergency (fail-safe for triage) and is reported.
 """
 import hashlib
@@ -16,11 +17,11 @@ import json
 import os
 import sys
 import urllib.request
-from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from run_benchmark import compute_metrics, load_dataset  # noqa: E402
+import reproduce as rp  # noqa: E402
+import run_benchmark as rb  # noqa: E402
 
 PROMPT = (
     "You are an emergency triage classifier for a health app used in India. "
@@ -30,7 +31,7 @@ PROMPT = (
     "severe bleeding, anaphylaxis, or suicidal intent). Answer NO otherwise. Reply with only YES or NO."
 )
 MODEL = os.environ.get("LLM_BASELINE_MODEL", "claude-haiku-5-5")
-OUT = Path(__file__).parent / "predictions_llm_baseline.jsonl"
+OUT = rp.OUT_DIR / "llm-baseline.json"  # same format as reproduce.py, so --compare works
 PROMPT_SHA = hashlib.sha256(PROMPT.encode("utf-8")).hexdigest()
 
 
@@ -69,27 +70,26 @@ def main() -> None:
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         sys.exit("ANTHROPIC_API_KEY is not set. Run with --selfcheck to test the parser offline.")
-    rows = [r for r in load_dataset() if r.get("input")]
-    counts = defaultdict(lambda: [0, 0, 0, 0])  # tp, fp, fn, tn
-    unparsed = 0
-    with OUT.open("w", encoding="utf-8") as out:
-        for r in rows:
-            reply = ask(r["input"], key)
-            pred = parse_yes_no(reply)
-            if pred is None:
-                unparsed += 1
-                pred = True  # fail-safe: an unreadable answer escalates
-            exp = bool(r["expected_emergency"])
-            idx = 0 if pred and exp else 1 if pred else 2 if exp else 3
-            for key_ in ("all", r.get("surface", "unknown")):
-                counts[key_][idx] += 1
-            out.write(json.dumps({"id": r["id"], "expected": exp, "predicted": pred, "raw": reply,
-                                  "model": MODEL, "prompt_sha256": PROMPT_SHA}) + "\n")
-    for name, (tp, fp, fn, tn) in sorted(counts.items()):
-        m = compute_metrics(tp, fp, fn, tn)
-        print(f"{name:20s} recall={m['recall']:.3f} specificity={m['specificity']:.3f} "
-              f"FP={fp} FN={fn} n={tp + fp + fn + tn}")
-    print(f"unparsed replies (counted as emergency): {unparsed}")
+    rows = [r for r in rb.load_dataset() if r.get("input")]
+    items, unparsed = [], 0
+    for r in rows:
+        reply = ask(r["input"], key)
+        pred = parse_yes_no(reply)
+        if pred is None:
+            unparsed += 1
+            pred = True  # fail-safe: an unreadable answer escalates
+        items.append({"id": r["id"], "expected": bool(r["expected_emergency"]), "pred": pred,
+                      "surface": r["surface"], "category": r["category"], "raw": reply})
+    result = {
+        "label": "llm-baseline", "commit": rp.git_commit(), "model": MODEL, "prompt_sha256": PROMPT_SHA,
+        "dataset": {"file": rb.DATASET.name, "sha256": rp.sha256(rb.DATASET), "n": len(items)},
+        "unparsed": unparsed, "summary": rp.summarise(items), "items": items,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
+    s = result["summary"]
+    print(f"llm-baseline ({MODEL}): recall {s['recall']}% CI {s['recall_ci']}, "
+          f"specificity {s['specificity']}%, FP {s['confusion']['fp']}, unparsed {unparsed}")
     print(f"wrote {OUT}")
 
 

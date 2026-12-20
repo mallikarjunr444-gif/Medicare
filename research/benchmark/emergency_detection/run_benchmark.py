@@ -31,6 +31,8 @@ from collections import defaultdict
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DATASET = Path(__file__).parent / "dataset_v1.jsonc"
 SHIM = Path(__file__).parent / "_node_shim.mjs"
+# tsx comes from workers/api (npm ci there); resolving it by path avoids a root node_modules.
+TSX_LOADER = REPO_ROOT / "workers" / "api" / "node_modules" / "tsx" / "dist" / "esm" / "index.mjs"
 
 
 def load_dataset() -> list[dict]:
@@ -67,7 +69,7 @@ def evaluate_one(input_text: str) -> dict:
     # may be broken or vary between machines. Preserve Node as the fallback.
     commands = [
         ["deno", "run", "-A", str(SHIM), input_text],
-        ["node", "--import", "tsx/esm", str(SHIM), input_text],
+        ["node", "--import", TSX_LOADER.as_uri(), str(SHIM), input_text],
     ]
     last_error = ""
     for command in commands:
