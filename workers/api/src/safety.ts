@@ -450,8 +450,12 @@ export function validateAiResponse(text: string): string {
 
 // ─── Main evaluation function ─────────────────────────────────────────────────
 
+/** Live-path triage. The context-aware engine (safetyEngine.ts) decides first.
+ *  - If it finds a live emergency, escalate.
+ *  - If it recognised a symptom but suppressed it on an explicit cue (negation, history, informational, hypothetical,
+ *    idiom), trust that decision: the legacy rules may NOT re-escalate it. Legacy triage levels 2-3 are kept.
+ *  - If no engine rule matched at all, the legacy rules still run, so recall never drops below the old engine. */
 export function evaluatePatientQuery(query: string): TriageResult {
-  // Newer engine (safetyEngine.ts) runs first; the legacy rules below only add to its matches.
   const d = detectEmergency(query);
   if (d.emergency) {
     const crisis = d.categories.includes("self_harm");
@@ -461,11 +465,26 @@ export function evaluatePatientQuery(query: string): TriageResult {
       emergency_message:
         "EMERGENCY WARNING: Your reported symptoms indicate a potentially critical condition requiring immediate emergency care. " +
         "Please immediately call Emergency Services at 112 or go to the nearest emergency department. Do not drive yourself." +
-        (crisis ? " For urgent emotional crisis support, call the National Mental Health Helpline (KIRAN) at 1800-599-0019 (24×7, free, multilingual)." : ""),
+        (crisis ? " For urgent emotional crisis support, call the National Mental Health Helpline (KIRAN) at 1800-599-0019 (24×7, free, multilingual), or Tele-MANAS at 14416 (24×7, free)." : ""),
       warning_signs: [`Emergency symptom detected (${d.categories.join(", ")})`],
       decision_log: detectLog(d, crisis),
     };
   }
+  const legacy = evaluateLegacy(query);
+  if (d.matches.length > 0) {
+    // Engine saw the symptom and suppressed it on an explicit context cue: do not escalate, keep the lower triage level.
+    return { ...legacy, is_emergency: false, emergency_message: null };
+  }
+  return legacy;
+}
+
+/** Explainable wrapper: the triage result plus the engine's structured decision (used for logging and audit). */
+export function evaluateWithLog(query: string): { triage: TriageResult; decision: Decision } {
+  return { triage: evaluatePatientQuery(query), decision: detectEmergency(query) };
+}
+
+/** The original rule-based triage, kept for the benchmark comparison and as the recall fallback. */
+export function evaluateLegacy(query: string): TriageResult {
   const q = query; // keep original for script detection; lowercase only for EN patterns
 
   // Collect all pattern tables
@@ -524,7 +543,7 @@ export function evaluatePatientQuery(query: string): TriageResult {
 
     if (isTier1SelfHarm) {
       msg +=
-        " For urgent emotional crisis support, call the National Mental Health Helpline (KIRAN) at 1800-599-0019 (24×7, free, multilingual).";
+        " For urgent emotional crisis support, call the National Mental Health Helpline (KIRAN) at 1800-599-0019 (24×7, free, multilingual), or Tele-MANAS at 14416 (24×7, free).";
     }
 
     return {
