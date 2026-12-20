@@ -9,9 +9,9 @@
 [![Live site](https://img.shields.io/badge/live-medicare--care.web.app-0f766e?style=for-the-badge)](https://medicare-care.web.app)
 
 <p align="center">
-  <a href="https://www.producthunt.com/products/medicus-labs?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-medicare-2" target="_blank" rel="noopener noreferrer"><img alt="MediCare - AI Health Guidance in Kannada, Hindi &amp; English | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1372222&amp;theme=dark&amp;t=1797743053084"></a>
+  <a href="https://www.producthunt.com/products/medicus-labs?launch=medicare-2" target="_blank" rel="noopener noreferrer"><img alt="MediCare - AI Health Guidance in Kannada, Hindi &amp; English | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1372222&amp;theme=dark&amp;t=1797743053084"></a>
   &nbsp;&nbsp;
-  <a href="https://www.indiehackers.com/product/medicare" target="_blank" rel="noopener noreferrer">MediCare on Indie Hackers</a>
+  <a href="https://www.indiehackers.com/product/medicare" target="_blank" rel="noopener noreferrer"><img alt="MediCare on Indie Hackers" src="https://img.shields.io/badge/Indie%20Hackers-MediCare-f76854?style=for-the-badge&amp;logo=indiehackers&amp;logoColor=white"></a>
 </p>
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
