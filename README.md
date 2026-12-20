@@ -8,6 +8,12 @@
 
 [![Live site](https://img.shields.io/badge/live-medicare--care.web.app-0f766e?style=for-the-badge)](https://medicare-care.web.app)
 
+<p align="center">
+  <a href="https://www.producthunt.com/products/medicus-labs?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-medicare-2" target="_blank" rel="noopener noreferrer"><img alt="MediCare - AI Health Guidance in Kannada, Hindi &amp; English | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1372222&amp;theme=dark&amp;t=1797743053084"></a>
+  &nbsp;&nbsp;
+  <a href="https://www.indiehackers.com/product/medicare" target="_blank" rel="noopener noreferrer">MediCare on Indie Hackers</a>
+</p>
+
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/API-Cloudflare%20Workers%20%2B%20Hono-F38020?style=flat-square&logo=cloudflare&logoColor=white)
@@ -594,6 +600,7 @@ flowchart LR
 ```
 
 - The CI gate runs on pull requests and does not deploy anything. Pushes to `main` that touch `workers/api/**` deploy the Worker automatically. **Website deploys, database migrations and DAST scans are manual** on purpose.
+- A website commit does not update `medicare-care.web.app` by itself. Push the commit to GitHub, then open **Actions → Deploy Website (Firebase Hosting) → Run workflow** to build and publish the site.
 - Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `AI_API_KEY`, `AI_FALLBACK_API_KEY`, `GEMINI_API_KEY`, `SENTRY_DSN`, `EMAIL_API_KEY`) live in Cloudflare or GitHub secrets, never in the repository or the website bundle.
 - Firebase Google sign-in setup: [`docs/FIREBASE_AUTH_SETUP.md`](docs/FIREBASE_AUTH_SETUP.md).
 
