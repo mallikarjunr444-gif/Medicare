@@ -3,6 +3,7 @@ import { wsOriginAllowed } from "./security";
 import { sha256Hex } from "./crypto";
 import { DOCTORS, systemPrompt } from "./doctors";
 import { evaluatePatientQuery, validateAiResponse } from "./safety";
+import { detectEmergency } from "./safetyEngine";
 import { checkScope, guardReply, scopeRefusal } from "./scope";
 import { OPENING_COVERS, isSafetyQuestion, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
 import { answersSafetyYes, fallbackReply, isSafetyTopic, openingLine, planNext, safetyEscalation, topicsFor } from "./therapist";
@@ -636,8 +637,9 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       // Native-language emergency rules run on the ORIGINAL text before translation or any model call,
       // so a failed or wrong translation can never delay an emergency response.
       const early = evaluatePatientQuery(text);
-      if (early.is_emergency) {
-        const reply = early.emergency_message!;
+      // The original engine (safetyEngine) also runs here: it only adds escalations, never removes one.
+      if (early.is_emergency || detectEmergency(text).emergency) {
+        const reply = early.is_emergency ? early.emergency_message! : safetyEscalation(language);
         awaitingSafety = false;
         await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'user',$3)`, [crypto.randomUUID(), sessionId, text]).catch(() => {});
         await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [crypto.randomUUID(), sessionId, reply]);
@@ -678,10 +680,11 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
       const hist = normaliseHistory([...(prior as Chat[]).reverse(), { role: "user", content: text } as Chat]);
       // Deterministic emergency escalation runs before any AI reply (same rules as the Python service).
       const triage = [text, searchText].map(evaluatePatientQuery).find((t) => t.is_emergency);
+      const originalEngineHit = [text, searchText].some((s) => detectEmergency(s).emergency);
       // A "yes" to the direct safety question is also an emergency, decided by rules and not by the model.
       const safetyYes = awaitingSafety && answersSafetyYes(text);
       awaitingSafety = false;
-      if (triage || safetyYes) {
+      if (triage || originalEngineHit || safetyYes) {
         const reply = triage ? triage.emergency_message! : safetyEscalation(language);
         await query(`INSERT INTO messages (id, session_id, role, content) VALUES ($1,$2,'assistant',$3)`, [
           crypto.randomUUID(), sessionId, reply,
