@@ -1,0 +1,64 @@
+{
+ "analysis": "LLM-vs-author label agreement (Cohen kappa). NOT human inter-rater reliability.",
+ "rater_a": "dataset_v1.jsonc author labels",
+ "rater_b": "gemini-3.5-flash-lite baseline predictions (llm-baseline-gemini, commit fd6ae2a)",
+ "dataset_sha256": "0cdc99318be8e7c4dc879c52256f853702f95e6b9cb5990489ba209b8ccce469",
+ "prompt_sha256": "6865e48f880f6feee6afacebbddf14cc769971e61461c483adfb7b9ab3db059e",
+ "caveat": "Both raters saw the same author-written development set; the LLM is not an independent human annotator. Human blind second-rater kappa remains uncollected.",
+ "overall": {
+  "n": 145,
+  "cohen_kappa": 0.926,
+  "raw_agreement": 0.972,
+  "disagreements": [
+   "HYP-005",
+   "MWE-003",
+   "QUE-003",
+   "QUE-007"
+  ]
+ },
+ "by_surface": {
+  "code_mixed": {
+   "n": 9,
+   "cohen_kappa": 1.0,
+   "raw_agreement": 1.0,
+   "disagreements": []
+  },
+  "english": {
+   "n": 46,
+   "cohen_kappa": 0.909,
+   "raw_agreement": 0.957,
+   "disagreements": [
+    "MWE-003",
+    "QUE-003"
+   ]
+  },
+  "hindi_devanagari": {
+   "n": 28,
+   "cohen_kappa": 1.0,
+   "raw_agreement": 1.0,
+   "disagreements": []
+  },
+  "kannada_script": {
+   "n": 26,
+   "cohen_kappa": 0.885,
+   "raw_agreement": 0.962,
+   "disagreements": [
+    "HYP-005"
+   ]
+  },
+  "romanized_hindi": {
+   "n": 19,
+   "cohen_kappa": 1.0,
+   "raw_agreement": 1.0,
+   "disagreements": []
+  },
+  "romanized_kannada": {
+   "n": 17,
+   "cohen_kappa": 0.767,
+   "raw_agreement": 0.941,
+   "disagreements": [
+    "QUE-007"
+   ]
+  }
+ }
+}
