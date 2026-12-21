@@ -16,15 +16,15 @@
   <circle class="dot" cx="34" cy="42" r="7" fill="#16a34a"/>
   <text x="50" y="47" class="live">LIVE · TRACKED REPOSITORY TEXT</text>
   <text x="34" y="82" class="title">Repository total</text>
-  <text x="510" y="82" class="title">773 files</text>
-  <text x="510" y="108" class="value">463,112 lines</text>
+  <text x="510" y="82" class="title">780 files</text>
+  <text x="510" y="108" class="value">465,665 lines</text>
 
   <text x="34" y="148" class="label">Code</text>
-  <text x="510" y="148" class="value">516 files · 97,936 lines</text>
+  <text x="510" y="148" class="value">517 files · 98,372 lines</text>
   <text x="34" y="188" class="label">JSON data and configuration</text>
-  <text x="510" y="188" class="value">52 files · 342,422 lines</text>
+  <text x="510" y="188" class="value">53 files · 343,665 lines</text>
   <text x="34" y="228" class="label">Markdown, YAML, SQL and other text</text>
-  <text x="510" y="228" class="value">205 files · 22,754 lines</text>
+  <text x="510" y="228" class="value">210 files · 23,628 lines</text>
   <text x="34" y="278" class="live">Refresh: Git push · every 15 minutes · local 1-second watcher</text>
   <text x="34" y="304" class="label">Generated dependencies and build output excluded</text>
 </svg>
