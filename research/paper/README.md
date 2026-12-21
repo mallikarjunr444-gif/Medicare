@@ -20,7 +20,7 @@ Its emergency-detection headline comes from the `011aea5` / `2e9a3d6` engine on 
 
 ## Remaining open items (require keys, people, or consented data)
 
-- **LLM baseline**: `llm_baseline.py` supports Anthropic (`ANTHROPIC_API_KEY`) and Gemini (`GEMINI_API_KEY`), with offline `--selfcheck` passing; an API-backed run has not been executed yet.
+- **LLM baseline**: Gemini (`gemini-3.5-flash-lite`) has been evaluated on all 145 items (`research/results/emergency/llm-baseline-gemini.json`: 100.0% recall, 89.5% specificity, F1 0.982, McNemar $p=0.2266$ vs `main` rules); Anthropic (`ANTHROPIC_API_KEY`) remains unrun.
 - **Held-out evaluation**: requires messages written by people who have not seen `safety.ts` / `safetyEngine.ts`, then frozen via `heldout_tools.py freeze dataset_v2.jsonc`.
 - **Second-rater $\kappa$ & native review**: `blind_labelling_v1_sheet.csv` holds the 145 unlabelled items; needs a blind second rater (`heldout_tools.py kappa-v1`) and native-speaker review of the 99 `pending_native_review` items.
 - **Speech ASR**: `voice_eval.py` and `run_wer_benchmark.py` need consented speaker recordings and human transcripts.

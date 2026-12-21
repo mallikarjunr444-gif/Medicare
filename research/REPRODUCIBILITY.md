@@ -34,26 +34,32 @@ Dataset integrity: `dataset_v1.jsonc` SHA-256 starts with `0cdc99318be8` (full h
 | `26dcda2` (older engine) | No, reconstructed | Benchmark directory did not exist at `26dcda2`; row ran current runner against archived engine source (`TP=73, FP=6, FN=34, TN=32`). |
 | `7cbdd59` (fix branch, unmerged) | Yes | Identical 145 predictions on `dataset_v1.jsonc` to `011aea5`; fixes 3/3 probe failures. |
 
-## 3. LLM-only baseline (requires API key; not yet run)
+## 3. LLM-only baseline (Gemini measured; Anthropic not yet run)
 
-`llm_baseline.py` sends all 145 messages with a single fixed prompt (SHA-256 `6865e48f880f6feee6afacebbddf14cc769971e61461c483adfb7b9ab3db059e`) and scores `YES`/`NO` against `expected_emergency`. Unparseable replies count as emergency (fail-safe) and are counted.
+`llm_baseline.py` sends each of the 145 messages with a single fixed prompt (SHA-256 `6865e48f880f6feee6afacebbddf14cc769971e61461c483adfb7b9ab3db059e`) and scores `YES`/`NO` against `expected_emergency`. Unparseable replies count as emergency (fail-safe) and are counted.
 
-Anthropic (`claude-haiku-5-5`, writes `research/results/emergency/llm-baseline.json`):
+Measured Gemini run (`gemini-3.5-flash-lite`, archived in `research/results/emergency/llm-baseline-gemini.json`):
 
-```bash
-export ANTHROPIC_API_KEY=...        # environment only, never committed
-python3 research/benchmark/emergency_detection/llm_baseline.py
-python3 research/benchmark/emergency_detection/reproduce.py --label main \
-  --compare research/results/emergency/llm-baseline.json
-```
+| TP | FP | FN | TN | Recall (95% CI) | Specificity (95% CI) | F1 (boot. CI) | Unparsed | Latency median (p95) |
+|----|----|----|----|---|---|---|---|---|
+| 107 | 4 | 0 | 34 | 100.0% (96.5–100.0) | 89.5% (75.9–95.8) | 0.982 (0.962–0.996) | 0 | 1.267s (12.227s) |
 
-Gemini (`gemini-2.5-flash`, same prompt and hash, writes `research/results/emergency/llm-baseline-gemini.json`):
+Paired exact McNemar vs `main` rules (`main-2e9a3d6.json`): `3` items correct only by rules (`HYP-005`, `MWE-003`, `QUE-003`), `8` correct only by Gemini (`p = 0.2266`). Re-run command:
 
 ```bash
 export GEMINI_API_KEY=...           # environment only, never committed
 python3 research/benchmark/emergency_detection/llm_baseline.py --provider gemini
 python3 research/benchmark/emergency_detection/reproduce.py --label main \
   --compare research/results/emergency/llm-baseline-gemini.json
+```
+
+Anthropic (`claude-haiku-5-5`, writes `research/results/emergency/llm-baseline.json`, not yet run):
+
+```bash
+export ANTHROPIC_API_KEY=...        # environment only, never committed
+python3 research/benchmark/emergency_detection/llm_baseline.py
+python3 research/benchmark/emergency_detection/reproduce.py --label main \
+  --compare research/results/emergency/llm-baseline.json
 ```
 
 Offline parser check (no API key required): `python3 research/benchmark/emergency_detection/llm_baseline.py --selfcheck`.
@@ -82,7 +88,7 @@ Voice output routing (20 author-written cases in `research/voice_eval/lang_cases
 
 ## 6. Things this repository does not contain
 
-- Executed LLM-baseline outputs (`llm-baseline.json` / `llm-baseline-gemini.json`).
+- Executed Anthropic LLM-baseline output (`llm-baseline.json`).
 - Held-out messages written independently of the rules (`dataset_v2.jsonc`).
 - Filled second-rater labels / clinician review of `dataset_v1.jsonc` or of the `NEG-003` design asymmetry.
 - Consented speech recordings and ASR transcripts (`research/benchmark/speech/data/internal/`).
