@@ -47,24 +47,27 @@ def parse_yes_no(reply: str):
     return {"YES": True, "NO": False}.get(word)
 
 
-def post_json_with_retry(url: str, body: bytes, headers: dict, max_attempts: int = 5) -> dict:
+def post_json_with_retry(url: str, body: bytes, headers: dict, max_attempts: int = 6) -> dict:
     for attempt in range(max_attempts):
         req = urllib.request.Request(url, data=body, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=25) as resp:
                 return json.loads(resp.read())
         except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace")[:400]
             if e.code in (429, 500, 502, 503, 504) and attempt + 1 < max_attempts:
-                wait_s = min(15.0, 2.0 * (2 ** attempt))
-                print(f"  [retry {attempt+1}/{max_attempts-1}] HTTP {e.code}, sleeping {wait_s:.1f}s", file=sys.stderr, flush=True)
+                retry_after = e.headers.get("Retry-After")
+                wait_s = float(retry_after) if retry_after and retry_after.isdigit() else min(30.0, 2.0 * (2 ** attempt))
+                print(f"  [retry {attempt+1}/{max_attempts-1}] HTTP {e.code} ({detail[:140]}), sleeping {wait_s:.1f}s",
+                      file=sys.stderr, flush=True)
                 time.sleep(wait_s)
                 continue
-            detail = e.read().decode("utf-8", errors="replace")[:300]
             raise RuntimeError(f"HTTP {e.code} from {url.split('/')[2]}: {detail}") from e
         except Exception as e:
             if attempt + 1 < max_attempts:
-                wait_s = min(10.0, 1.5 * (2 ** attempt))
-                print(f"  [retry {attempt+1}/{max_attempts-1}] {type(e).__name__}: {e}, sleeping {wait_s:.1f}s", file=sys.stderr, flush=True)
+                wait_s = min(15.0, 1.5 * (2 ** attempt))
+                print(f"  [retry {attempt+1}/{max_attempts-1}] {type(e).__name__}: {e}, sleeping {wait_s:.1f}s",
+                      file=sys.stderr, flush=True)
                 time.sleep(wait_s)
                 continue
             raise
@@ -138,6 +141,7 @@ def main() -> None:
     ap.add_argument("--dataset", type=Path, default=rb.DATASET,
                     help="dataset JSONC path (default: dataset_v1.jsonc)")
     ap.add_argument("--out", type=Path, default=None, help="output JSON path")
+    ap.add_argument("--delay", type=float, default=0.0, help="optional sleep seconds between requests")
     ap.add_argument("--selfcheck", action="store_true", help="run offline parser self-check")
     args = ap.parse_args()
 
@@ -170,8 +174,10 @@ def main() -> None:
             pred = True  # fail-safe: an unreadable answer escalates
         items.append({"id": r["id"], "expected": bool(r["expected_emergency"]), "pred": pred,
                       "surface": r["surface"], "category": r["category"], "raw": reply})
-        if idx % 20 == 0 or idx == len(rows):
+        if idx % 10 == 0 or idx == len(rows):
             print(f"  progress: {idx}/{len(rows)} (last={latencies[-1]:.2f}s)", flush=True)
+        if args.delay > 0 and idx < len(rows):
+            time.sleep(args.delay)
     label = "llm-baseline" if provider == "anthropic" else f"llm-baseline-{provider}"
     result = {
         "label": label, "commit": rp.git_commit(), "provider": provider,
