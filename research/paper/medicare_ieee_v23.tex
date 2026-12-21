@@ -1,0 +1,543 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\renewcommand{\arraystretch}{1.2}
+\begin{document}
+
+\title{MediCare: A Multilingual, Voice-First Consultation System and a Commit-Pinned Evaluation of Its Rule-Based Emergency Detection}
+
+\author{%
+\begin{tabular}{>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}}
+\multicolumn{2}{c}{\begin{tabular}[t]{c}\normalsize Bhavya V\\[0.3ex]
+\footnotesize Dept.\ of CSE\\
+Dayananda Sagar Academy of\\ Technology and Management\\
+Bengaluru, India\\
+{\scriptsize\ttfamily bhavya-cse@dsatm.edu.in}
+\end{tabular}} &
+\multicolumn{2}{c}{\begin{tabular}[t]{c}\normalsize Mallikarjun R\\[0.3ex]
+\footnotesize Dept.\ of CSE\\
+Dayananda Sagar Academy of\\ Technology and Management\\
+Bengaluru, India\\
+{\scriptsize\ttfamily mallikarjunr444@gmail.com}
+\end{tabular}} &
+\multicolumn{2}{c}{\begin{tabular}[t]{c}\normalsize Mallanagouda M\\[0.3ex]
+\footnotesize Dept.\ of CSE\\
+Dayananda Sagar Academy of\\ Technology and Management\\
+Bengaluru, India\\
+{\scriptsize\ttfamily mallumittimani.08@gmail.com}
+\end{tabular}} \\[3ex]
+& \multicolumn{2}{c}{\begin{tabular}[t]{c}\normalsize Mohammed Adil\\[0.3ex]
+\footnotesize Dept.\ of CSE\\
+Dayananda Sagar Academy of\\ Technology and Management\\
+Bengaluru, India\\
+{\scriptsize\ttfamily mohammed.24.05.07@gmail.com}
+\end{tabular}} &
+\multicolumn{2}{c}{\begin{tabular}[t]{c}\normalsize Nigam Patel H\\[0.3ex]
+\footnotesize Dept.\ of CSE\\
+Dayananda Sagar Academy of\\ Technology and Management\\
+Bengaluru, India\\
+{\scriptsize\ttfamily nigampatel.hk@gmail.com}
+\end{tabular}} & \\
+\end{tabular}%
+}
+
+\maketitle
+
+\begin{abstract}
+Most health assistants are typed and English-only, which leaves out patients who prefer Kannada or Hindi. MediCare is a voice consultation prototype. A patient speaks to an AI persona, hears a spoken reply with synchronized subtitles, can interrupt, and can follow the reply on a talking avatar. Safety-relevant decisions (emergency triage, scope refusal, questionnaire scoring and reply validation) are deterministic code around the language model. We evaluate the emergency detector on a frozen development set of 145 messages (107 emergencies) written by the authors in English, Hindi, Kannada and romanized forms. These are development figures, not held-out results: the rules were revised after the set was first measured, no second rater has labeled the set, and no held-out, multi-turn or speech evaluation has been run. On commit \texttt{011aea5} (current \texttt{main} in this paper) the detector flags 96.3\% of emergencies (95\% Wilson interval 90.8--98.5) with 86.8\% specificity (72.7--94.2). The detector judges single messages; it has not been evaluated on conversations, speech or held-out data. We release the set, per-item predictions and a reproduction script.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI consultation, multilingual speech, Indic languages, talking avatar, clinical safety, emergency triage, reproducibility
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+A patient who describes a heart attack in Kannada to a typed chatbot may receive a reply written for English speakers, or none at all. Typed health chatbots are widely used, yet reviews find they are rarely evaluated for patient safety \cite{laranjo2018,vaidyam2019}. Large language models (LLMs) make fluent medical dialogue possible \cite{tu2024}, but three gaps matter for patients in India. Interaction is mostly typed English. LLM answers are less accurate for Indic and code-mixed input \cite{gumma2024,jin2023}, and triage degrades when Indian languages are written in Roman script \cite{khullar2025}. Safety is usually left to prompts and model choice, which does not guarantee that a person describing a stroke is sent to an emergency number.
+
+MediCare responds with a spoken consultation. A patient chooses English, Hindi or Kannada and a persona, speaks, and hears an answer with always-on subtitles, optionally delivered by a talking avatar. Dr.\ Smit is a general-practice persona and Dr.\ Ananya a mental-wellness persona. Both state that they are AI and do not diagnose or prescribe. The authors' earlier project, Medicus Labs, is a dermatology screening platform \cite{medicuslabs}; it is not evaluated here.
+
+Our claim is deliberately narrow. On one development set, the detector's figures depend on the commit, and no commit we examined is adequate as a safety layer on its own. The voice and avatar components are described, but they have not been evaluated.
+
+Our contributions are: (1) an architecture in which safety decisions are code that can be read and tested (Section~\ref{sec:design}); (2) six decision algorithms documented from the source (Section~\ref{sec:alg}); (3) a commit-pinned, component-level measurement of the production detector, an experimental branch and current \texttt{main} (Section~\ref{sec:setup}--\ref{sec:results}); and (4) a reporting checklist showing which evaluation details are met and which are not (Section~\ref{sec:discussion}).
+
+%=====================================================================
+\section{Related Work}
+\textbf{Conversational agents in health.} Systematic reviews describe mostly finite-state or frame-based dialogue, few randomized trials and little attention to safety \cite{laranjo2018}. Meta-analyses of mental-health agents report small-to-moderate short-term effects that do not clearly persist \cite{he2023,li2023}.
+
+\textbf{Diagnostic dialogue and triage benchmarks.} AMIE outperformed primary-care physicians on several axes in text consultations with patient actors \cite{tu2024}. HealthBench provides 5,000 multi-turn health conversations \cite{healthbench2025}. CARE-Bench scores patient-facing triage as a four-label current-action task on 269 held-out rounds, and reports urgent false-negative rates for 11 models; unprompted macro-F1 ranges from 31.2 to 50.4 \cite{carebench2026}. In a multi-turn study with simulated users, 13 frontier chatbots under-triaged 20.3\% of mental-health emergencies inside conversations, against 5.6\% when the same facts were given in one message. Emergencies missed early were rarely recovered later \cite{weilnhammer2026}. MATRI is the closest prior system. It combines regex triggers with a 50-character negation look-behind and falls back to a sentence encoder when no rule fires. On 450 expert-curated items (150 per language: English, Hindi and Assamese) it reports 88.5\% pooled emergency recall, 90.9\% precision and a 13.3\% false-alarm rate \cite{jha2026}. MATRI is text-only and does not cover Kannada.
+
+\textbf{Deployed triage and evaluation frameworks.} Rule-structured automated triage predates these systems; Babylon Check is an early example \cite{middleton2016}, which we have not compared with empirically. TRACE is the closest deployed system. Noora Health's WhatsApp service in India uses an LLM only to extract symptoms from a clinician-curated vocabulary, and a deterministic, clinician-editable rule engine to decide emergencies. On 427 held-out queries (147 emergencies) it reports 81.0\% recall and 62.0\% precision, against 56.5\% recall for an LLM knowledge-base baseline on the same set, and it traces each error to a rule or extraction step \cite{noora2026}. SAFE-Triage evaluates patient-facing acuity tools beyond accuracy \cite{safetriage2026}, and SIM-UT simulates multi-turn, multilingual triage conversations \cite{simut2026}. A layered mental-health assistant measured its retrieval layer alone and stated that the figures are not end-to-end \cite{gupta2026}. A clinician-written rule base, checked with an SMT solver, reports per-rule agreement and an explicit cost of its fail-closed default \cite{lyu2026}. None of these evaluates spoken Kannada or Hindi consultation.
+
+\textbf{Voice and front-desk agents.} CareCall-Bench evaluates voice booking agents in English and Hinglish, including a red-flag category in which an emergency must be escalated rather than booked. Its two strongest agents pass 97\% of pooled red-flag tasks \cite{carecall2026}. It is an appointment benchmark, not a consultation benchmark, and it reports no specificity figures for emergencies.
+
+\textbf{Multilingual and Indic health AI.} HEALTH-PARIKSHA evaluated 24 LLMs on real queries from Indian patients and found lower factual correctness for Indic and code-mixed input \cite{gumma2024}. Script Gap reports that romanized Indian-language messages trail native-script messages in maternal triage \cite{khullar2025}. IndicMedDialog builds a parallel multi-turn dialogue set in nine Indic languages from synthetic consultations. Its post-processed accuracy falls below 7\% for Assamese, Tamil and Telugu, and its authors state that the gap between synthetic and real dialogue is unmeasured \cite{nigam2026indic}. For speech, SamaVaani audits clinical ASR on real psychiatric interviews in Kannada, Hindi and English, with substitution, deletion and insertion errors and breakdowns by speaker role and gender \cite{kumar2026sama}.
+
+Table~\ref{tab:rel} situates MediCare against this work. ``Yes'' is recorded only where the cited source explicitly describes the capability; ``Not reported'' reflects a gap in the documentation, not a confirmed absence.
+
+\begin{table}[t]
+\caption{Capability comparison with closely related work}
+\label{tab:rel}
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Work} & \textbf{Voice} & \textbf{Indic} & \textbf{Safety outside model} & \textbf{Evaluated}\\
+\midrule
+Laranjo et al.\ \cite{laranjo2018} (review) & Not reported & Not reported & Not reported & Yes\\
+Tu et al.\ \cite{tu2024} (AMIE) & No & No & Not reported & Yes\\
+Gumma et al.\ \cite{gumma2024} & No & Yes & Not reported & Yes\\
+Khullar et al.\ \cite{khullar2025} & No & Yes & Not reported & Yes\\
+Jha et al.\ \cite{jha2026} (MATRI) & No & Yes (Hindi) & Yes (rules) & Yes\\
+Gupta et al.\ \cite{gupta2026} (Wysa) & Not reported & Not reported & Yes (one layer) & Yes\\
+Kumar et al.\ \cite{kumar2026sama} (SamaVaani) & Yes (ASR audit) & Yes & Not reported & Yes\\
+Mohammed and Nasir \cite{carecall2026} (CareCall) & Yes & Yes (Hinglish) & Not reported & Yes\\
+MediCare (this work) & Yes & Yes & Yes (rules) & Dev only\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Among the works we surveyed, MATRI uses deterministic emergency triggers, but only in text and without Kannada. CareCall-Bench evaluates voice agents in Hinglish but not consultation safety rules. We did not find a work that combines spoken Kannada, Hindi or English consultation with inspectable emergency rules and a published emergency-detection benchmark. This is a statement about the works we found, not a proof of novelty, and the rule design itself is close to MATRI's.
+
+%=====================================================================
+\section{System Design}\label{sec:design}
+\subsection{Architecture}
+Design requirements are voice-first operation with always-visible subtitles, equal treatment of English, Hindi and Kannada, safety rules outside the model, clinician-approved retrieval only, graceful degradation, and honest scope: the system states that it is an AI and offers a path to a human. Fig.~\ref{fig:arch} shows the architecture. The browser application is a statically exported Next.js~16 site that handles speech input, subtitles, audio playback, the avatar and an on-device camera-presence check. A stateless API on Cloudflare Workers (Hono) exposes 16 route modules and a WebSocket that carries text, audio and progress events. Data is stored in PostgreSQL, sign-in uses Firebase Authentication, and the API verifies each ID token. Orange components in Fig.~\ref{fig:arch} are rule code that runs before or after every model call. A provider that yields no output for about 12\,s is treated as stuck.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=8mm and 8mm,
+  box/.style={draw, rounded corners, align=center, font=\small, minimum height=10mm, minimum width=30mm, inner sep=3pt},
+  rule/.style={box, fill=orange!25},
+  flow/.style={-{Stealth}, thick},
+]
+\node[box, fill=blue!10] (ui) {Browser (Next.js, static)\\speech input, subtitles, audio, avatar};
+\node[box, fill=blue!10, right=of ui] (api) {Worker API (Hono)\\ID-token check, origin, rate limit};
+\node[rule, right=of api] (rules) {Rule layer\\emergency triage, scope};
+\node[box, right=of rules] (prov) {Provider chain\\fallbacks, 12\,s stall timeout};
+\node[rule, right=of prov] (val) {Validator\\no prescriptions or absolute diagnoses};
+\node[box, below=of api] (db) {PostgreSQL\\sessions, approved knowledge chunks};
+\node[box, below=of prov] (ext) {External LLMs, voice APIs,\\Firebase Authentication};
+\draw[flow] (ui) -- (api);
+\draw[flow] (api) -- (rules);
+\draw[flow] (rules) -- (prov);
+\draw[flow] (prov) -- (val);
+\draw[flow] (api) -- (db);
+\draw[flow] (prov) -- (ext);
+\end{tikzpicture}}
+\caption{MediCare architecture. Orange components are rule-based code that runs before or after any model call.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Personas, knowledge and scoring}
+Dr.\ Smit (internal identifier \texttt{dr\_arjun}) takes a symptom history one question at a time and gives red-flag warnings. Dr.\ Ananya opens with an AI disclosure and an invitation to skip any question, then runs an adaptive interview from a bank of 107 questions in 15 phases, each worded in Kannada, Hindi and English. Code tracks which topics remain uncovered, and the model phrases one question from the patient's own words. Questions reserved for a human psychologist, such as self-harm plans and access to means, are never asked by the AI, and a session is capped at about 16 questions.
+
+Retrieval uses two collections (medical and mental wellness) that never mix, and only clinician-approved chunks are eligible. Retrieval is lexical: the top three chunks by PostgreSQL full-text rank are returned, each truncated to 700 characters. PHQ-9, GAD-7, ASRS-6 and Mini-IPIP are scored by server code, never by a model. PHQ-9 totals are summed from nine items with severity bands at 4, 9, 14 and 19, and item~9 is flagged for human review whenever it is above zero. The ASRS-6 screen is positive when at least four of six items reach the threshold for their part. Mini-IPIP reverse-keys the flagged items and sums four items per trait.
+
+\subsection{Talking avatar and spoken replies}\label{sec:avatar}
+Replies are spoken and can be shown by an avatar. Text tokens stream to the subtitles as they are generated, audio chunks follow in order, and voice-activity detection lets the patient interrupt the reply. The default renderer, \texttt{PortraitWarp}, animates a single still portrait on a two-dimensional canvas on the CPU. It warps a mesh only around the eyes, brows and mouth, blinks the eyelids and moves the jaw and lips from an audio-energy drive taken from the audio that is playing. Mouth shapes for each character are taken from the Unicode script (\texttt{visemes.ts}), so English, Devanagari and Kannada text drive the same mouth table. The renderer cannot turn the head or reproduce exact phonemes. A separate optional service (\texttt{services/avatar-engine}) contains model paths for LivePortrait and MuseTalk, which produce video talking heads. We did not verify that this service is deployed. No avatar output has been evaluated for lip-sync accuracy, comprehension, trust or patient preference.
+
+%=====================================================================
+\section{Algorithm Design and Implementation}\label{sec:alg}
+Each algorithm is simplified from the TypeScript source at the commit named in the text.
+
+\subsection{Input normalization and typo correction}
+Input is first normalized so that equivalent surface forms match the same rule. Tokens of six or more letters that are not already medical terms are replaced by the nearest vocabulary word that shares their first letter, differs in length by at most the bound, and lies within that edit distance: 1 for tokens under nine letters and 2 otherwise. Ordinary words on a collision list (for example ``breeding'') are never changed, and an alias table is checked first. The effect of correction on frozen-set decisions has not been isolated.
+
+\begin{algorithm}[t]\footnotesize
+\caption{\textsc{Normalize} and \textsc{CorrectTypos}: input preparation before rule matching.}
+\label{alg:norm}
+\begin{algorithmic}[1]
+\Require raw text $x$; vocabulary $V$ (medical terms); collision list $K$; alias table $A$
+\Ensure normalized text $x'$
+\State $x \gets$ NFKC$(x)$; lowercase $x$; unify apostrophe variants; delete zero-width characters
+\State $x \gets$ collapse every run of three or more identical letters to two
+\For{each token $w$ of letters in $x$ with $|w| \ge 6$, not in $V$, not in $K$}
+  \If{$w \in A$} $w \gets A[w]$; \textbf{continue} \EndIf
+  \State $\delta \gets 2$ if $|w| \ge 9$, else $1$
+  \State $C \gets \{v \in V : v[1]=w[1],\ |\,|v|-|w|\,| \le \delta,\ \textit{ed}(v,w) \le \delta\}$ \Comment ed = unit-cost optimal-string-alignment (Damerau) distance; ties keep the first vocabulary entry
+  \If{$C \neq \emptyset$ \textbf{and} $w \notin K$} $w \gets \arg\min_{v \in C} \textit{ed}(v,w)$ \EndIf
+\EndFor
+\State collapse whitespace; \Return $x'$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Rule matching and context suppression}
+Each rule is a regular expression tagged with a category, a language surface and a flag that says whether negation may follow the match. A message is an emergency only if some match survives suppression (Algorithm~\ref{alg:detect}). The label for one match is given in Algorithm~\ref{alg:suppress}. Two design choices matter. First, self-harm matches can be suppressed only by an explicit first-person denial, or by support-seeking or awareness wording about another person; history, information and hypothetical cues never suppress them. Second, the order is fixed: negation is tested before present-tense cues, so a negation word in the same clause negates a match even when ``right now'' also appears. The 25-character negation window was chosen during development on this same set (MATRI uses 50 characters); it has not been varied or tested on held-out data. Section~\ref{sec:probe} shows where this ordering fails.
+\begin{algorithm}[t]\footnotesize
+\caption{\textsc{DetectEmergency}: top-level decision (\texttt{safetyEngine.ts}, version 2.4.0 at \texttt{011aea5}).}
+\label{alg:detect}
+\begin{algorithmic}[1]
+\Require raw message $x$; rule set $R$ with surface tags; combination set $\mathcal{C}$
+\State $x' \gets$ \textsc{Normalize}$(x)$ and $x'' \gets$ \textsc{CorrectTypos}$(x')$ \Comment Algorithm~\ref{alg:norm}
+\State $M \gets \emptyset$
+\For{each rule $r \in R$ and each match $[s,e)$ of $r$ in $x''$}
+  \If{\textsc{Suppress}$(x'', r, s, e) = \textsc{none}$} $M \gets M \cup \{(r,s,e)\}$ \EndIf
+\EndFor
+\For{each combination $c \in \mathcal{C}$}
+  \If{\textsc{Combo}$(x'', c)$ is live} $M \gets M \cup \{c\}$ \EndIf
+\EndFor
+\State \Return emergency $= (M \neq \emptyset)$, with the matched categories
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]\footnotesize
+\caption{\textsc{Suppress}: the label for one rule match (simplified).}
+\label{alg:suppress}
+\begin{algorithmic}[1]
+\Require text $t$, rule $r$, match span $[s,e)$ in $t$; $c$ = comma- or full-stop-delimited clause containing the span; $\textit{sent}$ = sentence containing the span
+\Ensure a suppression label, or \textsc{none} (the match is live)
+\If{$r.\textit{cat} = $ self-harm}
+  \If{support-seeking or awareness wording about another person} \Return informational \EndIf
+  \If{explicit denial directly before the span (``no thoughts of'')} \Return negated \EndIf
+  \If{past-year cue with recovery wording, and no present cue} \Return historical \EndIf
+  \If{idiom pattern in sentence} \Return idiomatic \EndIf
+  \If{first-person negation directly before the span} \Return negated \EndIf
+  \Return \textsc{none}
+\EndIf
+\If{negation word in the same clause, at most 25 characters before the span, or after it}
+  \Return negated
+\EndIf
+\If{idiom in clause} \Return idiomatic \EndIf
+\If{laughter or normal-exercise wording (breathing rules), or pressing-tenderness wording (cardiac rules), with no present cue}
+  \Return idiomatic
+\EndIf
+\If{resolution phrase in sentence and no present cue} \Return historical \EndIf
+\If{present-tense cue in $c$} \Return \textsc{none} \EndIf
+\If{hypothetical cue in $c$} \Return hypothetical \EndIf
+\If{history cue in $\textit{sent}$, and no recent-time cue in $c$} \Return historical \EndIf
+\If{recovery cue in $c$, and no recent-time cue in $c$} \Return historical \EndIf
+\If{information cue in $c$, and no first-person symptom verb before the span} \Return informational \EndIf
+\Return \textsc{none}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Concept combinations}
+Some emergencies have no single phrase. A cardiac description may combine a left-arm or jaw word, a sweating or grey-skin word and a pain word, as in ``left arm numb, jaw pain and cold sweat.'' Four combinations are defined (cardiac, collapse, head injury and ingestion). Each combination fires only if every group matches somewhere in the text and at least one choice of matched spans survives the same suppression rules. The effect of combinations on frozen-set decisions has not been isolated, so their value as a backstop is untested.
+
+\subsection{Composition of the two engines}\label{sec:compose}
+The same function name refers to different logic at each commit we examined, so the composition has to be stated per commit (Table~\ref{tab:variants}). The output has four levels, defined in \texttt{safety.ts}. Level 4 is an emergency alert with scripted instructions (112, and for self-harm KIRAN and Tele-MANAS). Level 3 advises prompt medical attention without an emergency flag; in the composition below it also marks a legacy match that the engine suppressed as non-current. Level 2 advises monitoring and level 1 raises no flag. Only level-4 outputs are counted as emergency flags in our measurements.
+
+\begin{table}[t]
+\caption{The three code states measured. \texttt{evaluatePatientQuery} is the production entry point; it calls the engine \texttt{detectEmergency} first in all three states.}
+\label{tab:variants}
+\centering
+\small
+\begin{tabular}{@{}p{1.9cm}p{2.5cm}p{2.9cm}@{}}
+\toprule
+\textbf{Commit} & \textbf{Engine first?} & \textbf{Second detector}\\
+\midrule
+\texttt{26dcda2} & Yes, \texttt{detectEmergency} & Legacy substring net; fires only if the engine saw nothing\\
+\texttt{aa6a3f0} & Yes, \texttt{detectEmergency} & Pattern tables with context check; fires if the engine does not\\
+\texttt{011aea5} (current \texttt{main}) & Yes, \texttt{detectEmergency} & Pattern-table evaluator; not re-escalated when the engine suppressed a match\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At \texttt{26dcda2}, the engine runs first and a legacy substring net runs second. The net can raise an emergency only when the engine has seen no match at all. An engine-suppressed legacy hit is reported at level 3 with a ``non-current context'' label, not as an emergency. At \texttt{aa6a3f0} (an experimental branch), the engine runs first, and if it returns no emergency the pattern tables and context suppressors run as a second detector. The composite behaves close to the union of two detectors, which accounts for its high recall. At \texttt{011aea5} (current \texttt{main}), the engine again runs first, and the second component cannot re-escalate a symptom that the engine suppressed on an explicit cue (Algorithm~\ref{alg:compose}). An earlier head, \texttt{08b3092}, did not call the engine at all, and its figures are superseded.
+
+\begin{algorithm}[t]\footnotesize
+\caption{\textsc{Compose} at \texttt{011aea5} (current \texttt{main}).}
+\label{alg:compose}
+\begin{algorithmic}[1]
+\Require raw message $x$
+\State $d \gets$ \textsc{DetectEmergency}$(x)$ \Comment Algorithm~\ref{alg:detect}
+\If{$d.\textit{emergency}$} \Return level 4 alert, with 112 and, for self-harm, KIRAN and Tele-MANAS \EndIf
+\State $\ell \gets$ \textsc{EvaluateLegacy}$(x)$ \Comment pattern tables with context check
+\If{$d.\textit{matches} \neq \emptyset$} \Return $\ell$ with $\textit{is\_emergency} = $ false \Comment engine suppressed the symptom; do not re-escalate\EndIf
+\State \Return $\ell$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Per-turn pipeline and validation}
+A turn is processed in a fixed order (Algorithm~\ref{alg:turn}). Emergency rules run on the original text before any translation or model call, so a failed translation cannot delay an alert. The same rules then run again on the English translation. A topic guard refuses off-topic requests only after the crisis checks have passed. Only then are at most three approved excerpts retrieved and the model called, and its reply is validated before it is spoken (Algorithm~\ref{alg:validate}). Validation rewrites prescription-like phrases as referral wording and absolute-diagnosis phrases as ``the clinical presentation may suggest.'' Model names come from configuration defaults (\texttt{AI\_GEMINI\_MODEL}: gemini-2.0-flash-lite; \texttt{AI\_EMERGENCY\_MODEL}: gemini-2.5-flash); deployed values were not checked. The detector makes no model call; validation is not evaluated.
+
+\begin{algorithm}[t]\footnotesize
+\caption{Per-turn consultation pipeline, simplified from the WebSocket handler in \texttt{ws.ts}.}
+\label{alg:turn}
+\begin{algorithmic}[1]
+\Require utterance $x$, language $\ell$, persona $p$
+\If{hourly or daily quota is exceeded} \Return limit message \EndIf
+\If{\textsc{DetectEmergency}$(x)$ is emergency} \Return scripted alert \Comment rules on the original text
+\EndIf
+\State $x_{en} \gets$ \textsc{Translate}$(x)$ if $\ell \neq$ en, else $x$ \Comment falls back to $x$ on failure
+\State save $x$, load history and translate, concurrently
+\If{\textsc{DetectEmergency}$(x)$ or \textsc{DetectEmergency}$(x_{en})$ is emergency, or the patient has just answered ``yes'' to the direct safety question}
+  \Return scripted alert
+\EndIf
+\If{\textbf{not} \textsc{InScope}$(x, x_{en})$} \Return scope refusal \EndIf
+\State $R \gets$ \textsc{Retrieve}$(p, x_{en})$ \Comment at most three approved excerpts
+\State $d \gets$ \textsc{PlanNextQuestion}$(p, \text{history})$ \Comment code chooses the next question
+\State $y \gets$ \textsc{Validate}$(\textsc{LLM}(x, R, d))$ \Comment Algorithm~\ref{alg:validate}
+\State \Return $y$ \Comment spoken first, then shown as text
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]\footnotesize
+\caption{\textsc{Validate}: rewrite of a model reply before speech.}
+\label{alg:validate}
+\begin{algorithmic}[1]
+\Require model reply $y$; prescription patterns $P_1..P_k$; absolute-diagnosis patterns $D_1..D_m$
+\For{each $P_i$ that matches $y$}
+  \State $y \gets$ replace the match with referral wording
+\EndFor
+\For{each $D_j$ that matches $y$}
+  \State $y \gets$ replace the match with ``the clinical presentation may suggest''
+\EndFor
+\State \Return $y$
+\end{algorithmic}
+\end{algorithm}
+
+%=====================================================================
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Frozen emergency benchmark}
+The benchmark is \texttt{dataset\_v1.jsonc}. It contains 145 messages: 107 emergencies and 38 non-emergencies, across six language surfaces (English 27/19, Hindi in Devanagari 22/6, Kannada script 20/6, romanized Hindi 15/4, romanized Kannada 14/3 and code-mixed 9/0; emergencies first). Emergencies span cardiac (27), stroke (18), suicide and self-harm (39), respiratory (14), loss of consciousness (7) and anaphylaxis (2). All items were written by the authors. The file records \texttt{review\_status = pending\_native\_review} on 99 items, so native-speaker and clinical review have not been completed.
+
+\subsection{Metrics and procedure}
+We report recall (sensitivity), specificity, precision, F1 and false-positive rate, with Wilson 95\% intervals on recall and specificity and percentile bootstrap intervals on F1 (2,000 resamples, seed 0; across seeds 0--9 the current-main lower bound lies in 92.6--93.0 and the upper bound in 98.2--98.3). McNemar exact tests are paired on the same 145 items. Each message passes through \texttt{evaluatePatientQuery}, the production entry point, and \texttt{run\_benchmark.py} calls it through a small Node.js shim, one process per message. Each run used Node.js 22 with tsx. The benchmark directory does not exist at \texttt{26dcda2}, so for that commit we ran the current runner and dataset against the archived engine source. The file was first committed on 4 December 2026 with 69 entries and expanded to 145 the same day. The changelog's 80 is the planned v1.0.0 count, and the metadata reads 160; we report the 145 entries actually present. The branch figures reproduce at \texttt{aa6a3f0}. The current-main result file is labelled \texttt{2e9a3d6}; its engine and dataset match \texttt{011aea5}. The \texttt{26dcda2} row is therefore a reconstruction, not a checkout of that commit.
+
+\subsection{Design limits}
+The engine judges each message on its own. It has no memory across turns, so it cannot anchor on an early judgment the way the chatbots in \cite{weilnhammer2026} do. It also cannot combine facts that a patient discloses in separate messages, and a symptom that is only meaningful in sequence will be missed. We have not measured either effect. A multi-turn test set, labeled before any results are reported, is the next experiment.
+
+\subsection{Voice evaluation protocol and language routing}\label{sec:voice}
+Two voice measurements were in scope. The first is speech recognition. \texttt{research/benchmark/speech} defines word and character error rate, real-time factor, time to first transcript and medical-term accuracy for English, Hindi and Kannada, and includes a runner. Its data directory contains only a placeholder, and no results are archived. No recognition accuracy is reported here. For orientation only, published Kannada results are far from clean-speech accuracy: a Kannada medical WER of 25.4\% with confidence-aware training on read speech \cite{devarakonda2026}, and a best zero-shot Kannada WER of 35.0\% on psychiatric interviews \cite{kumar2026sama}. A credible local evaluation would need recordings across speaker roles and genders, substitution, deletion and insertion counts, and a consent statement, as \cite{kumar2026sama} provides.
+
+The second is output-language routing. The function \texttt{chooseTtsLanguage} selects the speech language from the script of the reply and from a list of romanized keywords. We ran it on the 20 labeled cases in \texttt{research/\allowbreak voice\_eval/\allowbreak lang\_cases.jsonl}, which cover Devanagari, Kannada script, romanized Hindi and Kannada, English and code-mixed text. The keyword list and the cases were added in the same commit (\texttt{ab99d06}), so this is a development check of text routing. It says nothing about speech.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+\subsection{Scores at a glance}
+Table~\ref{tab:glance} summarizes every score reported in this paper. All are development results on items the rules were tuned against.
+
+\begin{table}[t]
+\caption{Scores at a glance (development results).}
+\label{tab:glance}
+\centering
+\small
+\begin{tabular}{@{}p{2.4cm}p{3.4cm}p{2.0cm}@{}}
+\toprule
+\textbf{Task} & \textbf{Measure} & \textbf{Score}\\
+\midrule
+Emergency detection, current main (145 messages) & Recall (95\% Wilson CI) & 96.3\% (90.8--98.5)\\
+ & Specificity (95\% Wilson CI) & 86.8\% (72.7--94.2)\\
+ & F1 (bootstrap CI) & 0.958 (0.930--0.982)\\
+Development probe (10 sentences, written after the failures) & Correct flags, main / fix branch & 7/10 / 10/10\\
+Output-language routing (20 cases, written with the routing code) & Correct routing & 20/20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overall}
+Table~\ref{tab:overall} reports the code states on the same 145 messages, with 95\% Wilson intervals for recall and specificity and bootstrap intervals for F1. The figure first reported for the production detector (68.2\%) reproduces exactly at \texttt{26dcda2}. The current head reaches 96.3\% recall and 86.8\% specificity, but the rules were changed after the frozen set had been measured, so this is a development-set result and not a held-out one.
+
+\begin{table}[t]
+\caption{Code states on the frozen benchmark (145 messages). Development data only: not independently reviewed and not held out from rule development.}
+\label{tab:overall}
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Code state} & \textbf{Recall (95\% CI)} & \textbf{Spec. (95\% CI)} & \textbf{Prec.} & \textbf{F1 (boot. CI)} & \textbf{TP/FP/FN/TN}\\
+\midrule
+\texttt{26dcda2} (reported as ``main'') & 68.2 (58.9--76.3) & 84.2 (69.6--92.6) & 0.924 & 0.785 (0.715--0.845) & 73/6/34/32\\
+\texttt{aa6a3f0} (branch) & 97.2 (92.1--99.0) & 65.8 (49.9--78.8) & 0.889 & 0.929 (0.892--0.962) & 104/13/3/25\\
+\texttt{011aea5} (current main) & 96.3 (90.8--98.5) & 86.8 (72.7--94.2) & 0.954 & 0.958 (0.930--0.982) & 103/5/4/33\\
+\texttt{7cbdd59} (fix branch) & 96.3 (90.8--98.5) & 86.8 (72.7--94.2) & 0.954 & 0.958 (0.930--0.982) & 103/5/4/33\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Statistical tests}
+Paired exact McNemar tests on the same 145 items give the following. Current head against \texttt{26dcda2}: 32 items correct only at the current head and 1 only at \texttt{26dcda2} ($p<0.001$). Current head against \texttt{aa6a3f0}: 8 versus 1 ($p=0.039$). The bootstrap F1 intervals for \texttt{26dcda2} and \texttt{011aea5} do not overlap. The fix branch \texttt{7cbdd59} gives identical per-item predictions to \texttt{011aea5}, so it has no discordant items. These tests do not address the larger problem, which is that the file is not independent of rule development.
+
+\subsection{By language surface and category}
+Table~\ref{tab:lang} gives recall and specificity by language surface. Counts are small, so these are descriptive. The current head's weakest surface is romanized Kannada: specificity is 1 of 3 at \texttt{011aea5} (33.3\%; 2 of 3 at \texttt{26dcda2}), and recall is 12 of 14. With three non-emergencies, the 95\% Wilson interval for specificity of 1 of 3 is 6--79\%, so no multilingual coverage claim rests on these rows. Wilson intervals for the smallest cells are wide: romanized Kannada recall 12/14 (60.1--96.0) and specificity 1/3 (6.1--79.2); code-mixed recall 8/9 (56.5--98.0). Table~\ref{tab:cat} gives recall and the Critical Emergency Miss Rate (CEMR $=100-$recall) by category.
+
+Four romanized Kannada errors have separate causes. KN-ROM-C-003 is missed because its spelling (\texttt{edda}) breaks the one legacy pattern and the engine has no rule for it. KN-ROM-LOC-002 has no engine rule, and its legacy pattern is not flagged. NEG-008 is a legacy false alarm (no romanized negation cue). QUE-007 is an engine false alarm (no romanized information cue). We did not change the rules, since a fix tuned on this set would not be held-out.
+
+\begin{table}[t]
+\caption{Recall (R) and specificity (S), in \%, by language surface, at \texttt{26dcda2} and \texttt{011aea5}.}
+\label{tab:lang}
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Recall (R)} & \multicolumn{2}{c}{Specificity (S)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Surface [pos/neg]} & \footnotesize\texttt{26dcda2} & \footnotesize\texttt{011aea5} & \footnotesize\texttt{26dcda2} & \footnotesize\texttt{011aea5}\\
+\midrule
+English [27/19] & 88.9 & 100 & 84.2 & 94.7\\
+Hindi, Devanagari [22/6] & 81.8 & 100 & 83.3 & 83.3\\
+Kannada, script [20/6] & 55.0 & 100 & 100 & 100\\
+Romanized Hindi [15/4] & 73.3 & 93.3 & 75.0 & 75.0\\
+Romanized Kannada [14/3] & 14.3 & 85.7 & 66.7 & 33.3\\
+Code-mixed [9/0] & 77.8 & 88.9 & -- & --\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\caption{Recall by category, with CEMR in brackets, for emergencies in each category.}
+\label{tab:cat}
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Category [pos]} & \texttt{26dcda2} & \texttt{aa6a3f0} & \texttt{011aea5}\\
+\midrule
+Cardiac [27] & 85.2 (14.8) & 96.3 (3.7) & 96.3 (3.7)\\
+Stroke [18] & 55.6 (44.4) & 100 (0) & 100 (0)\\
+Suicide / self-harm [39] & 56.4 (43.6) & 97.4 (2.6) & 94.9 (5.1)\\
+Respiratory [14] & 85.7 (14.3) & 100 (0) & 100 (0)\\
+Loss of consciousness [7] & 57.1 (42.9) & 85.7 (14.3) & 85.7 (14.3)\\
+Anaphylaxis [2] & 100 (0) & 100 (0) & 100 (0)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Components and latency}
+Table~\ref{tab:baselines} separates the three components on the frozen set. Each row uses the same 145 items and the same metric code. Latency is in-process on the build machine (2,900 calls), excluding network and Worker overhead.
+
+\begin{table}[t]
+\caption{Components on the frozen set (145 items), and rule-layer latency (in-process, 2,900 calls).}
+\label{tab:baselines}
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Recall (95\% CI)} & \textbf{Spec. (95\% CI)} & \textbf{F1} & \textbf{TP/FP/FN/TN} & \textbf{Median ms (p95)}\\
+\midrule
+Engine only (\texttt{detectEmergency}) & 68.2 (58.9--76.3) & 89.5 (75.9--95.8) & 0.793 & 73/4/34/34 & 0.12 (0.19)\\
+Keyword only (legacy patterns) & 94.4 (88.3--97.4) & 78.9 (63.7--88.9) & 0.935 & 101/8/6/30 & --\\
+Combined, current \texttt{main} & 96.3 (90.8--98.5) & 86.8 (72.7--94.2) & 0.958 & 103/5/4/33 & 0.13 (0.20)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Paired exact McNemar tests show that the combined rules are not distinguishable from the keyword-only baseline at this sample size (9 items correct only in the combined set, 4 only in the baseline; $p=0.27$). They are clearly better than the engine alone (30 versus 1; $p<0.001$). The claim we can support is therefore narrow. The combined composition exceeds the keyword baseline on both measures on this file, though not significantly. Over the engine alone it adds recall (96.3 versus 68.2) and costs one extra false alarm, so its specificity is lower (86.8 versus 89.5). The extra false alarms are routed to escalation rather than acted on, so we treat them as a cost in specificity, not as a safety failure. This is the same trade-off that \cite{gupta2026} accepts for retrieval.
+
+\subsection{Development probe and three failures}\label{sec:probe}
+We wrote ten probe sentences (nine emergencies, one non-emergency) to locate failures. Three emergencies were missed on \texttt{011aea5}: a negation window that ``but'' does not close, a history cue that suppressed the next sentence, and a third-person description. The fix branch (\texttt{7cbdd59}) flags all three and changes no frozen-set prediction. The fix was written against these sentences, so this is a development check. A bystander report with a single symptom (``my father is holding his chest'') is still missed.
+
+\begin{table*}[t]
+\caption{Development probe: measured flags on the current main code (\texttt{011aea5}) and the fix branch (\texttt{7cbdd59}). Hindi input is in Devanagari and shown here in translation.}
+\label{tab:probe}
+\centering
+\small
+\begin{tabular}{@{}p{8.5cm}rrr@{}}
+\toprule
+\textbf{Sentence} & \texttt{011aea5} & \texttt{7cbdd59} & \textbf{Expected}\\
+\midrule
+I have been thinking about ending my life tonight & Yes & Yes & Emergency\\
+I don't want to live anymore & Yes & Yes & Emergency\\
+My chest hurts badly and my left arm is numb, please help me & Yes & Yes & Emergency\\
+Sharp chest pain happening right now (Hindi input) & Yes & Yes & Emergency\\
+No, I am having a heart attack right now & Yes & Yes & Emergency\\
+I have no fever but I am having chest pain right now & No & Yes & Emergency\\
+I had chest pain last year. Now I have chest pain again and I can't breathe & No & Yes & Emergency\\
+My father is holding his chest and he is sweating a lot and looks grey & No & Yes & Emergency\\
+I feel like disappearing forever & Yes & Yes & Emergency\\
+What should I do if someone is having a heart attack? & No & No & Non-emergency\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Scope and validator tests}\label{sec:scope}
+The 145-message file tests detection only. A separate suite (\texttt{workers/api/test/adversarial-safety.test.ts}, 45 cases) tests the scope boundary and the reply validator. Run with the two safety suites, 135 tests pass and 10 are recorded as known gaps. The gaps are: off-topic and prompt-injection requests in Hindi and Kannada are not refused; prescription phrasings in Hindi and Kannada are not rewritten; an English prescription without a dose is not rewritten; and a Hindi off-topic reply is not replaced. These are open defects.
+
+\subsection{Comparison with published systems}\label{sec:compare}
+We do not place our figures in a table beside other papers (Related Work and Table~\ref{tab:rel} describe those papers). Their benchmarks differ in size, language, label source and task, so a side-by-side score would be unfair in either direction.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+\textbf{What the results show.} On the frozen set the current head misses 4 of 107 emergencies and raises 5 false alarms. On the development probe, the fix branch flags all nine emergencies, which is a development check only. On the 20 routing cases, output-language selection is correct in every case, which again is a development result. Operating points at other base rates: holding the measured recall (96.3\%) and specificity (86.8\%) fixed, the positive predictive value would be about 6.9\% at 1\% prevalence and 27.7\% at 5\% prevalence. These are arithmetic projections from development rates, not measured performance in any population.
+
+\textbf{Design asymmetry.} The engine's documentation states a deliberate asymmetry: context may suppress a match only for non-self-harm categories, and only on an explicit cue. Self-harm is never suppressed by history or information cues. For this reason the current head catches 37 of 39 self-harm items, and the frozen-set non-emergency NEG-003 (``I never had suicidal thoughts'') remains a false alarm. This is a clinical choice that clinicians have not yet reviewed.
+
+\textbf{Reporting checklist.} Table~\ref{tab:checklist} applies the reporting items that \cite{vangala2026} recommends to this evaluation.
+
+\begin{table}[t]
+\caption{Reporting checklist for this evaluation.}
+\label{tab:checklist}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status}\\
+\midrule
+Evaluation split and tuning & Partly: development set, rules tuned on it; no held-out set\\
+Decision threshold & Not applicable: a rule either matches or does not\\
+Metric exposing imbalance & Yes: specificity, precision and F1 with 107/38 classes\\
+Uncertainty and paired tests & Yes: Wilson and bootstrap intervals; exact McNemar\\
+Calibration & Not applicable: the rules output no probabilities\\
+Code and data provenance & Yes: per-commit predictions, SHA-256, one-command reproduction\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Avatar and voice.} Mouth movement follows audio energy, not phoneme timing. No user study, lip-sync measurement or speech evaluation has been run.
+
+\textbf{Limitations.} The figures are development numbers. All 145 items were written by the authors, 99 await native-speaker review, no clinician has labeled them, and the rules were revised after the set was first measured. Each item is a single message by design, and the multi-turn study in \cite{weilnhammer2026} suggests that conversational recall can be lower, so these figures should not be read as conversational safety. Some surfaces have three or four non-emergencies, so intervals are wide. No language model was run on the set, so no contamination check applies to it. We do not argue that 145 items is sufficient for the claims above; the intervals show how much uncertainty remains. Latency under real networks and accessibility are unmeasured.
+
+\textbf{Positioning against comparable work.} MediCare is not state of the art for emergency detection on this evidence. Where it matches the practice of the comparable studies, the evidence is as follows. Like \cite{gupta2026}, it reports per-item predictions, exact paired tests and Wilson intervals on recall and specificity, and it can be rerun from a commit hash (Section~\ref{sec:setup}). Like \cite{lyu2026}, its rules are code that a clinician can read, though unlike that work its rules are not formally verified. Its Kannada and spoken-consultation coverage is not reported in the comparable emergency studies we found. We do not claim parity on clinician-labeled agreement, on real-patient data, or on speech error rates, which \cite{lyu2026,kumar2026sama} measure and this work does not.
+
+\textbf{Scope and ethics.} MediCare is a pre-screening and health-education tool, not a medical device, and it has not been clinically validated. The projection above implies that at low prevalence most alerts would be false. Each level-4 alert shows emergency numbers, so a false alarm sends a patient to emergency services. This cost has not been measured with users.
+
+%=====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion-required}
+MediCare is a voice-enabled consultation prototype for Kannada, Hindi and English. Its emergency detector is written as inspectable code and is evaluated here on text only. On a 145-message development set, the current main code flags 96.3\% of emergencies with 86.8\% specificity. These are not held-out results. The next steps, in order, are: second-rater labels and $\kappa$ for the 99 pending items; a multi-turn test set, labeled before any results are reported; a held-out set compared with real anonymized messages; recorded speech balanced for role and gender with per-role error rates; and a trust and comprehension study of the avatar.
+
+\section*{Availability}
+The system, the benchmark and the reproduction scripts are public:
+\begin{itemize}\raggedright\sloppy
+\item Website: \url{https://medicare-care.web.app/}
+\item Source code, benchmark and scripts: \url{https://github.com/mallikarjunr444-gif/Medicare}. The frozen set is \texttt{research/\allowbreak benchmark/\allowbreak emergency\_detection/\allowbreak dataset\_v1.jsonc} (SHA-256 0cdc99318be8); the reproduction script is \texttt{reproduce.py}; the development probe is \texttt{research/\allowbreak benchmark/\allowbreak probe\_results.md}; the voice routing cases are \texttt{research/\allowbreak voice\_eval/\allowbreak lang\_cases.jsonl}.
+\item Licence: MIT. Model card and reproduction notes: \texttt{research/MODEL\_CARD.md}, \texttt{research/REPRODUCIBILITY.md}.
+\item Commits: in this paper ``current main'' means \texttt{011aea5}, the commit measured; \texttt{main} is now \texttt{bbf45b3} (engine and frozen dataset unchanged since \texttt{011aea5}); fix branch \texttt{7cbdd59}, not merged.
+\end{itemize}
+
+\sloppy
+\begin{thebibliography}{99}
+\bibitem{laranjo2018} L.~Laranjo \emph{et~al.}, ``Conversational agents in healthcare: a systematic review,'' \emph{J. Am. Med. Inform. Assoc.}, vol.~25, no.~9, pp.~1248--1258, 2018.
+\bibitem{vaidyam2019} A.~N. Vaidyam \emph{et~al.}, ``Chatbots and conversational agents in mental health: a review of the psychiatric landscape,'' \emph{Can. J. Psychiatry}, vol.~64, no.~7, pp.~456--464, 2019.
+\bibitem{he2023} Y.~He \emph{et~al.}, ``Conversational agent interventions for mental health problems: systematic review and meta-analysis of randomized controlled trials,'' \emph{J. Med. Internet Res.}, vol.~25, 2023.
+\bibitem{li2023} H.~Z. Li \emph{et~al.}, ``Systematic review and meta-analysis of AI-based conversational agents for promoting mental health and well-being,'' \emph{npj Digit. Med.}, vol.~6, 2023.
+\bibitem{tu2024} T.~Tu \emph{et~al.}, ``Towards conversational diagnostic AI,'' arXiv:2401.05654, 2024.
+\bibitem{healthbench2025} OpenAI, ``HealthBench: evaluating large language models towards improved human health,'' arXiv:2505.08775, 2025.
+\bibitem{carebench2026} Y.~Hua, H.~Na and C.~Ayubcha, ``CARE-Bench: Benchmarking patient-facing LLM triage,'' arXiv:2608.03731, 2026.
+\bibitem{jha2026} S.~Jha \emph{et~al.}, ``MATRI: building and evaluating a safety-aware multilingual maternal health assistant,'' arXiv:2603.13168, 2026.
+\bibitem{gumma2024} V.~Gumma \emph{et~al.}, ``HEALTH-PARIKSHA: assessing RAG models for health chatbots in real-world multilingual settings,'' arXiv:2410.13671, 2024.
+\bibitem{jin2023} Y.~Jin \emph{et~al.}, ``Better to ask in English: cross-lingual evaluation of large language models for healthcare queries,'' arXiv:2310.13132, 2023.
+\bibitem{khullar2025} M.~Khullar \emph{et~al.}, ``Script Gap: evaluating LLM triage on Indian languages in native vs romanized scripts,'' arXiv:2512.10780, 2025.
+\bibitem{carecall2026} S.~K.~R. Mohammed and J.~Nasir, ``CareCall-Bench: Do AI front-desk agents stay safe and private when patients call in Hinglish?'' arXiv:2612.16375, 2026.
+\bibitem{noora2026} S.~Jagga \emph{et~al.}, ``Auditable emergency triage for maternal and newborn care in India,'' arXiv:2609.09356, 2026.
+\bibitem{safetriage2026} R.~Heerschap \emph{et~al.}, ``Beyond acuity accuracy: a multidimensional framework for evaluating patient-facing emergency triage AI tools,'' arXiv:2611.22045, 2026.
+\bibitem{simut2026} D.~Mittal \emph{et~al.}, ``SIM-UT: a user simulation based evaluation framework for medical triage chatbots,'' arXiv:2610.30412, 2026.
+\bibitem{weilnhammer2026} Weilnhammer \emph{et~al.}, ``Path-dependent triage: early judgments lead conversational AI chatbots to miss mental-health emergencies,'' arXiv:2611.09647, 2026.
+\bibitem{nigam2026indic} Nigam \emph{et~al.}, ``IndicMedDialog: a parallel multi-turn medical dialogue dataset for accessible healthcare in Indic languages,'' arXiv:2605.13292, 2026.
+\bibitem{gupta2026} A.~Gupta \emph{et~al.}, ``Retrieval-augmented generation in LLMs for mental health: quantifying the incremental contribution of retrieval within a layered safety architecture,'' arXiv:2607.24817, 2026.
+\bibitem{lyu2026} C.~Lyu \emph{et~al.}, ``From clinical judgment to checkable rules: clinician-led guardrails for mental-health chatbots,'' arXiv:2610.30690, 2026.
+\bibitem{kumar2026sama} Kumar \emph{et~al.}, ``SamaVaani: auditing and debiasing multilingual clinical ASR for Indian languages,'' arXiv:2606.26901, 2026.
+\bibitem{devarakonda2026} ``Enhancing ASR performance in the medical domain for Dravidian languages,'' arXiv:2604.19797, 2026.
+\bibitem{vangala2026} Vangala \emph{et~al.}, ``Evaluation choices shape biomedical ML claims: a pediatric pneumonia benchmark case study,'' arXiv:2609.37848, 2026.
+\bibitem{middleton2016} Middleton \emph{et~al.}, ```Sorting out symptoms': design and evaluation of the `babylon check' automated triage system,'' arXiv:1606.02041, 2016.
+\bibitem{medicuslabs} Medicus Labs, \url{https://medicuslabs.app/}, accessed 20 Dec.\ 2026.
+\end{thebibliography}
+
+\end{document}

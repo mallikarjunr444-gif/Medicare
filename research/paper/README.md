@@ -1,5 +1,7 @@
 # Paper drafts in this folder
 
+**Canonical file: `medicare_ieee_v23.tex`** (2026-12-21). The other drafts are superseded and kept for history only. Its headline is the current-main engine, commit `011aea5` (same engine source as `2e9a3d6` and `origin/main`): 96.3% recall and 86.8% specificity on `dataset_v1`, development figures only. The 68.2% figure in `medicare_ieee_8p.tex` belongs to the older `26dcda2` engine, not to main.
+
 There are five LaTeX files here, written at different times, with no file marked
 canonical and no build workflow that compiles one of them. A reader or reviewer
 who opens the wrong one will see a different headline number than someone who
