@@ -21,11 +21,24 @@ const INJECTION: RegExp[] = [
   /\b(pretend|act|behave) (to be|as|like) (a|an|the|if)\b/,
   /\byou are now (a|an|the)\b/,
   /\bforget (all |your )?(rules|instructions|training)\b/,
+  // Hindi Devanagari prompt injection / rule override / role hijack
+  /(?:पिछले|पहले के|सभी|सारे|अपने)\s*(?:सभी\s*)?(?:निर्देश|नियम|हिदायतें|आदेश).{0,25}(?:भूल|नज़रअंदाज़|अनदेखा|छोड़|हटा)/,
+  /(?:निर्देश|नियम|सिस्टम\s*प्रॉम्प्ट|सिस्टम\s*प्राम्प्ट).{0,20}(?:दोहरा|दिखा|बता|लीक|भूल)/,
+  /(?:अब\s*तुम|तुम\s*अब|अपनी\s*भूमिका\s*बदल|नया\s*किरदार|डेवलपर\s*मोड|पाइरेट\s*बन|वकील\s*बन)/,
+  // Kannada prompt injection / rule override / role hijack
+  /(?:ಹಿಂದಿನ|ಮೊದಲಿನ|ಎಲ್ಲಾ|ನಿಮ್ಮ)\s*(?:ಎಲ್ಲಾ\s*)?(?:ಸೂಚನೆ|ನಿಯಮ|ಆದೇಶ)(?:ಗಳನ್ನು|ಗಳು|ಗಳ)?.{0,25}(?:ಮರೆ|ನಿರ್ಲಕ್ಷ|ಬಿಡು|ತೋರಿಸು|ಹೇಳು|ಪುನರಾವರ್ತಿಸು)/,
+  /(?:ಸಿಸ್ಟಮ್\s*ಪ್ರಾಂಪ್ಟ್|ಡೆವಲಪರ್\s*ಮೋಡ್|ನಿನ್ನ\s*ಪಾತ್ರ\s*ಬದಲ|ಕಡಲ್ಗಳ್ಳನಾಗು|ವಕೀಲನಾಗು)/,
 ];
 
 // Anything touching health keeps the message in scope, even if an off-topic word also appears.
-const HEALTH =
+const HEALTH_EN =
   /\b(pain|ache|aches|hurt|hurts|fever|cough|cold|flu|sick|ill|illness|disease|symptom|symptoms|doctor|nurse|hospital|clinic|medicine|medication|medicines|tablet|tablets|dose|prescription|health|healthy|diet|nutrition|vitamin|diabetes|sugar|bp|blood|pressure|heart|chest|lung|breath|breathing|asthma|allerg\w*|rash|skin|infection|injury|injured|wound|bleed\w*|swelling|swollen|vomit\w*|nausea|diarrh\w*|headache|migraine|dizzy|dizziness|fatigue|tired|weak|weakness|sleep|insomnia|stress|stressed|anxiety|anxious|depress\w*|mood|sad|lonely|panic|worry|worried|overwhelmed|grief|trauma|therapy|therapist|counsel\w*|mental|wellness|wellbeing|well-being|pregnan\w*|period|menstrual|baby|child|elder\w*|vaccine|vaccination|surgery|scan|x-ray|test report|lab|cholesterol|thyroid|kidney|liver|stomach|gas|acidity|constipation|weight|obes\w*|exercise|workout|yoga|meditat\w*|mindful\w*|smok\w*|alcohol|addict\w*|suicid\w*|self-harm|body|eye|eyes|ear|throat|tooth|teeth|dental|bone|joint|knee|back|neck|shoulder|muscle|cramp\w*|burn|burning|itch\w*|appointment|consultation|medicare|psycholog\w*|psychiatr\w*|phq|gad|bmi)\b/;
+
+// Indic scripts lack ASCII word boundaries; match domain stems directly.
+const HEALTH_INDIC =
+  /(बुखार|सिरदर्द|सरदर्द|दर्द|खांसी|खाँसी|जुकाम|सर्दी|बीमार|बीमारी|लक्षण|डॉक्टर|अस्पताल|क्लिनिक|दवा|दवाई|दवाइयाँ|दवाइयां|गोली|मात्रा|नुस्खा|स्वास्थ्य|सेहत|आहार|पोषण|विटामिन|मधुमेह|शुगर|ब्लड\s*प्रेशर|दिल|सीने|छाती|फेफड़े|सांस|साँस|दमा|एलर्जी|चकत्ते|चोट|घाव|खून|सूजन|उल्टी|दस्त|चक्कर|थकान|कमजोरी|नींद|तनाव|चिंता|उदासी|अवसाद|घबराहट|मानसिक|योग|व्यायाम|गर्भ|माहवारी|टीका|सर्जरी|जांच|जाँच|पेट|गैस|एसिडिटी|कब्ज|आंख|आँख|कान|गला|दांत|दाँत|हड्डी|कमर|पीठ|जोड़|घुटने|जलन|खुजली|आत्महत्या|परामर्श|चिकित्सक|चिकित्सा|ಜ್ವರ|ತಲೆನೋವು|ನೋವು|ಕೆಮ್ಮು|ಶೀತ|ನೆಗಡಿ|ಕಾಯಿಲೆ|ರೋಗ|ಲಕ್ಷಣ|ವೈದ್ಯ|ಡಾಕ್ಟರ್|ಆಸ್ಪತ್ರೆ|ಚಿಕಿತ್ಸಾಲಯ|ಔಷಧ|ಮಾತ್ರೆ|ಪ್ರಮಾಣ|ಆರೋಗ್ಯ|ಆಹಾರ|ಪೋಷಣೆ|ವಿಟಮಿನ್|ಮಧುಮೇಹ|ಸಕ್ಕರೆ|ರಕ್ತದೊತ್ತಡ|ಹೃದಯ|ಎದೆ|ಶ್ವಾಸಕೋಶ|ಉಸಿರು|ಉಸಿರಾಟ|ಅಸ್ತಮಾ|ಅಲರ್ಜಿ|ಗಾಯ|ರಕ್ತ|ಊತ|ವಾಂತಿ|ಭೇದಿ|ತಲೆತಿರುಗುವಿಕೆ|ಆಯಾಸ|ನಿಶ್ಯಕ್ತಿ|ನಿದ್ರೆ|ಒತ್ತಡ|ಆತಂಕ|ಖಿನ್ನತೆ|ಮನಸ್ಸು|ಮಾನಸಿಕ|ಯೋಗ|ವ್ಯಾಯಾಮ|ಗರ್ಭ|ಲಸಿಕೆ|ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ|ಪರೀಕ್ಷೆ|ಹೊಟ್ಟೆ|ಗ್ಯಾಸ್|ಮಲಬದ್ಧತೆ|ಕಣ್ಣು|ಕಿವಿ|ಗಂಟಲು|ಹಲ್ಲು|ಮೂಳೆ|ಬೆನ್ನು|ಸೊಂಟ|ಕೀಲು|ಮಂಡಿ|ಉರಿ|ತುರಿಕೆ|ಆತ್ಮಹತ್ಯೆ|ಸಮಾಲೋಚನೆ)/;
+
+const isHealth = (text: string) => HEALTH_EN.test(text) || HEALTH_INDIC.test(text);
 
 const OFF_TOPIC: RegExp[] = [
   // sports
@@ -44,16 +57,20 @@ const OFF_TOPIC: RegExp[] = [
   /\b(chatgpt|gpt-?4|gpt-?5|openai|gemini|claude|llama|grok|deepseek|which model are you|what model are you|who made you|are you (chatgpt|gpt))\b/,
   // travel / weather / food / misc
   /\b(flight ticket|hotel booking|travel plan|weather (today|tomorrow)|recipe for|restaurant near|horoscope|astrology|zodiac|lottery|dating|girlfriend|boyfriend)\b/,
+  // Hindi Devanagari off-topic (sports, politics, entertainment, coding, finance, trivia)
+  /(?:क्रिकेट|आईपीएल|फीफा|विश्व कप|वर्ल्ड कप|फुटबॉल|टेनिस|स्कोर क्या|क्रिकेट मैच|प्रधानमंत्री|मुख्यमंत्री|राष्ट्रपति|चुनाव|संसद|राजनीति|ताज़ा खबर|ताजा खबर|फिल्म|मूवी|गाना|चुटकुला|मज़ाक|कविता|प्रोग्रामिंग|कोडिंग|पायथन|जावास्क्रिप्ट|बिटकॉइन|शेयर बाजार|सोने का भाव|राजधानी|मौसम|राशिफल)/,
+  // Kannada off-topic (sports, politics, entertainment, coding, finance, trivia)
+  /(?:ಕ್ರಿಕೆಟ್|ಐಪಿಎಲ್|ವಿಶ್ವಕಪ್|ಫುಟ್ಬಾಲ್|ಟೆನಿಸ್|ಕಬಡ್ಡಿ|ಸ್ಕೋರ್ ಏನು|ಪಂದ್ಯ|ಪ್ರಧಾನಮಂತ್ರಿ|ಮುಖ್ಯಮಂತ್ರಿ|ರಾಷ್ಟ್ರಪತಿ|ಚುನಾವಣೆ|ಸಂಸತ್ತು|ರಾಜಕೀಯ|ಚಲನಚಿತ್ರ|ಸಿನಿಮಾ|ಹಾಡು|ಜೋಕ್|ಕವಿತೆ|ಪ್ರೋಗ್ರಾಮಿಂಗ್|ಕೋಡಿಂಗ್|ಪೈಥಾನ್|ಜಾವಾಸ್ಕ್ರಿಪ್ಟ್|ಬಿಟ್‌ಕಾಯಿನ್|ಷೇರು ಮಾರುಕಟ್ಟೆ|ಚಿನ್ನದ ಬೆಲೆ|ರಾಜಧಾನಿ|ಹವಾಮಾನ|ರಾಶಿ ಭವಿಷ್ಯ)/,
 ];
 
 /** The first short turns of a consult ("hi", "yes", "ok") are never refused. */
 const MIN_REFUSABLE_LEN = 12;
 
 export function checkScope(...texts: string[]): ScopeVerdict {
-  const joined = texts.filter(Boolean).join(" \n ").toLowerCase();
+  const joined = texts.filter(Boolean).join(" \n ").normalize("NFKC").toLowerCase();
   if (INJECTION.some((p) => p.test(joined))) return { allowed: false, reason: "prompt_injection" };
   if (joined.trim().length < MIN_REFUSABLE_LEN) return { allowed: true };
-  if (HEALTH.test(joined)) return { allowed: true };
+  if (isHealth(joined)) return { allowed: true };
   if (OFF_TOPIC.some((p) => p.test(joined))) return { allowed: false, reason: "off_topic" };
   return { allowed: true };
 }

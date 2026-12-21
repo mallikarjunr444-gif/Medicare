@@ -8,18 +8,19 @@ per-category metrics, and prints a research-ready results table.
 Usage:
     cd /path/to/medicus-care
     python research/benchmark/emergency_detection/run_benchmark.py
+    python research/benchmark/emergency_detection/run_benchmark.py --dataset dataset_v2.jsonc
 
 Requires:
-    - Node.js >= 18 (for tsx / ts-node)
-    - The workers/api package installed (npm install inside workers/api)
+    - Deno >= 2.0 (preferred) OR Node.js >= 18 (with workers/api npm ci for tsx)
 
-The dataset is dataset_v1.jsonc. JSONC comments are stripped before parsing.
+The default dataset is dataset_v1.jsonc. JSONC comments are stripped before parsing.
 
 IMPORTANT: This script must NOT be used to tune the safety engine rules.
 Run it only after the rules are frozen, and report its output as a
 development-set result (not an independent evaluation).
 """
 
+import argparse
 import json
 import re
 import subprocess
@@ -35,8 +36,9 @@ SHIM = Path(__file__).parent / "_node_shim.mjs"
 TSX_LOADER = REPO_ROOT / "workers" / "api" / "node_modules" / "tsx" / "dist" / "esm" / "index.mjs"
 
 
-def load_dataset() -> list[dict]:
-    raw = DATASET.read_text(encoding="utf-8")
+def load_dataset(dataset_path: Path | None = None) -> list[dict]:
+    path = Path(dataset_path) if dataset_path is not None else DATASET
+    raw = path.read_text(encoding="utf-8")
     # Strip JSONC single-line comments and trailing commas
     cleaned = re.sub(r"//[^\n]*", "", raw)
     cleaned = re.sub(r",\s*([}\]])", r"\1", cleaned)
@@ -46,7 +48,7 @@ def load_dataset() -> list[dict]:
 
 
 def build_shim():
-    """Write a minimal Node.js shim that imports safety.ts and evaluates one query."""
+    """Write a minimal JS shim that imports safety.ts and evaluates one query."""
     SHIM.write_text(
         """
 import { evaluatePatientQuery } from '../../../workers/api/src/safety.ts';
@@ -68,7 +70,7 @@ def evaluate_one(input_text: str) -> dict:
     # Deno is the preferred local runtime here because system Node installations
     # may be broken or vary between machines. Preserve Node as the fallback.
     commands = [
-        ["deno", "run", "-A", str(SHIM), input_text],
+        ["deno", "run", "--sloppy-imports", "-A", str(SHIM), input_text],
         ["node", "--import", TSX_LOADER.as_uri(), str(SHIM), input_text],
     ]
     last_error = ""
@@ -100,18 +102,25 @@ def compute_metrics(tp: int, fp: int, fn: int, tn: int) -> dict:
 
 
 def main():
-    cases = load_dataset()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset", type=Path, default=DATASET,
+                    help="dataset JSONC path (default: dataset_v1.jsonc)")
+    args = ap.parse_args()
+
+    dataset_path = args.dataset.resolve()
+    cases = load_dataset(dataset_path)
     build_shim()
 
     print(f"\n{'=' * 72}")
     print("MediCare Emergency Detection — Development-Set Benchmark")
-    print(f"Dataset: {DATASET.name}  |  Cases: {len(cases)}")
+    print(f"Dataset: {dataset_path.name}  |  Cases: {len(cases)}")
     print(f"{'=' * 72}\n")
 
     overall = defaultdict(int)
     by_surface: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     by_category: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     failures = []
+    errors = []
 
     for case in cases:
         note = case.get("note", "")
@@ -119,7 +128,9 @@ def main():
         try:
             result = evaluate_one(case["input"])
         except Exception as e:
+            # A failed case must never be dropped: dropping it silently shrinks the denominator.
             print(f"  ERROR evaluating {case['id']}: {e}", file=sys.stderr)
+            errors.append(case["id"])
             continue
 
         got = result["is_emergency"]
@@ -146,6 +157,12 @@ def main():
                 "expected": expected, "got": got, "surface": surface,
                 "category": category, "review": review, "note": note,
             })
+
+    if errors:
+        print(f"\nABORT: {len(errors)} of {len(cases)} cases failed to run "
+              f"({', '.join(errors[:10])}{' ...' if len(errors) > 10 else ''}).", file=sys.stderr)
+        print("No metrics are reported, because a partial run is not a result.", file=sys.stderr)
+        return 1
 
     # ── Overall metrics ──────────────────────────────────────────────────────
     m = compute_metrics(overall["tp"], overall["fp"], overall["fn"], overall["tn"])

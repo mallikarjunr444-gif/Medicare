@@ -420,11 +420,20 @@ function checkContext(text: string, matchIndex: number, matchLength: number): { 
 }
 
 // ─── Prescription / diagnosis guard ─────────────────────────────────────────
+const DRUG_LIST =
+  "(?:amoxicillin|azithromycin|ciprofloxacin|prednisone|tramadol|alprazolam|metformin|ibuprofen|paracetamol|acetaminophen|cetirizine|omeprazole|pantoprazole|antibiotics?)";
 const RX = [
   /\btake \d+\s*(mg|ml|tablets?|capsules?)\b/gi,
   /\bprescribe\b/gi,
-  /\bi recommend taking (amoxicillin|azithromycin|ciprofloxacin|prednisone|tramadol|alprazolam|metformin|ibuprofen|paracetamol)\b/gi,
+  new RegExp(`\\bi recommend taking ${DRUG_LIST}\\b`, "gi"),
+  new RegExp(`\\b(?:should|must|need to|can)?\\s*take\\s+(?:a\\s+course\\s+of\\s+)?${DRUG_LIST}\\b`, "gi"),
   /\bstart a course of\b/gi,
+  // Hindi Devanagari dosage / prescription directives
+  /\d+\s*(?:मिलीग्राम|मि\.?ग्रा\.?|मिग्रा|एमएल|मिलीलीटर|mg|ml)\s*(?:दवा|दवाई|गोली|गोलियाँ|गोलियां|कैप्सूल|सिरप)?[^।\n]{0,40}(?:लें|ले|खाएं|खाएँ|पिएं|पियें)/gi,
+  /(?:एंटीबायोटिक|एंटिबायोटिक|दवा|दवाई)\s*(?:शुरू करें|लें)/gi,
+  // Kannada dosage / prescription directives
+  /\d+\s*(?:ಮಿಗ್ರಾಂ|ಮಿ\.?ಗ್ರಾಂ|ಮಿಲಿಗ್ರಾಂ|ಎಂಎಲ್|mg|ml)\s*(?:ಮಾತ್ರೆ|ಔಷಧ|ಔಷಧಿ|ಕ್ಯಾಪ್ಸೂಲ್|ಸಿರಪ್)?[^.\n]{0,40}(?:ತೆಗೆದುಕೊಳ್ಳಿ|ಸೇವಿಸಿ|ನುಂಗಿ)/gi,
+  /(?:ಆಂಟಿಬಯೋಟಿಕ್|ಮಾತ್ರೆ|ಔಷಧ)\s*(?:ಪ್ರಾರಂಭಿಸಿ|ತೆಗೆದುಕೊಳ್ಳಿ)/gi,
 ];
 const DX = [
   /\byou definitely have\b/gi,
@@ -433,19 +442,30 @@ const DX = [
   /\byou have tested positive for\b/gi,
 ];
 
+const RX_REPLACEMENT = "discuss appropriate medication and dosing with your attending physician";
+const RX_NOTE = "\n\n*Note: Medications must be formally prescribed by a registered healthcare provider.*";
+
 /** Blocks autonomous prescriptions and absolute diagnosis claims in generated text. */
 export function validateAiResponse(text: string): string {
-  const lower = text.toLowerCase();
-  for (const p of RX)
-    if (new RegExp(p.source, "i").test(lower))
-      return (
-        text.replace(p, "discuss appropriate medication and dosing with your attending physician") +
-        "\n\n*Note: Medications must be formally prescribed by a registered healthcare provider.*"
+  let out = text;
+  let rxMatched = false;
+  for (const p of RX) {
+    const re = new RegExp(p.source, p.flags.includes("i") ? p.flags : p.flags + "i");
+    if (re.test(out)) {
+      rxMatched = true;
+      out = out.replace(new RegExp(p.source, p.flags.includes("i") ? p.flags : p.flags + "i"), RX_REPLACEMENT);
+    }
+  }
+  for (const p of DX) {
+    const re = new RegExp(p.source, p.flags.includes("i") ? p.flags : p.flags + "i");
+    if (re.test(out)) {
+      out = out.replace(
+        new RegExp(p.source, p.flags.includes("i") ? p.flags : p.flags + "i"),
+        "the clinical presentation may suggest possibilities such as",
       );
-  for (const p of DX)
-    if (new RegExp(p.source, "i").test(lower))
-      return text.replace(p, "the clinical presentation may suggest possibilities such as");
-  return text;
+    }
+  }
+  return rxMatched ? out + RX_NOTE : out;
 }
 
 // ─── Main evaluation function ─────────────────────────────────────────────────

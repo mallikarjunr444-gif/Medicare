@@ -143,11 +143,14 @@ def main():
         return selfcheck()
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", required=True, help="name for this code state, e.g. main")
+    ap.add_argument("--dataset", type=Path, default=rb.DATASET,
+                    help="dataset JSONC path (default: dataset_v1.jsonc)")
     ap.add_argument("--compare", help="another predictions JSON to compare against (McNemar)")
     ap.add_argument("--check", help="archived run JSON; exit 1 if dataset hash or any prediction differs")
     args = ap.parse_args()
 
-    cases = rb.load_dataset()
+    dataset_path = args.dataset.resolve()
+    cases = rb.load_dataset(dataset_path)
     rb.build_shim()
     items = []
     for c in cases:
@@ -160,7 +163,7 @@ def main():
         "label": args.label,
         "commit": git_commit(),
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "dataset": {"file": rb.DATASET.name, "sha256": sha256(rb.DATASET), "n": len(items)},
+        "dataset": {"file": dataset_path.name, "sha256": sha256(dataset_path), "n": len(items)},
         "runner_sha256": sha256(Path(__file__)),
         "runtime": runtime_versions(),
         "summary": summarise(items),

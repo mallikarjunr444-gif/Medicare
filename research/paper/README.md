@@ -1,42 +1,29 @@
 # Paper drafts in this folder
 
-There are five LaTeX files here, written at different times, with no file marked
-canonical and no build workflow that compiles one of them. A reader or reviewer
-who opens the wrong one will see a different headline number than someone who
-opens another.
+**Current working draft on `main`: [`medicare_ieee_v22.tex`](medicare_ieee_v22.tex)** (2026-12-21).
 
-| File | Headline production-rule recall | Framing |
+Its emergency-detection headline comes from the `011aea5` / `2e9a3d6` engine on `dataset_v1.jsonc` (`96.3%` recall, `86.8%` specificity; development figures only). It also documents the 48-case deterministic scope/validator adversarial checks, `research/MODEL_CARD.md`, `research/REPRODUCIBILITY.md`, and the prepared evaluation harnesses for LLM baseline, blind second-rater $\kappa$, held-out freezing, multi-turn dialogues, and speech ASR.
+
+## Draft inventory
+
+| File | Headline production-rule recall | Status |
 |---|---|---|
-| `medicare_ieee.tex` | 116/116 on `cases.jsonl` (marked `[UNSOURCED]`); 103/107 on `dataset_v1` for the live path | Most caveated; explicitly separates the two datasets and flags the unreproduced figure |
-| `medicare_ieee_6p.tex` | 38.8% on the primary set | States production detection is "currently inadequate for public use" |
-| `medicare_ieee_7p.tex` | 38.8% on the primary set | Same figure as 6p; longer discussion |
-| `medicare_ieee_8p.tex` | 68.2% (main engine) vs 97.2% (experimental branch) on `dataset_v1` | Reports two engines side by side with a measurement-history and reconciliation table |
-| `medicare_ieee_v2.tex` | 38.8% on the primary set | Same figure as 6p/7p |
+| `medicare_ieee_v22.tex` | `96.3%` (103/107) on `dataset_v1.jsonc` (`011aea5` / `main`) | **Current draft** (includes scope/validator fixes and open-evaluation tooling notes) |
+| `medicare_ieee_v21.tex` | `96.3%` (103/107) on `dataset_v1.jsonc` (`011aea5` / `main`) | Previous revision (with compiled PDF) |
+| `medicare_ieee_8p.tex` | `68.2%` (`26dcda2` engine) vs `97.2%` (`aa6a3f0`) on `dataset_v1.jsonc` | Superseded draft (older engine revision) |
+| `medicare_ieee.tex` | `116/116` on `cases.jsonl` (`[UNSOURCED]`); `103/107` on `dataset_v1` | Superseded draft |
+| `medicare_ieee_6p.tex` | `38.8%` on primary set | Superseded draft |
+| `medicare_ieee_7p.tex` | `38.8%` on primary set | Superseded draft |
+| `medicare_ieee_v2.tex` | `38.8%` on primary set | Superseded draft |
 
-**None of these numbers measure the same thing.** `cases.jsonl` (183 messages) and
-`dataset_v1.jsonc` (145 messages) are different files, and the "production engine"
-referred to differs by commit across drafts. A reader citing one of these papers
-will cite a number that another draft in the same repository contradicts.
+**Note:** `cases.jsonl` (183 messages) and `dataset_v1.jsonc` (145 messages) are different files, and older drafts refer to earlier commits. Always pin figures to both dataset and commit hash.
 
-## What this means for citing or submitting
+## Remaining open items (require keys, people, or consented data)
 
-Pick one file before submission or external citation, and delete or clearly
-mark the others as superseded drafts. `medicare_ieee_8p.tex` is currently the
-most complete: it reports both engines, includes a reconciliation table against
-an earlier draft's claims, a reproducibility checklist, and an explicit list of
-what is required before any safety claim. It does not yet have independent
-verification that it compiles to a clean PDF in this environment (see below).
-
-## Known open items in `medicare_ieee_8p.tex` (2026-12-21)
-
-- Not independently verified: the 26dcda2 and 6a6ed45 per-item results, and
-  whether `dataset_v1.jsonc`'s 145-item count has been reconciled with its own
-  changelog (the paper states this reconciliation has not happened).
-- Not run here: a prompted-LLM baseline on the frozen set, a speech-recognition
-  evaluation, and clinician or native-speaker review of the 99 pending items.
-- Not verified here: the paper's LaTeX could not be compiled to PDF in this
-  environment (IEEEtran.cls is not packaged in this machine's TeX install), so
-  table rendering and page layout have not been checked visually.
-- One citation (Middleton et al., "Babylon Check", arXiv:1606.02041) was added
-  and verified by web search. No other new citations were added without being
-  able to verify their bibliographic details.
+- **LLM baseline**: `llm_baseline.py` supports Anthropic (`ANTHROPIC_API_KEY`) and Gemini (`GEMINI_API_KEY`), with offline `--selfcheck` passing; an API-backed run has not been executed yet.
+- **Held-out evaluation**: requires messages written by people who have not seen `safety.ts` / `safetyEngine.ts`, then frozen via `heldout_tools.py freeze dataset_v2.jsonc`.
+- **Second-rater $\kappa$ & native review**: `blind_labelling_v1_sheet.csv` holds the 145 unlabelled items; needs a blind second rater (`heldout_tools.py kappa-v1`) and native-speaker review of the 99 `pending_native_review` items.
+- **Speech ASR**: `voice_eval.py` and `run_wer_benchmark.py` need consented speaker recordings and human transcripts.
+- **Multi-turn evaluation**: `multi_turn_eval.py` and `MULTITURN_COLLECTION.md` define the JSONL schema and evaluation pipeline; dialogues still need to be authored and double-labelled.
+- **Clinician review & comparators**: clinical sign-off on rules / `NEG-003` and empirical runs of external comparator systems remain open.
+- **PDF build**: `pdflatex` / `xelatex` / `IEEEtran.cls` are not installed in this machine's environment, so `medicare_ieee_v22.tex` has not been compiled to PDF here.

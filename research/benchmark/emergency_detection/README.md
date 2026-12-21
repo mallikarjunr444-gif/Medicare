@@ -32,13 +32,16 @@ written by people who never saw the rules exists.
 | File | Contents |
 |------|----------|
 | `dataset_v1.jsonc` | Frozen development set, author-written (145 scored entries; `_meta.total_cases` says 160 — unresolved, see status) |
-| `run_benchmark.py` | Python runner that imports the TS engine via Node.js |
+| `run_benchmark.py` | Python runner that imports the TS engine via Deno/Node (`--dataset` supported; aborts on runtime errors) |
 | `ablation.test.ts` | Vitest ablation tests |
 | `CHANGELOG.md` | Record of every change to the dataset |
-| `llm_baseline.py` | LLM-only triage baseline (needs `ANTHROPIC_API_KEY`); writes `research/results/emergency/llm-baseline.json` in `reproduce.py` format |
-| `reproduce.py` | One-command reproduction of the rules-layer tables, Wilson and bootstrap intervals, and McNemar comparison |
-| `heldout_tools.py` | Agreement per language for a labelling sheet (Cohen's kappa for two labellers, Fleiss' kappa for three or more); SHA-256 freeze of a held-out file (refuses to overwrite) |
-| `labelling_sheet_template.csv` | Header for the held-out labelling sheet (two labellers, `label_a`/`label_b`) |
+| `llm_baseline.py` | LLM-only triage baseline (`ANTHROPIC_API_KEY` or `--provider gemini` with `GEMINI_API_KEY`); writes `research/results/emergency/llm-baseline.json` (or `llm-baseline-gemini.json`) in `reproduce.py` format |
+| `reproduce.py` | One-command reproduction of the rules-layer tables, Wilson and bootstrap intervals, and McNemar comparison (`--dataset` supported) |
+| `heldout_tools.py` | Export blind sheet (`export-blind`), second-rater Cohen's/Fleiss' kappa (`kappa`, `kappa-v1`), SHA-256 freeze (`freeze`), and manifest check (`verify`) |
+| `labelling_sheet_template.csv` | Header for a two-labeller held-out sheet (`id,language,text,label_a,label_b`) |
+| `blind_labelling_v1_sheet.csv` | Unlabelled blind export of all 145 `dataset_v1.jsonc` items (`label_b` blank) for second-rater annotation |
+| `multi_turn_eval.py` | Sequential multi-turn evaluator for `evaluatePatientQuery` + `evaluateTurnHistory` (see `MULTITURN_COLLECTION.md`) |
+| `MULTITURN_COLLECTION.md` | Multi-turn dialogue schema and collection protocol (no dialogues bundled yet) |
 | `voice_eval.py` | WER/CER per language and emergency recall on reference text vs ASR output; takes a manifest with ASR hypotheses filled in, or runs `--asr-cmd` with `{audio}` substituted (no shell) |
 
 ## Reproduce
