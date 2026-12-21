@@ -17,7 +17,7 @@
 \title{MediCare: A Multilingual, Voice-First Consultation System and a Commit-Pinned Evaluation of Its Rule-Based Emergency Detection}
 
 \author{%
-\begin{tabular}{>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}>{\centering\arraybackslash}p{1.2in}}
+\begin{tabular}{>{\centering\arraybackslash}p{1.1in}>{\centering\arraybackslash}p{1.1in}>{\centering\arraybackslash}p{1.1in}>{\centering\arraybackslash}p{1.1in}>{\centering\arraybackslash}p{1.1in}>{\centering\arraybackslash}p{1.1in}}
 \multicolumn{2}{c}{\begin{tabular}[t]{c}\normalsize Bhavya V\\[0.3ex]
 \footnotesize Dept.\ of CSE\\
 Dayananda Sagar Academy of\\ Technology and Management\\
@@ -206,7 +206,7 @@ Each rule is a regular expression tagged with a category, a language surface and
   \If{past-year cue with recovery wording, and no present cue} \Return historical \EndIf
   \If{idiom pattern in sentence} \Return idiomatic \EndIf
   \If{first-person negation directly before the span} \Return negated \EndIf
-  \Return \textsc{none}
+  \State \Return \textsc{none}
 \EndIf
 \If{negation word in the same clause, at most 25 characters before the span, or after it}
   \Return negated
@@ -221,7 +221,7 @@ Each rule is a regular expression tagged with a category, a language surface and
 \If{history cue in $\textit{sent}$, and no recent-time cue in $c$} \Return historical \EndIf
 \If{recovery cue in $c$, and no recent-time cue in $c$} \Return historical \EndIf
 \If{information cue in $c$, and no first-person symptom verb before the span} \Return informational \EndIf
-\Return \textsc{none}
+\State \Return \textsc{none}
 \end{algorithmic}
 \end{algorithm}
 
@@ -398,6 +398,7 @@ Code-mixed [9/0] & 77.8 & 88.9 & -- & --\\
 \label{tab:cat}
 \centering
 \small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 \textbf{Category [pos]} & \texttt{26dcda2} & \texttt{aa6a3f0} & \texttt{011aea5}\\
@@ -409,7 +410,7 @@ Respiratory [14] & 85.7 (14.3) & 100 (0) & 100 (0)\\
 Loss of consciousness [7] & 57.1 (42.9) & 85.7 (14.3) & 85.7 (14.3)\\
 Anaphylaxis [2] & 100 (0) & 100 (0) & 100 (0)\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Components, LLM baseline, and latency}

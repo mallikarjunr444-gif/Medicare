@@ -26,4 +26,4 @@ Its emergency-detection headline comes from the `011aea5` / `2e9a3d6` engine on 
 - **Speech ASR**: `voice_eval.py` and `run_wer_benchmark.py` need consented speaker recordings and human transcripts.
 - **Multi-turn evaluation**: `multi_turn_eval.py` and `MULTITURN_COLLECTION.md` define the JSONL schema and evaluation pipeline; dialogues still need to be authored and double-labelled.
 - **Clinician review & comparators**: clinical sign-off on rules / `NEG-003` and empirical runs of external comparator systems remain open.
-- **PDF build**: `pdflatex` / `xelatex` / `IEEEtran.cls` are not installed in this machine's environment, so `medicare_ieee_v22.tex` has not been compiled to PDF here.
+- **PDF build**: [`medicare_ieee_v22.pdf`](medicare_ieee_v22.pdf) compiled cleanly with `tectonic` (0.17.0) and visually checked across all 10 pages.
