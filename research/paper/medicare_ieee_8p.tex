@@ -42,7 +42,7 @@ Our contributions are: (1) an architecture in which safety decisions are code th
 \section{Related Work}
 \textbf{Conversational agents in health.} Systematic reviews describe mostly finite-state or frame-based dialogue, few randomized trials and little attention to safety \cite{laranjo2018}. Meta-analyses of mental-health agents report small-to-moderate short-term effects that do not clearly persist \cite{he2023,li2023}.
 
-\textbf{Diagnostic dialogue and triage benchmarks.} AMIE outperformed primary-care physicians on several axes in text consultations with patient actors \cite{tu2024}. HealthBench provides 5,000 multi-turn health conversations \cite{healthbench2025}. CARE-Bench evaluates four urgency levels on held-out patient-facing cases and reports per-model emergency recall, which we use as a reference in Section~V-H \cite{carebench2026}. MATRI reports about 88.5\% pooled emergency recall on 150 expert-curated maternal-health items \cite{jha2026}.
+\textbf{Diagnostic dialogue and triage benchmarks.} AMIE outperformed primary-care physicians on several axes in text consultations with patient actors \cite{tu2024}. HealthBench provides 5,000 multi-turn health conversations \cite{healthbench2025}. CARE-Bench evaluates four urgency levels on held-out patient-facing cases and reports per-model emergency recall, which we use as a reference in Section~V-H \cite{carebench2026}. MATRI reports about 88.5\% pooled emergency recall on 150 expert-curated maternal-health items \cite{jha2026}. Babylon Check, a deterministic rule-based symptom-checker triage system evaluated against general practitioners and nurses, is the conceptual precursor of using inspectable rules rather than a model for the triage decision \cite{middleton2016}; our engines are the same kind of component, evaluated on a smaller, author-written and not-yet-independently-reviewed benchmark.
 
 \textbf{Multilingual and Indic health AI.} HEALTH-PARIKSHA evaluated 24 LLMs on real queries from Indian patients and found lower factual correctness for Indic and code-mixed input \cite{gumma2024}. Script Gap reports that romanized Indian-language messages trail native-script messages in maternal triage \cite{khullar2025}. Evaluations of crisis handling find that LLMs respond inappropriately to many self-harm prompts \cite{arnaiz2025}, which supports keeping crisis detection outside the model.
 
@@ -62,6 +62,7 @@ Tu et al. \cite{tu2024} (AMIE) & No & No & Not reported & Yes\\
 Gumma et al. \cite{gumma2024} & No & Yes & Not reported & Yes\\
 Khullar et al. \cite{khullar2025} & No & Yes & Not reported & Yes\\
 Jha et al. \cite{jha2026} (MATRI) & No & Not reported & Yes & Yes\\
+Middleton et al. \cite{middleton2016} (Babylon Check) & No & No & Yes (rules) & Yes\\
 MediCare (this work) & Yes & Yes & Yes (rules) & Yes\\
 \bottomrule
 \end{tabular}
@@ -375,7 +376,7 @@ Reconciliation with changelog & No (80 vs 145 items)\\
 
 \textbf{Why the numbers are provisional.} The benchmark has 99 items awaiting native-speaker review, and its size is not what its changelog records. The branch engine was developed while looking at similar messages. A figure from a set written by the people who wrote the rules is a measure of fit, not of generalization.
 
-\textbf{Threats to validity.} The labels are author-written and partly unreviewed. The benchmark is small in some surfaces (for example, three romanized Kannada non-emergencies), so intervals are wide. The two engines were compared on one file. Recall is measured on binary labels, whereas CARE-Bench uses four levels. The LLM and MedGemma paths have not been evaluated, and speech recognition errors are not part of this benchmark.
+\textbf{Threats to validity.} The labels are author-written and partly unreviewed. The benchmark is small in some surfaces (for example, three romanized Kannada non-emergencies), so intervals are wide. The two engines were compared on one file. Recall is measured on binary labels, whereas CARE-Bench uses four levels. The LLM and MedGemma paths have not been evaluated, and speech recognition errors are not part of this benchmark. The benchmark's 73.8\% emergency prevalence (107 of 145) is far above what a deployed system would see; at realistic prevalence the branch engine's false-alarm rate would produce many more alerts per true emergency than Table~\ref{tab:overall} suggests, which this paper does not model. Each message is also scored on its own: the engine has no memory across turns, so this evaluation measures single-message detection and says nothing about multi-turn consultations, even though the system is described as a consultation product.
 
 \textbf{Scope and ethics.} MediCare is a pre-screening and health-education tool. It is not a medical device, has not been clinically validated and does not replace a licensed professional. The system states that it is an AI, refuses to diagnose or prescribe, and tells users in the interface that emergencies go to emergency services. None of these measures substitutes for the evaluation described above. The microphone and camera consent wording needs legal review before wider use, which has not been done.
 
@@ -432,6 +433,7 @@ The authors thank the Department of Computer Science and Engineering, DSATM, Ben
 \bibitem{jin2023} Y.~Jin \emph{et~al.}, ``Better to ask in English: cross-lingual evaluation of large language models for healthcare queries,'' arXiv:2310.13132, 2023.
 \bibitem{khullar2025} M.~Khullar \emph{et~al.}, ``Script Gap: evaluating LLM triage on Indian languages in native vs romanized scripts,'' arXiv:2512.10780, 2025.
 \bibitem{arnaiz2025} A.~Arnaiz-Rodriguez \emph{et~al.}, ``Between help and harm: an evaluation of mental health crisis handling by LLMs,'' arXiv:2509.24857, 2025.
+\bibitem{middleton2016} K.~Middleton \emph{et~al.}, ``Sorting out symptoms: design and evaluation of the `babylon check' automated triage system,'' arXiv:1606.02041, 2016.
 \end{thebibliography}
 
 \end{document}
