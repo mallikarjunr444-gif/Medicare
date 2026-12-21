@@ -125,3 +125,7 @@ Thumbs.db
 __pycache__/
 research/eval/results/
 research/eval/datasets/*.jsonl
+
+# Internal speech recordings (consented audio — never upload)
+research/benchmark/speech/data/internal/*
+!research/benchmark/speech/data/internal/.gitkeep
