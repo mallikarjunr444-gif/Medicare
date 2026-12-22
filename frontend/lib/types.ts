@@ -107,6 +107,17 @@ export interface UserProfile {
   email_verified?: boolean
   mfa_enabled?: boolean
   has_password?: boolean
+  patient_uhid?: string | null
+  abha_number?: string | null
+  abha_address?: string | null
+  abha_kyc_verified?: boolean
+  abha_address_text?: string | null
+  abha_state?: string | null
+  abha_district?: string | null
+  abha_city?: string | null
+  abha_pincode?: string | null
+  abha_linked_at?: string | null
+  abha_profile_json?: Record<string, unknown> | null
 }
 
 export interface Passkey {
