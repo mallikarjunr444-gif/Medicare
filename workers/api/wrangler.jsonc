@@ -22,7 +22,13 @@
     "JWT_EXPIRATION_HOURS": "8760",
     "GUEST_ACCOUNTS_ENABLED": "false",
     "URL_SCAN_EXTERNAL_ENABLED": "false",
-    "URLHAUS_ENABLED": "false"
+    "URLHAUS_ENABLED": "false",
+    "ABDM_GATEWAY_URL": "https://dev.abdm.gov.in",
+    "ABDM_ABHA_URL": "https://abhasbx.abdm.gov.in",
+    "ABDM_PHR_WEB_URL": "https://phrsbx.abdm.gov.in",
+    "ABDM_CM_ID": "sbx",
+    "ABDM_ENTITY_TYPE": "private",
+    "ABDM_TOKEN_EXPIRY_MINUTES": "60"
   },
 
   // Cloudflare's built-in rate limiter: 60 requests / 60 s per key.
@@ -47,7 +53,14 @@
         "JWT_EXPIRATION_HOURS": "8760",
         "GUEST_ACCOUNTS_ENABLED": "false",
         "URL_SCAN_EXTERNAL_ENABLED": "false",
-        "URLHAUS_ENABLED": "false"
+        "URLHAUS_ENABLED": "false",
+        // Keep ABDM sandbox defaults until production exit approval switches to apis/abha/phr.abdm.gov.in + X-CM-ID: abdm.
+        "ABDM_GATEWAY_URL": "https://dev.abdm.gov.in",
+        "ABDM_ABHA_URL": "https://abhasbx.abdm.gov.in",
+        "ABDM_PHR_WEB_URL": "https://phrsbx.abdm.gov.in",
+        "ABDM_CM_ID": "sbx",
+        "ABDM_ENTITY_TYPE": "private",
+        "ABDM_TOKEN_EXPIRY_MINUTES": "60"
       },
       "ratelimits": [
         { "name": "RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }

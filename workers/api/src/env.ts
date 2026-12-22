@@ -87,6 +87,25 @@ export interface Env {
   // Bindings
   AI?: { run(model: string, input: unknown): Promise<unknown> };
   RATE_LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
+  // Privacy-preserving URL and phishing security controls (optional).
+  URL_SCAN_EXTERNAL_ENABLED?: string;
+  URLHAUS_ENABLED?: string;
+  URLSCAN_API_KEY?: string;
+  SAFE_BROWSING_API_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  SECURITY_ALERT_EMAIL?: string;
+  // ABDM M1 (ABHA Creation, Verification, Profile Linking & Scan and Share).
+  // Secrets (ABDM_CLIENT_ID, ABDM_CLIENT_SECRET) are set via Wrangler secrets, never in wrangler.jsonc vars.
+  ABDM_GATEWAY_URL?: string;
+  ABDM_ABHA_URL?: string;
+  ABDM_PHR_WEB_URL?: string;
+  ABDM_CM_ID?: string;
+  ABDM_CLIENT_ID?: string;
+  ABDM_CLIENT_SECRET?: string;
+  ABDM_HIP_ID?: string;
+  ABDM_BENEFIT_NAME?: string;
+  ABDM_ENTITY_TYPE?: string;
+  ABDM_TOKEN_EXPIRY_MINUTES?: string;
 }
 
 /** Runs one parameterised SQL statement and returns the rows. */
@@ -120,4 +139,16 @@ export interface DbUser {
   mfa_enabled?: boolean;
   mfa_secret_enc?: string | null;
   mfa_last_step?: number | null;
+  patient_uhid?: string | null;
+  abha_number?: string | null;
+  abha_address?: string | null;
+  abha_kyc_verified?: boolean | null;
+  abha_address_text?: string | null;
+  abha_state?: string | null;
+  abha_district?: string | null;
+  abha_city?: string | null;
+  abha_pincode?: string | null;
+  abha_linked_at?: Date | string | null;
+  abha_consent_log?: Record<string, unknown> | null;
+  abha_profile_json?: Record<string, unknown> | null;
 }

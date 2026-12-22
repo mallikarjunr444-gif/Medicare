@@ -34,6 +34,17 @@ export const profileOut = (u: DbUser) => ({
   email_verified: !!u.email_verified_at,
   mfa_enabled: !!u.mfa_enabled,
   has_password: !!u.hashed_password?.startsWith("$2"),
+  patient_uhid: u.patient_uhid ?? null,
+  abha_number: u.abha_number ?? null,
+  abha_address: u.abha_address ?? null,
+  abha_kyc_verified: Boolean(u.abha_kyc_verified),
+  abha_address_text: u.abha_address_text ?? null,
+  abha_state: u.abha_state ?? null,
+  abha_district: u.abha_district ?? null,
+  abha_city: u.abha_city ?? null,
+  abha_pincode: u.abha_pincode ?? null,
+  abha_linked_at: iso(u.abha_linked_at),
+  abha_profile_json: u.abha_profile_json ?? null,
 });
 
 // ── POST /api/v1/auth/firebase: sign-in / sign-up ────────────────────────────
