@@ -46,6 +46,14 @@ export function SiteNav({ view, homeLinks, appLinks, onNavigate, onStart, accoun
                 className="rounded-full px-3 py-1.5 text-[13px] text-[#1d1d1f]/80 transition-colors hover:text-[#1d1d1f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
               >
                 My care
+              </button>,
+              <button
+                key="abha"
+                type="button"
+                onClick={() => onNavigate('abha')}
+                className="rounded-full px-3 py-1.5 text-[13px] font-medium text-[#0058b0] transition-colors hover:bg-[#f4f8fe] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+              >
+                ABHA Health ID
               </button>]
             : appLinks.map((link) => (
                 <button

@@ -1,7 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import { Loader2, LockKeyhole, RefreshCw } from 'lucide-react'
 import { useAuth } from '@/lib/auth/AuthProvider'
+import { EmailAuthForm } from './EmailAuthForm'
 import { GoogleSignInButton } from './GoogleSignInButton'
 import { PasskeyButton } from './PasskeyButton'
 
@@ -14,6 +16,7 @@ interface Props {
 /** Client-side gate for account pages. The API enforces the same rule on the server, this only chooses what to show. */
 export function AuthGuard({ what, children }: Readonly<Props>) {
   const { status, busy, error, signInWithGoogle, retry } = useAuth()
+  const [showEmail, setShowEmail] = useState(false)
 
   if (status === 'signed-in') return <>{children}</>
 
@@ -47,9 +50,20 @@ export function AuthGuard({ what, children }: Readonly<Props>) {
       </span>
       <h1 className="mt-5 text-2xl font-semibold tracking-tight text-[#1d1d1f]">Sign in to see {what}</h1>
       <p className="mt-2 text-sm leading-6 text-[#6e6e73]">Your consultations, reports and health records are private to you and saved to your account.</p>
-      <div className="mt-6 w-full max-w-xs">
+      <div className="mt-6 w-full max-w-xs space-y-2.5 text-left">
         <GoogleSignInButton onClick={signInWithGoogle} loading={busy} />
         <PasskeyButton />
+        {showEmail ? (
+          <div className="pt-2"><EmailAuthForm /></div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowEmail(true)}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[#d2d2d7] bg-white px-6 text-sm font-medium text-[#1d1d1f] transition hover:bg-[#f5f5f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+          >
+            Continue with email
+          </button>
+        )}
         {error && <p role="alert" className="mt-3 rounded-xl bg-[#fff2f0] px-3.5 py-2.5 text-[13px] leading-5 text-[#b3261e]">{error}</p>}
       </div>
     </div>

@@ -1,15 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { CreditCard, ShieldCheck, X } from 'lucide-react'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { GoogleSignInButton } from './GoogleSignInButton'
 import { EmailAuthForm } from './EmailAuthForm'
 import { PasskeyButton } from './PasskeyButton'
 import { deviceHasUsedPasskey } from '@/lib/passkeyHint'
 
-/** One screen for both sign-in and sign-up. Account is REQUIRED – there is no "skip" option. */
-export function SignInDialog({ onClose }: Readonly<{ onClose: () => void }>) {
+/** One screen for both sign-in and sign-up, with Escape/close dismissal so visitors can browse or open ABHA. */
+export function SignInDialog({ onClose, onOpenAbha }: Readonly<{ onClose: () => void; onOpenAbha?: () => void }>) {
   const { status, busy, error, signInWithGoogle, clearError } = useAuth()
   const [useEmail, setUseEmail] = useState(false)
   const [creating, setCreating] = useState(!deviceHasUsedPasskey()) // fresh device: start on Create account; dialog only renders in the browser
@@ -19,18 +19,35 @@ export function SignInDialog({ onClose }: Readonly<{ onClose: () => void }>) {
     if (status === 'signed-in') onClose()
   }, [status, onClose])
 
-  // Lock scroll while dialog is open; DO NOT add Escape or backdrop-click dismiss —
-  // creating an account is mandatory to use MediCare.
+  // Lock scroll while dialog is open; support Escape dismissal so visitors aren't trapped.
   useEffect(() => {
     clearError()
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
-  }, [clearError])
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [clearError, onClose])
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md sm:items-center sm:p-4">
+    <div
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md sm:items-center sm:p-4"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+    >
       <div role="dialog" aria-modal="true" aria-labelledby="signin-title" className="relative w-full max-w-md rounded-t-[28px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[#1d1d1f] shadow-2xl sm:rounded-[28px] sm:p-8">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close sign-in dialog"
+          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#6e6e73] transition hover:bg-[#f5f5f7] hover:text-[#1d1d1f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
         <div className="text-center">
           <span className="block text-[26px] font-semibold leading-none tracking-[-0.045em]">MediCare</span>
           <h2 id="signin-title" className="mt-5 text-[22px] font-semibold tracking-tight">{creating ? 'Create your account' : 'Welcome back'}</h2>
@@ -76,7 +93,24 @@ export function SignInDialog({ onClose }: Readonly<{ onClose: () => void }>) {
         <p className="mt-4 text-center text-[11px] leading-relaxed text-[#6e6e73]">
           By continuing you agree to the <a href="/terms" target="_blank" rel="noreferrer" className="text-[#0071e3] hover:underline">Terms</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="text-[#0071e3] hover:underline">Privacy Policy</a>.
         </p>
-        {/* "Continue without signing in" removed – an account is required. */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs">
+          {onOpenAbha && (
+            <button
+              type="button"
+              onClick={onOpenAbha}
+              className="inline-flex items-center gap-1.5 font-medium text-[#0058b0] hover:underline"
+            >
+              <CreditCard size={13} aria-hidden="true" /> Open ABHA Health ID
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="font-medium text-[#6e6e73] hover:text-[#1d1d1f]"
+          >
+            Browse first
+          </button>
+        </div>
       </div>
     </div>
   )

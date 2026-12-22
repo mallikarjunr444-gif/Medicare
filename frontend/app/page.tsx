@@ -98,16 +98,19 @@ const SIGN_IN_AFTER_INTRO_MS = 5000
 export default function Home() {
   const { profile, status } = useAuth()
   const [signInOpen, setSignInOpen] = useState(false)
-  // Show sign-in dialog automatically whenever the user is not signed in.
-  // The dialog itself does NOT allow dismissal without signing in.
-  const closeSignIn = useCallback(() => setSignInOpen(false), [])
-  // The hero intro plays first; the sign-in dialog opens after it, if still signed out.
+  const [signInDismissed, setSignInDismissed] = useState(false)
+  const closeSignIn = useCallback(() => {
+    setSignInOpen(false)
+    setSignInDismissed(true)
+  }, [])
+  // The hero intro plays first; the sign-in dialog opens once after it if still signed out and not dismissed.
   useEffect(() => {
     if (status === 'signed-in') { setSignInOpen(false); return }
+    if (signInDismissed) return
     if (status !== 'signed-out' && status !== 'error') return
     const id = window.setTimeout(() => setSignInOpen(true), SIGN_IN_AFTER_INTRO_MS)
     return () => window.clearTimeout(id)
-  }, [status])
+  }, [status, signInDismissed])
   const [selectedDoctor, setSelectedDoctor] = useState<DoctorId>('dr_arjun')
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null)
   const [resumeSessionId, setResumeSessionId] = useState<string | null>(null)
@@ -270,7 +273,15 @@ export default function Home() {
         </>
       )}
 
-      {signInOpen && <SignInDialog onClose={closeSignIn} />}
+      {signInOpen && (
+        <SignInDialog
+          onClose={closeSignIn}
+          onOpenAbha={() => {
+            closeSignIn()
+            navigate('abha')
+          }}
+        />
+      )}
       <PasskeyPrompt />
 
       {appointmentDialogOpen && (
