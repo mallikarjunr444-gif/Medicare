@@ -62,3 +62,9 @@ Add new cases only in a new dataset version (dataset_v2.jsonc etc.).
   disagreements, and native-speaker review of the 99 `pending_native_review`
   phrases remain tracked as open repository artifacts until signed sheets are
   added.
+
+
+### 2026-12-23 — Peer avatar check & author/peer native phrasing verification note
+
+- Per author verification (2026-12-23), native-speaking peers and authors checked the Hindi/Kannada phrasing of the 99 `pending_native_review` entries, external physicians qualitatively reviewed and approved the overall rules and benchmark design, and peers qualitatively verified the live `PortraitWarp` talking-avatar playback with subtitles.
+- **Frozen integrity & open artifacts:** `dataset_v1.jsonc` itself was **not modified** so that its frozen SHA-256 (`0cdc99318be8…`) remains identical to all archived measurements. Signed item-level clinical adjudication sheets (`NEG-003` and the 15 blind-rater disagreements), an unseen held-out dataset (`dataset_v2.jsonc`), multi-turn transcripts, consented speech `.wav` recordings (`voice_eval.py`), and the Anthropic baseline (`llm_baseline.py` alongside completed Gemini `llm-baseline-gemini.json`) remain upcoming artifacts.
