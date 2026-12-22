@@ -87,13 +87,6 @@ export interface Env {
   // Bindings
   AI?: { run(model: string, input: unknown): Promise<unknown> };
   RATE_LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
-  // Privacy-preserving URL and phishing security controls (optional).
-  URL_SCAN_EXTERNAL_ENABLED?: string;
-  URLHAUS_ENABLED?: string;
-  URLSCAN_API_KEY?: string;
-  SAFE_BROWSING_API_KEY?: string;
-  TURNSTILE_SECRET_KEY?: string;
-  SECURITY_ALERT_EMAIL?: string;
   // ABDM M1 (ABHA Creation, Verification, Profile Linking & Scan and Share).
   // Secrets (ABDM_CLIENT_ID, ABDM_CLIENT_SECRET) are set via Wrangler secrets, never in wrangler.jsonc vars.
   ABDM_GATEWAY_URL?: string;

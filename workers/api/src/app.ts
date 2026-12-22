@@ -23,6 +23,7 @@ import { psychology } from "./routes/psychology";
 import { selfCheck } from "./routes/selfCheck";
 import { psychClinical, psychObserver } from "./routes/psychClinical";
 import { urlSecurity } from "./routes/urlSecurity";
+import { abdmM1, hipPatientShare } from "./routes/abdmM1";
 
 const HEALTH_TIMEOUT_MS = 3000;
 
@@ -133,6 +134,8 @@ export function createApp(makeQuery: (env: Env) => Query, opts: AppOptions = {})
   app.route("/api/v1/psych", psychClinical);
   app.route("/api/v1/psych-observer", psychObserver);
   app.route("/api/v1/security", urlSecurity);
+  app.route("/api/v1/abdm/m1", abdmM1);
+  app.route("/api/v3/hip/patient/share", hipPatientShare);
 
   app.notFound((c) => c.json({ detail: "Not Found" }, 404));
 
