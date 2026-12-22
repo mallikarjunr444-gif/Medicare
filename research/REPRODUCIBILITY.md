@@ -66,7 +66,7 @@ Offline parser check (no API key required): `python3 research/benchmark/emergenc
 
 ## 4. Second-rater agreement, held-out freeze, and multi-turn harness
 
-- **Blind second-rater $\kappa$**: `research/benchmark/emergency_detection/blind_labelling_v1_sheet.csv` exports all 145 texts without ground-truth labels (`label_b` blank). Once filled by a second rater blind to `dataset_v1.jsonc` labels, compute per-surface and overall Cohen's $\kappa$:
+- **Blind second-rater $\kappa$ (non-clinician)**: `research/benchmark/emergency_detection/blind_labelling_v1_sheet.csv` holds the 145 blind labels (`92` emergency / `53` non-emergency) archived with output at `research/results/emergency/second-rater-kappa-v1.txt` (Cohen's $\kappa = 0.763$ overall, raw agreement `89.7%`, `130/145`; `15` passive/indirect self-harm disagreements awaiting clinician adjudication):
   ```bash
   python3 research/benchmark/emergency_detection/heldout_tools.py kappa-v1 \
     research/benchmark/emergency_detection/blind_labelling_v1_sheet.csv
@@ -90,7 +90,7 @@ Voice output routing (20 author-written cases in `research/voice_eval/lang_cases
 
 - Executed Anthropic LLM-baseline output (`llm-baseline.json`).
 - Held-out messages written independently of the rules (`dataset_v2.jsonc`).
-- Filled second-rater labels / clinician review of `dataset_v1.jsonc` or of the `NEG-003` design asymmetry.
+- Native-speaker review of the 99 `pending_native_review` items and clinician review/adjudication of `dataset_v1.jsonc` (15 passive/indirect self-harm second-rater disagreements and the `NEG-003` design asymmetry).
 - Consented speech recordings and ASR transcripts (`research/benchmark/speech/data/internal/`).
 - Written & labelled multi-turn consultation dialogues.
 - Empirical runs of comparator systems (MATRI, TRACE, CARE-Bench, CareCall-Bench, Babylon Check).

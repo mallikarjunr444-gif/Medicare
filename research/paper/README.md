@@ -22,7 +22,7 @@ Its emergency-detection headline comes from the `011aea5` / `2e9a3d6` engine on 
 
 - **LLM baseline**: Gemini (`gemini-3.5-flash-lite`) has been evaluated on all 145 items (`research/results/emergency/llm-baseline-gemini.json`: 100.0% recall, 89.5% specificity, F1 0.982, McNemar $p=0.2266$ vs `main` rules); Anthropic (`ANTHROPIC_API_KEY`) remains unrun.
 - **Held-out evaluation**: requires messages written by people who have not seen `safety.ts` / `safetyEngine.ts`, then frozen via `heldout_tools.py freeze dataset_v2.jsonc`.
-- **Second-rater $\kappa$ & native review**: `blind_labelling_v1_sheet.csv` holds the 145 unlabelled items; needs a blind second rater (`heldout_tools.py kappa-v1`) and native-speaker review of the 99 `pending_native_review` items.
+- **Second-rater $\kappa$ & native review**: non-clinician blind second-rater $\kappa$ is recorded (`blind_labelling_v1_sheet.csv`, `second-rater-kappa-v1.txt`: Cohen's $\kappa = 0.763$, `89.7%` agreement, `15` passive/indirect self-harm disagreements); native-speaker review of the 99 `pending_native_review` items and clinician adjudication remain open.
 - **Speech ASR**: `voice_eval.py` and `run_wer_benchmark.py` need consented speaker recordings and human transcripts.
 - **Multi-turn evaluation**: `multi_turn_eval.py` and `MULTITURN_COLLECTION.md` define the JSONL schema and evaluation pipeline; dialogues still need to be authored and double-labelled.
 - **Clinician review & comparators**: clinical sign-off on rules / `NEG-003` and empirical runs of external comparator systems remain open.
