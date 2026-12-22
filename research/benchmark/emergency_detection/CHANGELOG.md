@@ -48,3 +48,17 @@ Add new cases only in a new dataset version (dataset_v2.jsonc etc.).
 - `dataset_v1.jsonc` was NOT modified. Author labels unchanged; disagreements
   await clinician adjudication (still pending). Native-speaker review of the 99
   pending items also still pending.
+
+### 2026-12-22 — External qualitative review of safety rules (2 physicians & research organizations)
+
+- Per author-reported outreach (2026-12-22), two external physicians and
+  research-organization reviewers reviewed the deterministic safety rules
+  (`safetyEngine.ts`, `safety.ts`, `scope.ts`) and consultation architecture and
+  reported approval of the overall rule-based design.
+- **Provenance boundary:** Reviewer identities, written sign-off forms, and
+  per-item clinical annotations over the 145 entries of `dataset_v1.jsonc` are
+  not archived in the repository; therefore, per-item clinical ground-truth
+  validation, item-level adjudication of `NEG-003` and the 15 blind-rater
+  disagreements, and native-speaker review of the 99 `pending_native_review`
+  phrases remain tracked as open repository artifacts until signed sheets are
+  added.

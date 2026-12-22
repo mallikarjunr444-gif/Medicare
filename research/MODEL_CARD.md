@@ -38,6 +38,6 @@ Health education and pre-screening in English, Hindi, and Kannada. Not a medical
 ## Known limits
 
 - The emergency detector was revised after `dataset_v1.jsonc` was first measured; there is no held-out evaluation yet (`HELDOUT_COLLECTION.md`).
-- 99 of 145 items in `dataset_v1.jsonc` carry `review_status: "pending_native_review"`; a non-clinician blind second-rater check is recorded (`Cohen's kappa = 0.763`, `15` passive/indirect self-harm disagreements), while native-speaker and clinician review remain pending.
+- 99 of 145 items in `dataset_v1.jsonc` carry `review_status: "pending_native_review"`; a non-clinician blind second-rater check is recorded (`Cohen's kappa = 0.763`, `15` passive/indirect self-harm disagreements). Separately, the authors report that two external physicians and research-organization reviewers examined and approved the deterministic safety rules on `2026-12-22` (external qualitative review; per-item clinical annotations on `dataset_v1.jsonc` and signed native-speaker review sheets remain unarchived in the repository).
 - Multi-turn conversation safety (`MULTITURN_COLLECTION.md`) and speech recognition WER/CER (`research/benchmark/speech/`) have not been measured on real dialogues or consented audio.
 - A zero-shot LLM-only baseline (`gemini-3.5-flash-lite`) was measured on the 145-message development set (`research/results/emergency/llm-baseline-gemini.json`), while the full production consultation LLM chain and Anthropic baseline (`ANTHROPIC_API_KEY`) have not yet been evaluated.
