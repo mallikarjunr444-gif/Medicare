@@ -130,7 +130,8 @@
 9. [Accounts and security](#accounts-and-security)
 10. [Safety design](#safety-design)
 11. [Safety benchmark](#safety-benchmark)
-12. [Psychology module](#psychology-module-for-human-psychologists)
+12. [ABDM Milestone 1 (ABHA & Scan and Share)](#abdm-milestone-1-abha--scan-and-share)
+13. [Psychology module](#psychology-module-for-human-psychologists)
 13. [Data model](#data-model)
 14. [Tech stack](#tech-stack)
 15. [CI/CD and deployment](#cicd-and-deployment)
@@ -501,6 +502,27 @@ The improvement helper never edits safety rules. Every proposed change needs cli
 
 ---
 
+## ABDM Milestone 1 (ABHA & Scan and Share)
+
+![ABDM](https://img.shields.io/badge/ABDM-M1%20Implemented-0058B0?style=flat-square&logo=govuk&logoColor=white)
+![Entity](https://img.shields.io/badge/HIE--CM-Private%20Entity-0F766E?style=flat-square)
+
+MediCare implements **ABDM Milestone 1 (ABHA Creation and Verification)** for a private `HIE-CM` HealthTech integration, tracked in [`INTEGRATION-PLAN.md`](INTEGRATION-PLAN.md).
+
+- **Implemented M1 flows:**
+  - **Create ABHA via Aadhaar OTP** (`CRT_ABHA_101`–`116`): Verbatim NHA v1.4 Terms & Conditions and private-entity declarations (`government` omitted), strict 12-digit Aadhaar check, 6-digit OTP + 60 s / max-2 resend counter preserving `txnId`, `isNew: false` existing-account continuation, communication mobile match/verification, ABHA address suggestions + live rule validator, official PNG card download / QR view, and returning-patient matching.
+  - **Verify / Log in & Find Forgotten ABHA** (`VRFY_ABHA_101`/`201`/`102`/`202`/`301`–`308`/`401`–`405`): Aadhaar OTP login (with `ABDM-1114` carry-over directly into creation without re-typing Aadhaar), ABHA Number (`XX-XXXX-XXXX-XXXX`) via Aadhaar/Mobile OTP, ABHA Address search & dynamic auth methods via `/phr/web/login/abha/*`, free mobile account discovery before sending OTP, and short-lived `T-token` `/profile/login/verify/user` exchange.
+  - **1:1 ABHA Linkage & Registration Confirmation** (`TAGGING_UNIQUEPATIENTID_UNIQUEABHANUMBER`): Unique database constraint (`users_abha_number_uq`), side-by-side duplicate/returning comparison, read-only verified identity fields (`name`, `dob`, `gender`), editable facility corrections (`address`, `email`, `phone`, `state`, `district`, `city`, `pincode`), optional mobile update (`PROF_ABHA_601`), local ABHA QR reader (`VRFY_ABHA_501`), and `"Not now — continue without ABHA"` skip path.
+  - **Scan & Share at Counter** (`SHARE_PATIENT_PROFILE_701`/`702`): On-device counter QR code (`phrsbx.abdm.gov.in/share-profile?hip-id=...&counter-id=...`), inbound gateway webhook (`POST /api/v3/hip/patient/share`), automatic walk-in registration, returning-patient / alternate-address / same-counter active-queue deduplication, and gateway `on-share` acknowledgement.
+- **Security model:** Gateway credentials, certificate fetching (`/abha/api/v3/profile/public/certificate`), dynamic Web Crypto RSA-OAEP encryption, and user ABDM tokens (`X-token`, `T-token`, `R-token`) never enter the browser bundle; transient tokens are AES-256-GCM sealed server-side.
+- **Before testing live against ABDM Sandbox:**
+  1. Run [`db-migrate.yml`](.github/workflows/db-migrate.yml) to apply [`015_abdm_m1.sql`](workers/api/migrations/015_abdm_m1.sql) to Neon Postgres.
+  2. Deploy the Worker and website ([`ci.yml`](.github/workflows/ci.yml) / [`deploy-worker.yml`](.github/workflows/deploy-worker.yml) / [`deploy-firebase-hosting.yml`](.github/workflows/deploy-firebase-hosting.yml)).
+  3. Set Worker secrets (`ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, plus `ABDM_HIP_ID` and optional `ABDM_BENEFIT_NAME`) via `wrangler secret put`.
+  4. Point your ABDM Sandbox Bridge callback URL to `https://<your-worker-origin>/api/v3/hip/patient/share` for Scan & Share tests.
+
+---
+
 ## Psychology module (for human psychologists)
 
 ![Psychology](https://img.shields.io/badge/human-supervised-7259A5?style=flat-square&logo=theconversation&logoColor=white)
@@ -513,7 +535,7 @@ A psychologist role (set by `PSYCHOLOGIST_EMAILS` or `users.is_psychologist`) un
 ## Data model
 
 ![Postgres](https://img.shields.io/badge/Postgres-Neon-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![Schema](https://img.shields.io/badge/schema-migrations%20001--005-6BA81E?style=flat-square&logo=databricks&logoColor=white)
+![Schema](https://img.shields.io/badge/schema-migrations%20001--015-6BA81E?style=flat-square&logo=databricks&logoColor=white)
 
 Core account, consultation and screening tables sit beside the psychology module. Access control is enforced in the Worker routes (the app uses Neon over HTTP, not row-level security).
 
@@ -547,7 +569,7 @@ erDiagram
   psych_consultations ||--o{ psych_observer_invites : invites
 ```
 
-Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_task_runs`, `psych_audit_log`, `login_attempts`, `knowledge_chunks`. Migrations live in [`workers/api/migrations/`](workers/api/migrations) (`001` to `005`).
+Other tables: `psych_consents`, `psych_forms`, `psych_external_results`, `psych_task_runs`, `psych_audit_log`, `login_attempts`, `knowledge_chunks`, `abdm_share_events`, `abdm_m1_transactions`. Migrations live in [`workers/api/migrations/`](workers/api/migrations) (`001` to `007`, `014`, `015`).
 
 ---
 
@@ -612,20 +634,24 @@ flowchart LR
 
 ```text
 frontend/                 Next.js website (app/, components/, lib/, store/)
+  components/abdm/          ABHA M1 workspace, OTP flow, confirmation & Scan & Share counter
   components/doctor/        Video call, speech, camera gate, self-check, summary modal
   components/psychology/    Psychologist workspace, tasks, observer
   components/profile/       Profile, history, security settings
+  lib/abdmApi.ts  qr.ts     ABDM M1 API client and offline QR SVG encoder
   lib/vision/               MediaPipe presence check
   lib/psychReport.ts        Psychologist-style report builder
 workers/api/              Cloudflare Worker API
   src/ws.ts                 WebSocket consultation loop and provider chain
+  src/abdmClient.ts  abdmM1Service.ts  ABDM gateway session, dynamic RSA-OAEP crypto, Scan & Share
   src/interviewEngine.ts    questionBank.ts  therapist.ts   Dr. Ananya's interview
   src/safety.ts  scope.ts   Emergency triage and topic boundary
   src/tts.ts                Voice fallback chain
   src/psychScoring.ts       Questionnaire scoring (code, not AI)
-  src/routes/               REST routes (users, account, mfa, profile, selfCheck, psych...)
-  migrations/               001 to 005 SQL
+  src/routes/               REST routes (abdmM1, users, account, mfa, profile, selfCheck, psych...)
+  migrations/               001 to 015 SQL
   test/                     Vitest suites
+INTEGRATION-PLAN.md       ABDM M1 codebase inventory and functionality tracker
 docs/                     Architecture, voice and vision, psychology, security, licences
 documentation/            Earlier reports and dataset audits
 scripts/                  Knowledge loader and helper scripts
@@ -716,6 +742,9 @@ Requires Node 20+. Next.js 16 differs from older releases: read [`frontend/AGENT
 | `PSYCHOLOGIST_EMAILS` | var | Emails granted the psychologist role |
 | `AI_USER_HOURLY_CAP`, `AI_DAILY_CAP` | var | Per-user and global AI usage caps |
 | `MFA_ENC_KEY` | secret | Optional dedicated key for encrypting two-step secrets |
+| `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET` | secret | ABDM Sandbox/Production HIE-CM client credentials (Worker only) |
+| `ABDM_GATEWAY_URL`, `ABDM_ABHA_URL`, `ABDM_PHR_WEB_URL`, `ABDM_CM_ID` | var | ABDM endpoints and consent manager ID (`sbx` default in sandbox) |
+| `ABDM_HIP_ID`, `ABDM_BENEFIT_NAME`, `ABDM_ENTITY_TYPE` | var / secret | HFR facility ID (Scan & Share QR), benefit header, entity type (`private`) |
 
 Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker secrets with `npx wrangler secret put <NAME>`.
 
@@ -759,6 +788,7 @@ Never put a secret in `wrangler.jsonc` or a `NEXT_PUBLIC_*` variable. Set Worker
 | Security | [`docs/security/`](docs/security/) |
 | Testing | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
 | Deployment | [`DEPLOY_WORLDWIDE.md`](DEPLOY_WORLDWIDE.md), [`SETUP_GUIDE.md`](SETUP_GUIDE.md) |
+| ABDM M1 Integration | [`INTEGRATION-PLAN.md`](INTEGRATION-PLAN.md), [`015_abdm_m1.sql`](workers/api/migrations/015_abdm_m1.sql) |
 
 ---
 
@@ -895,7 +925,8 @@ flowchart LR
 - **Benchmark independence:** local benchmark scores are regression numbers on tuned data, not independent accuracy.
 - **Known misses in the independent benchmark:** four emergencies are missed, mostly romanized Kannada phrasing and indirect self-harm. Five non-emergencies are escalated. These are documented, not fixed, because the dataset must stay frozen until review is complete.
 - **Retrieval and voice are not measured end to end:** no relevance-labelled corpus or recorded audio exists in the repo yet.
-- **Roadmap:** broaden independent clinical review, improve regional language and voice coverage, expand psychology test support, and strengthen deployment verification.
+- **ABDM M1 sandbox exit pending:** ABHA creation/verification and Scan & Share routes are tested offline with Deno mock suites ([`abdmM1.test.ts`](workers/api/test/abdmM1.test.ts) added for Vitest/CI), but have not yet been executed against live NHA sandbox endpoints (awaiting `ABDM_CLIENT_ID`/`ABDM_CLIENT_SECRET`/`ABDM_HIP_ID`, Neon migration `015_abdm_m1.sql`, Bridge callback routing, and human OTP functional testing). ABDM M2 (HIP) and M3 (HIU) are not yet implemented.
+- **Roadmap:** broaden independent clinical review, complete ABDM M1 sandbox exit before M2/M3, improve regional language and voice coverage, expand psychology test support, and strengthen deployment verification.
 
 ---
 
