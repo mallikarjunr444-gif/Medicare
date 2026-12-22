@@ -253,7 +253,7 @@ function spkiBytesFromPublicKey(rawKey: string): ArrayBuffer {
  * Translates ABDM's published `encryptionAlgorithm` to Web Crypto RSA-OAEP parameters.
  * Per foundations.md: never fall back silently to an unrecognised default.
  */
-export function resolveWebCryptoRsaAlgorithm(encryptionAlgorithm: string): RsaHashedImportParams {
+export function resolveWebCryptoRsaAlgorithm(encryptionAlgorithm: string): { name: "RSA-OAEP"; hash: "SHA-1" | "SHA-256" } {
   const normalized = encryptionAlgorithm.trim().toUpperCase();
   if (normalized === "RSA/ECB/OAEPWITHSHA-1ANDMGF1PADDING") {
     return { name: "RSA-OAEP", hash: "SHA-1" };

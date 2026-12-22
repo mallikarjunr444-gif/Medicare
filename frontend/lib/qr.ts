@@ -88,7 +88,7 @@ function encodeBits(bytes: Uint8Array, spec: QrSpec): Uint8Array {
   }
   push(0b0100, 4) // Byte mode
   push(bytes.length, spec.ver <= 9 ? 8 : 16)
-  for (const b of bytes) push(b, 8)
+  for (let i = 0; i < bytes.length; i++) push(bytes[i], 8)
   const capBits = spec.totalData * 8
   for (let i = 0; i < 4 && bits.length < capBits; i++) bits.push(0)
   while (bits.length % 8 !== 0) bits.push(0)
