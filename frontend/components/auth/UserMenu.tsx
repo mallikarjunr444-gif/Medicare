@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, History, LayoutDashboard, LogOut, UserRound } from 'lucide-react'
+import { ChevronDown, History, IdCard, LayoutDashboard, LogOut, UserRound } from 'lucide-react'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { UserAvatar } from './UserAvatar'
 
 interface Props {
   onSignIn: () => void
-  onNavigate: (view: 'patient' | 'profile' | 'history') => void
+  onNavigate: (view: 'patient' | 'profile' | 'history' | 'abha') => void
 }
 
 /** Navbar account control: "Sign in" when signed out, avatar + dropdown when signed in. */
@@ -40,7 +40,7 @@ export function UserMenu({ onSignIn, onNavigate }: Readonly<Props>) {
     )
   }
 
-  const go = (v: 'patient' | 'profile' | 'history') => {
+  const go = (v: 'patient' | 'profile' | 'history' | 'abha') => {
     setOpen(false)
     onNavigate(v)
   }
@@ -70,6 +70,7 @@ export function UserMenu({ onSignIn, onNavigate }: Readonly<Props>) {
           </div>
           <div className="my-1 h-px bg-[#f0f0f3]" />
           <button role="menuitem" type="button" className={item} onClick={() => go('profile')}><UserRound size={16} className="text-[#6e6e73]" aria-hidden="true" />My profile</button>
+          <button role="menuitem" type="button" className={item} onClick={() => go('abha')}><IdCard size={16} className="text-[#6e6e73]" aria-hidden="true" />ABHA Health ID</button>
           <button role="menuitem" type="button" className={item} onClick={() => go('patient')}><LayoutDashboard size={16} className="text-[#6e6e73]" aria-hidden="true" />My care</button>
           <button role="menuitem" type="button" className={item} onClick={() => go('history')}><History size={16} className="text-[#6e6e73]" aria-hidden="true" />Consultation history</button>
           <div className="my-1 h-px bg-[#f0f0f3]" />

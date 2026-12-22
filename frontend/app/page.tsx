@@ -7,6 +7,7 @@ import {
   Brain,
   HeartPulse,
   History,
+  IdCard,
   MoreHorizontal,
   NotebookPen,
   Settings,
@@ -50,6 +51,7 @@ const AdminKnowledgeDashboard = dynamic(
 )
 
 const ProfilePage = dynamic(() => import('@/components/profile/ProfilePage').then((m) => m.ProfilePage), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
+const AbhaWorkspace = dynamic(() => import('@/components/abdm/AbhaWorkspace').then((m) => m.AbhaWorkspace), { ssr: false, loading: () => <PanelLoader label="Loading ABHA workspace" /> })
 const PatientDashboard = dynamic(() => import('@/components/patient/PatientDashboard').then((m) => m.PatientDashboard), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const PsychologyConsultation = dynamic(() => import('@/components/psychology/PsychologyConsultation').then((m) => m.PsychologyConsultation), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const ObserverPage = dynamic(() => import('@/components/psychology/ObserverPage').then((m) => m.ObserverPage), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
@@ -68,7 +70,7 @@ function PanelLoader({ label }: Readonly<{ label: string }>) {
   )
 }
 
-type View = 'home' | 'profile' | 'patient' | 'consultation' | 'psychology' | 'wellness' | 'mentalwellness' | 'chat' | 'notes' | 'appointments' | 'history' | 'settings' | 'admin'
+type View = 'home' | 'profile' | 'abha' | 'patient' | 'consultation' | 'psychology' | 'wellness' | 'mentalwellness' | 'chat' | 'notes' | 'appointments' | 'history' | 'settings' | 'admin'
 
 const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
   { id: 'home', icon: HeartPulse, label: 'Home' },
@@ -76,6 +78,7 @@ const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
   { id: 'psychology', icon: Brain, label: 'Psychology' },
   { id: 'wellness', icon: HeartPulse, label: 'Wellness' },
   { id: 'mentalwellness', icon: Sparkles, label: 'Mental Hub' },
+  { id: 'abha', icon: IdCard, label: 'ABHA' },
   { id: 'notes', icon: NotebookPen, label: 'Notes' },
   { id: 'appointments', icon: CalendarDays, label: 'Appointments' },
   { id: 'history', icon: History, label: 'History' },
@@ -85,7 +88,7 @@ const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
 ]
 
 const mobileMoreItems: typeof navItems = [
-  ...navItems.filter(({ id }) => ['home', 'mentalwellness', 'notes', 'appointments', 'settings', 'admin'].includes(id)),
+  ...navItems.filter(({ id }) => ['home', 'abha', 'mentalwellness', 'notes', 'appointments', 'settings', 'admin'].includes(id)),
   { id: 'profile', icon: UserRound, label: 'Profile' },
 ]
 
@@ -185,7 +188,16 @@ export default function Home() {
 
         {view === 'profile' && (
           <AuthGuard what="your profile">
-            <ProfilePage />
+            <ProfilePage onOpenAbha={() => navigate('abha')} />
+          </AuthGuard>
+        )}
+
+        {view === 'abha' && (
+          <AuthGuard what="ABHA verification and creation">
+            <AbhaWorkspace
+              onDoneWithoutAbha={() => navigate('patient')}
+              onProfileLinked={() => navigate('patient')}
+            />
           </AuthGuard>
         )}
 

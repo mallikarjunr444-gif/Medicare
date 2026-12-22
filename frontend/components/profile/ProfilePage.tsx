@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarClock, Check, Loader2, LogOut, Mail, ShieldCheck } from 'lucide-react'
+import { CalendarClock, Check, IdCard, Loader2, LogOut, Mail, ShieldCheck } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { UserAvatar } from '@/components/auth/UserAvatar'
 import { useAuth } from '@/lib/auth/AuthProvider'
@@ -27,7 +27,7 @@ function fieldErrors(e: unknown): Record<string, string> {
   return out
 }
 
-export function ProfilePage() {
+export function ProfilePage({ onOpenAbha }: Readonly<{ onOpenAbha?: () => void }> = {}) {
   const { profile, updateProfile, signOut } = useAuth()
   const initial = useMemo(() => ({
     full_name: profile?.full_name ?? '', phone: profile?.phone ?? '', date_of_birth: profile?.date_of_birth ?? '', gender: profile?.gender ?? '',
@@ -129,6 +129,28 @@ export function ProfilePage() {
           <div className="flex items-center justify-between gap-4 py-3"><dt className="flex items-center gap-2 text-[#6e6e73]"><CalendarClock size={15} aria-hidden="true" />Member since</dt><dd className="font-medium text-[#1d1d1f]">{fmt(profile.created_at)}</dd></div>
           <div className="flex items-center justify-between gap-4 py-3"><dt className="flex items-center gap-2 text-[#6e6e73]"><CalendarClock size={15} aria-hidden="true" />Last sign-in</dt><dd className="font-medium text-[#1d1d1f]">{fmt(profile.last_login_at)}</dd></div>
           <div className="flex items-center justify-between gap-4 py-3"><dt className="text-[#6e6e73]">Account ID</dt><dd className="font-mono text-xs text-[#1d1d1f]">…{(profile.firebase_uid ?? profile.id).slice(-8)}</dd></div>
+          <div className="flex items-center justify-between gap-4 py-3">
+            <dt className="flex items-center gap-2 text-[#6e6e73]"><IdCard size={15} aria-hidden="true" />ABHA Health ID</dt>
+            <dd className="text-right font-mono text-xs text-[#1d1d1f]">
+              {profile.abha_number ? (
+                <span>
+                  {profile.abha_number}
+                  {profile.abha_address ? <span className="ml-2 text-[#0058b0]">({profile.abha_address})</span> : null}
+                </span>
+              ) : (
+                <span className="font-sans text-[#6e6e73]">Not linked</span>
+              )}
+              {onOpenAbha && (
+                <button
+                  type="button"
+                  onClick={onOpenAbha}
+                  className="ml-3 font-sans text-xs font-semibold text-[#0058b0] hover:underline"
+                >
+                  {profile.abha_number ? 'Manage' : 'Verify / Create'}
+                </button>
+              )}
+            </dd>
+          </div>
         </dl>
         <button type="button" disabled={signingOut} onClick={async () => { setSigningOut(true); await signOut(); setSigningOut(false) }} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d2d2d7] px-6 text-sm font-medium text-[#b3261e] transition hover:bg-[#fff8f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b3261e]/20 disabled:opacity-60">
           {signingOut ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <LogOut size={15} aria-hidden="true" />}Sign out

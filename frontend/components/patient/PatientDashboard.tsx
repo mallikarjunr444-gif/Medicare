@@ -5,13 +5,14 @@ import {
   History,
   CalendarDays,
   FileText,
+  IdCard,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react'
 import { UserAvatar } from '@/components/auth/UserAvatar'
 import { ConsultationHistory } from '@/components/profile/ConsultationHistory'
 
-type PatientDestination = 'consultation' | 'history' | 'notes' | 'appointments' | 'profile'
+type PatientDestination = 'consultation' | 'abha' | 'history' | 'notes' | 'appointments' | 'profile'
 
 interface PatientDashboardProps {
   displayName: string
@@ -28,6 +29,13 @@ const careActions: {
   description: string
   action: string
 }[] = [
+  {
+    destination: 'abha',
+    icon: IdCard,
+    title: 'ABHA Health ID (ABDM)',
+    description: 'Verify, create, find, or scan your Ayushman Bharat Health Account before starting care.',
+    action: 'Verify or create ABHA',
+  },
   {
     destination: 'consultation',
     icon: Stethoscope,
