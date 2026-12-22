@@ -66,7 +66,8 @@ export function abdmConfig(env: Env) {
   const abhaUrl = (env.ABDM_ABHA_URL || DEFAULT_ABHA_URL).replace(/\/+$/, "");
   const phrWebUrl = (env.ABDM_PHR_WEB_URL || DEFAULT_PHR_WEB_URL).replace(/\/+$/, "");
   const cmId = (env.ABDM_CM_ID || DEFAULT_CM_ID).trim();
-  const entityType = (env.ABDM_ENTITY_TYPE || "private").trim().toLowerCase() === "government" ? "government" : "private";
+  const entityType: "private" | "government" =
+    (env.ABDM_ENTITY_TYPE || "private").trim().toLowerCase() === "government" ? "government" : "private";
   const hipId = (env.ABDM_HIP_ID || "").trim();
   const benefitName = (env.ABDM_BENEFIT_NAME || "").trim();
   const clientId = (env.ABDM_CLIENT_ID || "").trim();

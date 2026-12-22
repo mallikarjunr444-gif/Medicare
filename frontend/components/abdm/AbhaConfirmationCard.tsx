@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Check, Download, IdCard, Loader2, QrCode, Smartphone, X } from 'lucide-react'
+import { AlertTriangle, Check, CreditCard, Download, Loader2, QrCode, Smartphone, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import {
   abdmApi,
@@ -236,7 +236,7 @@ export function AbhaConfirmationCard({
               />
             ) : (
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f5f5f7] text-[#0058b0]">
-                <IdCard size={28} aria-hidden="true" />
+                <CreditCard size={28} aria-hidden="true" />
               </div>
             )}
             <div>
@@ -272,7 +272,7 @@ export function AbhaConfirmationCard({
                 onClick={() => loadCard(false)}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d2d2d7] px-3.5 text-xs font-medium text-[#1d1d1f] hover:bg-[#f5f5f7]"
               >
-                {cardLoading ? <Loader2 size={13} className="animate-spin" /> : <IdCard size={13} />}
+                {cardLoading ? <Loader2 size={13} className="animate-spin" /> : <CreditCard size={13} />}
                 View ABHA Card
               </button>
               <button

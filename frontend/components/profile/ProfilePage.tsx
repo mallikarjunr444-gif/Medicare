@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarClock, Check, IdCard, Loader2, LogOut, Mail, ShieldCheck } from 'lucide-react'
+import { CalendarClock, Check, CreditCard, Loader2, LogOut, Mail, ShieldCheck } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { UserAvatar } from '@/components/auth/UserAvatar'
 import { useAuth } from '@/lib/auth/AuthProvider'
@@ -130,7 +130,7 @@ export function ProfilePage({ onOpenAbha }: Readonly<{ onOpenAbha?: () => void }
           <div className="flex items-center justify-between gap-4 py-3"><dt className="flex items-center gap-2 text-[#6e6e73]"><CalendarClock size={15} aria-hidden="true" />Last sign-in</dt><dd className="font-medium text-[#1d1d1f]">{fmt(profile.last_login_at)}</dd></div>
           <div className="flex items-center justify-between gap-4 py-3"><dt className="text-[#6e6e73]">Account ID</dt><dd className="font-mono text-xs text-[#1d1d1f]">…{(profile.firebase_uid ?? profile.id).slice(-8)}</dd></div>
           <div className="flex items-center justify-between gap-4 py-3">
-            <dt className="flex items-center gap-2 text-[#6e6e73]"><IdCard size={15} aria-hidden="true" />ABHA Health ID</dt>
+            <dt className="flex items-center gap-2 text-[#6e6e73]"><CreditCard size={15} aria-hidden="true" />ABHA Health ID</dt>
             <dd className="text-right font-mono text-xs text-[#1d1d1f]">
               {profile.abha_number ? (
                 <span>

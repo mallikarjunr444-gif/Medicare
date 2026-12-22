@@ -6,9 +6,9 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  CreditCard,
   Eye,
   EyeOff,
-  IdCard,
   Loader2,
   QrCode,
   RotateCcw,
@@ -1424,7 +1424,7 @@ export function AbhaWorkspace({ onDoneWithoutAbha, onProfileLinked }: Readonly<A
                 Scan or paste the JSON payload embedded inside a patient’s ABHA QR code to pre-fill MediCare’s registration confirmation form without typing.
               </p>
             </div>
-            <IdCard size={20} className="shrink-0 text-[#0058b0]" aria-hidden="true" />
+            <CreditCard size={20} className="shrink-0 text-[#0058b0]" aria-hidden="true" />
           </div>
           <textarea
             rows={5}

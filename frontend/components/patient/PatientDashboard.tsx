@@ -5,7 +5,7 @@ import {
   History,
   CalendarDays,
   FileText,
-  IdCard,
+  CreditCard,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react'
@@ -31,7 +31,7 @@ const careActions: {
 }[] = [
   {
     destination: 'abha',
-    icon: IdCard,
+    icon: CreditCard,
     title: 'ABHA Health ID (ABDM)',
     description: 'Verify, create, find, or scan your Ayushman Bharat Health Account before starting care.',
     action: 'Verify or create ABHA',

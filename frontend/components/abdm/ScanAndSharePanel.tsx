@@ -160,7 +160,7 @@ export function ScanAndSharePanel() {
           </div>
         ) : (
           <div className="space-y-3">
-            {events.map((ev) => (
+            {events.map((ev: ShareQueueEvent) => (
               <div key={ev.id} className="rounded-xl border border-[#d2d2d7] p-4 space-y-2.5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -179,7 +179,7 @@ export function ScanAndSharePanel() {
                       {ev.patient_name || 'Patient'} · <span className="font-mono text-xs text-[#0058b0]">{ev.abha_address}</span>
                     </p>
                     <p className="text-xs text-[#6e6e73]">
-                      {STATUS_LABEL[ev.match_status]} {ev.matched_uhid ? `· UHID ${ev.matched_uhid}` : ''} · Scans: {ev.scan_count} · ABDM on-share: {ev.on_share_status}
+                      {STATUS_LABEL[ev.match_status] ?? ev.match_status} {ev.matched_uhid ? `· UHID ${ev.matched_uhid}` : ''} · Scans: {ev.scan_count} · ABDM on-share: {ev.on_share_status}
                     </p>
                   </div>
 
