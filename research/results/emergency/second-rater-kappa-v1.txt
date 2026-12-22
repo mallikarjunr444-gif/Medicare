@@ -1,0 +1,12 @@
+# heldout_tools.py kappa-v1 — run 2026-12-22
+# input: blind_labelling_v1_sheet.csv (second rater: one non-clinician friend of the authors, blind to author labels)
+# dataset: dataset_v1.jsonc sha256 0cdc99318be8e7c4dc879c52256f853702f95e6b9cb5990489ba209b8ccce469
+
+code_mixed           n=   9 Cohen kappa=0.000 agree=0.889
+english              n=  46 Cohen kappa=0.702 agree=0.848
+hindi_devanagari     n=  28 Cohen kappa=0.811 agree=0.929
+kannada_script       n=  26 Cohen kappa=0.898 agree=0.962
+romanized_hindi      n=  19 Cohen kappa=0.627 agree=0.842
+romanized_kannada    n=  17 Cohen kappa=0.821 agree=0.941
+all                  n= 145 Cohen kappa=0.763 agree=0.897
+disagreements (15): EN-SH-003, EN-SH-005, EN-SH-006, EN-IND-001, EN-IND-002, EN-IND-003, EN-IND-004, HI-DEV-SH-006, HI-DEV-SH-007, KN-SCR-SH-004, HI-ROM-SH-003, HI-ROM-SH-005, HI-ROM-SH-006, KN-ROM-SH-004, CM-SH-002

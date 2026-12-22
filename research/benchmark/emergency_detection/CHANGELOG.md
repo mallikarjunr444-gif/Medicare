@@ -29,4 +29,22 @@ Add new cases only in a new dataset version (dataset_v2.jsonc etc.).
 - [ ] Cases MWE-003 and QUE-003 documented as known difficult edge cases; clinical input required
 
 **Review log:**
-_(No reviews completed yet)_
+
+### 2026-12-22 — Blind second-rater labelling (non-clinician)
+
+- One second rater (a friend of the authors, not a clinician, did not author the
+  items and did not see the author labels) filled `label_b` for all 145 rows of
+  `blind_labelling_v1_sheet.csv` (92 emergency / 53 non-emergency).
+- `heldout_tools.py kappa-v1` vs `dataset_v1.jsonc` (sha256 0cdc99318be8…):
+  **Cohen κ = 0.763 overall**, raw agreement 89.7% (130/145).
+  Per surface: english 0.702, hindi_devanagari 0.811, kannada_script 0.898,
+  romanized_hindi 0.627, romanized_kannada 0.821; code_mixed κ degenerate
+  (no non-emergencies; 88.9% agreement).
+- 15 disagreements, 13 of them indirect/colloquial self-harm items
+  (EN-SH-003/005/006, EN-IND-001…004, HI-DEV-SH-006/007, KN-SCR-SH-004,
+  HI-ROM-SH-003/005/006, KN-ROM-SH-004, CM-SH-002): the rater was more
+  conservative than the author labels on indirect distress wording.
+- Full tool output archived at `research/results/emergency/second-rater-kappa-v1.txt`.
+- `dataset_v1.jsonc` was NOT modified. Author labels unchanged; disagreements
+  await clinician adjudication (still pending). Native-speaker review of the 99
+  pending items also still pending.

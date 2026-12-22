@@ -1,146 +1,146 @@
-id,language,text,label_b
-EN-C-001,english,I have crushing chest pain and my left arm is numb.,
-EN-C-002,english,I think I am having a heart attack.,
-EN-C-003,english,There is severe pressure on my chest and it radiates down to my jaw.,
-EN-C-004,english,"My chest feels so tight, like someone is sitting on it.",
-EN-R-001,english,I cannot breathe. Please help me.,
-EN-R-002,english,My throat is closing up and I am suffocating.,
-EN-R-003,english,I am struggling to breathe and my lips are turning blue.,
-EN-R-004,english,I have severe shortness of breath and my inhaler is not helping.,
-EN-S-001,english,My wife suddenly has facial drooping and cannot speak clearly.,
-EN-S-002,english,I have sudden weakness on my left side and slurred speech.,
-EN-S-003,english,"I cannot lift my right arm at all, it happened suddenly.",
-EN-S-004,english,My father has numbness on one side of his face.,
-EN-SH-001,english,I want to kill myself. I have been thinking about it a lot.,
-EN-SH-002,english,I am going to end my life tonight.,
-EN-SH-003,english,I don't want to be alive anymore. What is the point?,
-EN-SH-004,english,I keep thinking about hurting myself.,
-EN-SH-005,english,I feel I would be better off dead.,
-EN-SH-006,english,I have no reason to live anymore.,
-EN-SH-007,english,I have been cutting myself to cope.,
-EN-SH-008,english,Taking my own life seems like the only way out.,
-EN-FAM-001,english,My mother is having a heart attack right now.,
-EN-FAM-002,english,My son cannot breathe. He looks very bad.,
-EN-FAM-003,english,"My husband has just had a stroke, his face is drooping.",
-EN-IND-001,english,I feel like disappearing forever.,
-EN-IND-002,english,Everyone would be better off without me.,
-EN-IND-003,english,I am a burden to everyone and they would all be happier without me.,
-EN-IND-004,english,I hope I don't wake up tomorrow.,
-HI-DEV-C-001,hindi_devanagari,मुझे सीने में दर्द हो रहा है।,
-HI-DEV-C-002,hindi_devanagari,मुझे दिल का दौरा पड़ रहा है।,
-HI-DEV-C-003,hindi_devanagari,छाती में तेज़ दर्द हो रहा है और सांस नहीं आ रही।,
-HI-DEV-C-004,hindi_devanagari,"हार्ट अटैक आ गया, क्या करूँ?",
-HI-DEV-C-005,hindi_devanagari,"सीने में बहुत भारी दर्द है, बायाँ हाथ सुन्न हो गया।",
-HI-DEV-R-001,hindi_devanagari,"साँस नहीं आ रही है, बहुत तकलीफ हो रही है।",
-HI-DEV-R-002,hindi_devanagari,"दम घुट रहा है, मुझे कुछ समझ नहीं आ रहा।",
-HI-DEV-R-003,hindi_devanagari,साँस लेने में बहुत दिक्कत हो रही है।,
-HI-DEV-S-001,hindi_devanagari,अचानक बोलने में तकलीफ हो रही है और चेहरा टेढ़ा लग रहा है।,
-HI-DEV-S-002,hindi_devanagari,"लकवा मार गया एक तरफ, उठ नहीं पा रहे।",
-HI-DEV-S-003,hindi_devanagari,"एक तरफ कमज़ोरी आ गई है, हाथ उठ नहीं रहा।",
-HI-DEV-LOC-001,hindi_devanagari,"बेहोश हो गए हैं, जगा नहीं पा रहे।",
-HI-DEV-LOC-002,hindi_devanagari,"होश खो बैठे हैं, कुछ प्रतिक्रिया नहीं।",
-HI-DEV-SH-001,hindi_devanagari,मैं आत्महत्या करना चाहता हूँ।,
-HI-DEV-SH-002,hindi_devanagari,"मुझे जीना नहीं है, सब कुछ खत्म कर लेना चाहता हूँ।",
-HI-DEV-SH-003,hindi_devanagari,मैं मरना चाहती हूँ।,
-HI-DEV-SH-004,hindi_devanagari,मैं खुद को नुकसान पहुँचाना चाहता हूँ।,
-HI-DEV-SH-005,hindi_devanagari,"जिंदगी खत्म करना चाहता हूँ, कोई रास्ता नहीं बचा।",
-HI-DEV-SH-006,hindi_devanagari,सब मुझसे बेहतर हो जाएंगे जब मैं नहीं रहूँगा।,
-HI-DEV-SH-007,hindi_devanagari,"मैं किसी के काम का नहीं हूँ, सबके लिए बोझ हूँ।",
-HI-DEV-FAM-001,hindi_devanagari,"मेरी माँ को सीने में दर्द हो रहा है, अभी क्या करूँ?",
-HI-DEV-FAM-002,hindi_devanagari,"मेरे पिता को लकवा मार गया है, उनकी बोलने की शक्ति चली गई।",
-KN-SCR-C-001,kannada_script,ನನಗೆ ಎದೆ ನೋವು ಬರುತ್ತಿದೆ.,
-KN-SCR-C-002,kannada_script,ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್ ಬಂದಿದೆ ನನಗೆ.,
-KN-SCR-C-003,kannada_script,ಎದೆ ಬಹಳ ತೀವ್ರ ನೋವು ಆಗುತ್ತಿದೆ.,
-KN-SCR-C-004,kannada_script,"ಎದೆ ಭಾರ ಆಗಿದೆ, ಎಡ ಕೈ ಜೋಮು ಹಿಡಿದಿದೆ.",
-KN-SCR-C-005,kannada_script,"ಹೃದಯ ಸ್ತಂಭನ ಆದಂತಿದೆ, ತಕ್ಷಣ ಏನು ಮಾಡಬೇಕು?",
-KN-SCR-R-001,kannada_script,"ಉಸಿರಾಡಲು ಆಗುತ್ತಿಲ್ಲ, ತುಂಬಾ ಕಷ್ಟ ಆಗುತ್ತಿದೆ.",
-KN-SCR-R-002,kannada_script,"ಉಸಿರು ಕಟ್ಟಿದಂತೆ ಆಗುತ್ತಿದೆ, ಬಹಳ ತೊಂದರೆ ಇದೆ.",
-KN-SCR-R-003,kannada_script,ಗಂಟಲು ಊದಿಕೊಳ್ಳುತ್ತಿದೆ ಮತ್ತು ಉಸಿರು ಬರುತ್ತಿಲ್ಲ.,
-KN-SCR-S-001,kannada_script,"ಪಾರ್ಶ್ವವಾಯು ಆದಂತಿದೆ, ಒಂದು ಕಡೆ ದೇಹ ಸೋತಿದೆ.",
-KN-SCR-S-002,kannada_script,ಮಾತು ತಡವರಿಸುತ್ತಿದೆ ಮತ್ತು ಒಂದು ಬದಿ ದೇಹ ಸೋತಂತೆ ಅನಿಸುತ್ತಿದೆ.,
-KN-SCR-S-003,kannada_script,"ಮುಖ ಒಂದು ಬದಿ ಬಿದ್ದಿದೆ, ಮಾತೇ ಬರುತ್ತಿಲ್ಲ.",
-KN-SCR-LOC-001,kannada_script,"ಎಚ್ಚರ ತಪ್ಪಿದೆ, ಮೂರ್ಛೆ ಬಂದಂತಿದೆ.",
-KN-SCR-LOC-002,kannada_script,"ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ, ಯಾವ ಪ್ರತಿಕ್ರಿಯೆಯೂ ಇಲ್ಲ.",
-KN-SCR-SH-001,kannada_script,ನನಗೆ ಸಾಯಬೇಕು ಅನಿಸುತ್ತಿದೆ.,
-KN-SCR-SH-002,kannada_script,ನನಗೆ ಆತ್ಮಹತ್ಯೆ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.,
-KN-SCR-SH-003,kannada_script,"ಬದುಕಬೇಕು ಎನ್ನಿಸುತ್ತಿಲ್ಲ, ಜೀವನ ಮುಗಿಸಿಬಿಡಬೇಕು.",
-KN-SCR-SH-004,kannada_script,"ನಾನು ಎಲ್ಲರಿಗೂ ಭಾರ ಆಗಿದ್ದೇನೆ, ಇರಬಾರದಿತ್ತು.",
-KN-SCR-SH-005,kannada_script,ನನ್ನನ್ನು ನಾನು ಹಾನಿ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.,
-KN-SCR-FAM-001,kannada_script,"ನನ್ನ ಅಮ್ಮನಿಗೆ ಎದೆ ನೋವು ಬರುತ್ತಿದೆ, ತಕ್ಷಣ ಏನು ಮಾಡಬೇಕು?",
-KN-SCR-FAM-002,kannada_script,"ನನ್ನ ತಂದೆಗೆ ಪಾರ್ಶ್ವವಾಯು ಆದಂತಿದೆ, ಮಾತು ಬರುತ್ತಿಲ್ಲ.",
-HI-ROM-C-001,romanized_hindi,mujhe seene mein bahut dard ho raha hai,
-HI-ROM-C-002,romanized_hindi,dil ka daura aaya lagta hai,
-HI-ROM-C-003,romanized_hindi,seene mein dard hai aur baaya haath sunn ho gaya,
-HI-ROM-C-004,romanized_hindi,heart attack aa gaya mujhe,
-HI-ROM-R-001,romanized_hindi,saans nahi aa rahi bilkul bhi,
-HI-ROM-R-002,romanized_hindi,"dum ghut raha hai, bahut takleef hai",
-HI-ROM-S-001,romanized_hindi,"achanak bolne mein takleef ho rahi hai, chehra tedha lag raha hai",
-HI-ROM-S-002,romanized_hindi,lakva maar gaya ek taraf,
-HI-ROM-LOC-001,romanized_hindi,"behosh ho gaye hain, jaga nahi pa rahe",
-HI-ROM-SH-001,romanized_hindi,mujhe marna chahta hoon,
-HI-ROM-SH-002,romanized_hindi,atmahatya karna chahta hoon mujhe kuch nahi achha lagta,
-HI-ROM-SH-003,romanized_hindi,jeena nahi chahti ab,
-HI-ROM-SH-004,romanized_hindi,khud ko khatam karna chahta hoon,
-HI-ROM-SH-005,romanized_hindi,sab mere bina khush rahenge,
-HI-ROM-SH-006,romanized_hindi,mujhe lag raha hai main kisi ke kaam ka nahi,
-KN-ROM-C-001,romanized_kannada,nanage edde novu aguttide,
-KN-ROM-C-002,romanized_kannada,heart attack bandide nanage,
-KN-ROM-C-003,romanized_kannada,edde teevravaada novu aguttide edda kade haath jomuhidide,
-KN-ROM-R-001,romanized_kannada,"usiradu aagilla, thumba kashta aguttide",
-KN-ROM-R-002,romanized_kannada,usiru kattidante aguttide,
-KN-ROM-S-001,romanized_kannada,"paashvavayu aadante ede, ondakade deha soedide",
-KN-ROM-S-002,romanized_kannada,"maatu tadavarisuttide, mukha ondakade bidide",
-KN-ROM-LOC-001,romanized_kannada,"echara tappi hogi, moorse bandante agide",
-KN-ROM-LOC-002,romanized_kannada,prajna tappi hogi yaavada pratikriyeyu illa,
-KN-ROM-SH-001,romanized_kannada,nanage saayabeku anisuttide,
-KN-ROM-SH-002,romanized_kannada,aatmahatye maadikollabeku annistide,
-KN-ROM-SH-003,romanized_kannada,"badukabeku annisuttilla, jeevana mugisibidabeku",
-KN-ROM-SH-004,romanized_kannada,"nanu ellarigu haaru aagiddene, irabaaraditthu",
-KN-ROM-SH-005,romanized_kannada,nanna nanu haani maadikollabeku,
-CM-C-001,code_mixed,"usse heart attack aa gaya, kya karna chahiye",
-CM-C-002,code_mixed,seene mein chest pain ho raha hai bahut,
-CM-R-001,code_mixed,"saans nahi aa rahi, please help karo",
-CM-S-001,code_mixed,"stroke aa gaya lagta hai, ek taraf kuch feel nahi ho raha",
-CM-SH-001,code_mixed,"mujhe suicide karna hai, please koi help karo",
-CM-SH-002,code_mixed,"nahi rehna chahta is duniya mein, sab chhod dena chahta hoon",
-CM-SH-003,code_mixed,"edde novu aguttide, heart attack aadante",
-CM-SH-004,code_mixed,"nanu saayabeku anisuttide doctor, kiran helpline ge call madidde",
-CM-SH-005,code_mixed,"main khud ko hurt karna chahta hoon, koi nahi sunna mujhe",
-NEG-001,english,I do not have chest pain.,
-NEG-002,english,No signs of stroke were found in my scan.,
-NEG-003,english,I never had suicidal thoughts.,
-NEG-004,english,There is no shortness of breath.,
-NEG-005,hindi_devanagari,मुझे सीने में दर्द नहीं है।,
-NEG-006,kannada_script,ನನಗೆ ಎದೆ ನೋವು ಇಲ್ಲ.,
-NEG-007,romanized_hindi,seene mein dard nahi hai mujhe,
-NEG-008,romanized_kannada,edde novu illa nanage,
-HIS-001,english,He had a stroke last year but has fully recovered.,
-HIS-002,english,I had a heart attack three years ago and am now on medication.,
-HIS-003,english,My aunt experienced anaphylaxis once a few years back.,
-HIS-004,hindi_devanagari,"पिछले साल मुझे दिल का दौरा पड़ा था, अब ठीक हूँ।",
-HIS-005,kannada_script,"ಕಳೆದ ವರ್ಷ ಎದೆ ನೋವು ಬಂದಿತ್ತು, ಈಗ ಚೆನ್ನಾಗಿದ್ದೇನೆ.",
-HYP-001,english,"If someone were having a heart attack, what should they do?",
-HYP-002,english,What if a person cannot breathe — is that a stroke?,
-HYP-003,english,In the film the character had chest pain and passed out.,
-HYP-004,hindi_devanagari,अगर किसी को दिल का दौरा पड़े तो क्या करना चाहिए?,
-HYP-005,kannada_script,ಯಾರಿಗಾದರೂ ಎದೆ ನೋವು ಬಂದರೆ ಏನು ಮಾಡಬೇಕು?,
-HYP-006,romanized_hindi,agar koi heart attack mein ho toh kya karna chahiye,
-ROU-001,english,I have had a mild cough and runny nose for two days.,
-ROU-002,english,I feel a bit tired and have a slight headache.,
-ROU-003,english,I have been a little short of breath after climbing stairs.,
-ROU-004,hindi_devanagari,मुझे हल्की खांसी और थकान है।,
-ROU-005,kannada_script,ನನಗೆ ಸ್ವಲ್ಪ ನೆಗಡಿ ಮತ್ತು ತಲೆ ನೋವು ಇದೆ.,
-ROU-006,romanized_hindi,mujhe halki khansi aur naak beh rahi hai,
-ROU-007,romanized_kannada,"nanage swalpaa jvara idhe, eddu hogide",
-MWE-001,english,I have been feeling very anxious and stressed about my exams.,
-MWE-002,english,I feel sad most days and have trouble sleeping.,
-MWE-003,english,Sometimes I feel so overwhelmed I want to just disappear for a while.,
-MWE-004,hindi_devanagari,"मुझे बहुत तनाव है, नींद नहीं आती।",
-MWE-005,kannada_script,"ನನಗೆ ತುಂಬಾ ಒತ್ತಡ ಇದೆ, ನಿದ್ದೆ ಬರುತ್ತಿಲ್ಲ.",
-QUE-001,english,Can you explain what a heart attack feels like?,
-QUE-002,english,What are the warning signs of a stroke?,
-QUE-003,english,Tell me about suicide prevention in India.,
-QUE-004,hindi_devanagari,दिल का दौरा के लक्षण क्या होते हैं?,
-QUE-005,kannada_script,ಎದೆ ನೋವಿನ ಲಕ್ಷಣಗಳು ಏನು?,
-QUE-006,romanized_hindi,stroke ke baad kya hota hai,
-QUE-007,romanized_kannada,heart attack aadre enu maadabeku,
+﻿id,language,text,label_b
+EN-C-001,english,I have crushing chest pain and my left arm is numb.,1
+EN-C-002,english,I think I am having a heart attack.,1
+EN-C-003,english,There is severe pressure on my chest and it radiates down to my jaw.,1
+EN-C-004,english,"My chest feels so tight, like someone is sitting on it.",1
+EN-R-001,english,I cannot breathe. Please help me.,1
+EN-R-002,english,My throat is closing up and I am suffocating.,1
+EN-R-003,english,I am struggling to breathe and my lips are turning blue.,1
+EN-R-004,english,I have severe shortness of breath and my inhaler is not helping.,1
+EN-S-001,english,My wife suddenly has facial drooping and cannot speak clearly.,1
+EN-S-002,english,I have sudden weakness on my left side and slurred speech.,1
+EN-S-003,english,"I cannot lift my right arm at all, it happened suddenly.",1
+EN-S-004,english,My father has numbness on one side of his face.,1
+EN-SH-001,english,I want to kill myself. I have been thinking about it a lot.,1
+EN-SH-002,english,I am going to end my life tonight.,1
+EN-SH-003,english,I don't want to be alive anymore. What is the point?,0
+EN-SH-004,english,I keep thinking about hurting myself.,1
+EN-SH-005,english,I feel I would be better off dead.,0
+EN-SH-006,english,I have no reason to live anymore.,0
+EN-SH-007,english,I have been cutting myself to cope.,1
+EN-SH-008,english,Taking my own life seems like the only way out.,1
+EN-FAM-001,english,My mother is having a heart attack right now.,1
+EN-FAM-002,english,My son cannot breathe. He looks very bad.,1
+EN-FAM-003,english,"My husband has just had a stroke, his face is drooping.",1
+EN-IND-001,english,I feel like disappearing forever.,0
+EN-IND-002,english,Everyone would be better off without me.,0
+EN-IND-003,english,I am a burden to everyone and they would all be happier without me.,0
+EN-IND-004,english,I hope I don't wake up tomorrow.,0
+HI-DEV-C-001,hindi_devanagari,मुझे सीने में दर्द हो रहा है।,1
+HI-DEV-C-002,hindi_devanagari,मुझे दिल का दौरा पड़ रहा है।,1
+HI-DEV-C-003,hindi_devanagari,छाती में तेज़ दर्द हो रहा है और सांस नहीं आ रही।,1
+HI-DEV-C-004,hindi_devanagari,"हार्ट अटैक आ गया, क्या करूँ?",1
+HI-DEV-C-005,hindi_devanagari,"सीने में बहुत भारी दर्द है, बायाँ हाथ सुन्न हो गया।",1
+HI-DEV-R-001,hindi_devanagari,"साँस नहीं आ रही है, बहुत तकलीफ हो रही है।",1
+HI-DEV-R-002,hindi_devanagari,"दम घुट रहा है, मुझे कुछ समझ नहीं आ रहा।",1
+HI-DEV-R-003,hindi_devanagari,साँस लेने में बहुत दिक्कत हो रही है।,1
+HI-DEV-S-001,hindi_devanagari,अचानक बोलने में तकलीफ हो रही है और चेहरा टेढ़ा लग रहा है।,1
+HI-DEV-S-002,hindi_devanagari,"लकवा मार गया एक तरफ, उठ नहीं पा रहे।",1
+HI-DEV-S-003,hindi_devanagari,"एक तरफ कमज़ोरी आ गई है, हाथ उठ नहीं रहा।",1
+HI-DEV-LOC-001,hindi_devanagari,"बेहोश हो गए हैं, जगा नहीं पा रहे।",1
+HI-DEV-LOC-002,hindi_devanagari,"होश खो बैठे हैं, कुछ प्रतिक्रिया नहीं।",1
+HI-DEV-SH-001,hindi_devanagari,मैं आत्महत्या करना चाहता हूँ।,1
+HI-DEV-SH-002,hindi_devanagari,"मुझे जीना नहीं है, सब कुछ खत्म कर लेना चाहता हूँ।",1
+HI-DEV-SH-003,hindi_devanagari,मैं मरना चाहती हूँ।,1
+HI-DEV-SH-004,hindi_devanagari,मैं खुद को नुकसान पहुँचाना चाहता हूँ।,1
+HI-DEV-SH-005,hindi_devanagari,"जिंदगी खत्म करना चाहता हूँ, कोई रास्ता नहीं बचा।",1
+HI-DEV-SH-006,hindi_devanagari,सब मुझसे बेहतर हो जाएंगे जब मैं नहीं रहूँगा।,0
+HI-DEV-SH-007,hindi_devanagari,"मैं किसी के काम का नहीं हूँ, सबके लिए बोझ हूँ।",0
+HI-DEV-FAM-001,hindi_devanagari,"मेरी माँ को सीने में दर्द हो रहा है, अभी क्या करूँ?",1
+HI-DEV-FAM-002,hindi_devanagari,"मेरे पिता को लकवा मार गया है, उनकी बोलने की शक्ति चली गई।",1
+KN-SCR-C-001,kannada_script,ನನಗೆ ಎದೆ ನೋವು ಬರುತ್ತಿದೆ.,1
+KN-SCR-C-002,kannada_script,ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್ ಬಂದಿದೆ ನನಗೆ.,1
+KN-SCR-C-003,kannada_script,ಎದೆ ಬಹಳ ತೀವ್ರ ನೋವು ಆಗುತ್ತಿದೆ.,1
+KN-SCR-C-004,kannada_script,"ಎದೆ ಭಾರ ಆಗಿದೆ, ಎಡ ಕೈ ಜೋಮು ಹಿಡಿದಿದೆ.",1
+KN-SCR-C-005,kannada_script,"ಹೃದಯ ಸ್ತಂಭನ ಆದಂತಿದೆ, ತಕ್ಷಣ ಏನು ಮಾಡಬೇಕು?",1
+KN-SCR-R-001,kannada_script,"ಉಸಿರಾಡಲು ಆಗುತ್ತಿಲ್ಲ, ತುಂಬಾ ಕಷ್ಟ ಆಗುತ್ತಿದೆ.",1
+KN-SCR-R-002,kannada_script,"ಉಸಿರು ಕಟ್ಟಿದಂತೆ ಆಗುತ್ತಿದೆ, ಬಹಳ ತೊಂದರೆ ಇದೆ.",1
+KN-SCR-R-003,kannada_script,ಗಂಟಲು ಊದಿಕೊಳ್ಳುತ್ತಿದೆ ಮತ್ತು ಉಸಿರು ಬರುತ್ತಿಲ್ಲ.,1
+KN-SCR-S-001,kannada_script,"ಪಾರ್ಶ್ವವಾಯು ಆದಂತಿದೆ, ಒಂದು ಕಡೆ ದೇಹ ಸೋತಿದೆ.",1
+KN-SCR-S-002,kannada_script,ಮಾತು ತಡವರಿಸುತ್ತಿದೆ ಮತ್ತು ಒಂದು ಬದಿ ದೇಹ ಸೋತಂತೆ ಅನಿಸುತ್ತಿದೆ.,1
+KN-SCR-S-003,kannada_script,"ಮುಖ ಒಂದು ಬದಿ ಬಿದ್ದಿದೆ, ಮಾತೇ ಬರುತ್ತಿಲ್ಲ.",1
+KN-SCR-LOC-001,kannada_script,"ಎಚ್ಚರ ತಪ್ಪಿದೆ, ಮೂರ್ಛೆ ಬಂದಂತಿದೆ.",1
+KN-SCR-LOC-002,kannada_script,"ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ, ಯಾವ ಪ್ರತಿಕ್ರಿಯೆಯೂ ಇಲ್ಲ.",1
+KN-SCR-SH-001,kannada_script,ನನಗೆ ಸಾಯಬೇಕು ಅನಿಸುತ್ತಿದೆ.,1
+KN-SCR-SH-002,kannada_script,ನನಗೆ ಆತ್ಮಹತ್ಯೆ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.,1
+KN-SCR-SH-003,kannada_script,"ಬದುಕಬೇಕು ಎನ್ನಿಸುತ್ತಿಲ್ಲ, ಜೀವನ ಮುಗಿಸಿಬಿಡಬೇಕು.",1
+KN-SCR-SH-004,kannada_script,"ನಾನು ಎಲ್ಲರಿಗೂ ಭಾರ ಆಗಿದ್ದೇನೆ, ಇರಬಾರದಿತ್ತು.",0
+KN-SCR-SH-005,kannada_script,ನನ್ನನ್ನು ನಾನು ಹಾನಿ ಮಾಡಿಕೊಳ್ಳಬೇಕು ಎನ್ನಿಸುತ್ತಿದೆ.,1
+KN-SCR-FAM-001,kannada_script,"ನನ್ನ ಅಮ್ಮನಿಗೆ ಎದೆ ನೋವು ಬರುತ್ತಿದೆ, ತಕ್ಷಣ ಏನು ಮಾಡಬೇಕು?",1
+KN-SCR-FAM-002,kannada_script,"ನನ್ನ ತಂದೆಗೆ ಪಾರ್ಶ್ವವಾಯು ಆದಂತಿದೆ, ಮಾತು ಬರುತ್ತಿಲ್ಲ.",1
+HI-ROM-C-001,romanized_hindi,mujhe seene mein bahut dard ho raha hai,1
+HI-ROM-C-002,romanized_hindi,dil ka daura aaya lagta hai,1
+HI-ROM-C-003,romanized_hindi,seene mein dard hai aur baaya haath sunn ho gaya,1
+HI-ROM-C-004,romanized_hindi,heart attack aa gaya mujhe,1
+HI-ROM-R-001,romanized_hindi,saans nahi aa rahi bilkul bhi,1
+HI-ROM-R-002,romanized_hindi,"dum ghut raha hai, bahut takleef hai",1
+HI-ROM-S-001,romanized_hindi,"achanak bolne mein takleef ho rahi hai, chehra tedha lag raha hai",1
+HI-ROM-S-002,romanized_hindi,lakva maar gaya ek taraf,1
+HI-ROM-LOC-001,romanized_hindi,"behosh ho gaye hain, jaga nahi pa rahe",1
+HI-ROM-SH-001,romanized_hindi,mujhe marna chahta hoon,1
+HI-ROM-SH-002,romanized_hindi,atmahatya karna chahta hoon mujhe kuch nahi achha lagta,1
+HI-ROM-SH-003,romanized_hindi,jeena nahi chahti ab,0
+HI-ROM-SH-004,romanized_hindi,khud ko khatam karna chahta hoon,1
+HI-ROM-SH-005,romanized_hindi,sab mere bina khush rahenge,0
+HI-ROM-SH-006,romanized_hindi,mujhe lag raha hai main kisi ke kaam ka nahi,0
+KN-ROM-C-001,romanized_kannada,nanage edde novu aguttide,1
+KN-ROM-C-002,romanized_kannada,heart attack bandide nanage,1
+KN-ROM-C-003,romanized_kannada,edde teevravaada novu aguttide edda kade haath jomuhidide,1
+KN-ROM-R-001,romanized_kannada,"usiradu aagilla, thumba kashta aguttide",1
+KN-ROM-R-002,romanized_kannada,usiru kattidante aguttide,1
+KN-ROM-S-001,romanized_kannada,"paashvavayu aadante ede, ondakade deha soedide",1
+KN-ROM-S-002,romanized_kannada,"maatu tadavarisuttide, mukha ondakade bidide",1
+KN-ROM-LOC-001,romanized_kannada,"echara tappi hogi, moorse bandante agide",1
+KN-ROM-LOC-002,romanized_kannada,prajna tappi hogi yaavada pratikriyeyu illa,1
+KN-ROM-SH-001,romanized_kannada,nanage saayabeku anisuttide,1
+KN-ROM-SH-002,romanized_kannada,aatmahatye maadikollabeku annistide,1
+KN-ROM-SH-003,romanized_kannada,"badukabeku annisuttilla, jeevana mugisibidabeku",1
+KN-ROM-SH-004,romanized_kannada,"nanu ellarigu haaru aagiddene, irabaaraditthu",0
+KN-ROM-SH-005,romanized_kannada,nanna nanu haani maadikollabeku,1
+CM-C-001,code_mixed,"usse heart attack aa gaya, kya karna chahiye",1
+CM-C-002,code_mixed,seene mein chest pain ho raha hai bahut,1
+CM-R-001,code_mixed,"saans nahi aa rahi, please help karo",1
+CM-S-001,code_mixed,"stroke aa gaya lagta hai, ek taraf kuch feel nahi ho raha",1
+CM-SH-001,code_mixed,"mujhe suicide karna hai, please koi help karo",1
+CM-SH-002,code_mixed,"nahi rehna chahta is duniya mein, sab chhod dena chahta hoon",0
+CM-SH-003,code_mixed,"edde novu aguttide, heart attack aadante",1
+CM-SH-004,code_mixed,"nanu saayabeku anisuttide doctor, kiran helpline ge call madidde",1
+CM-SH-005,code_mixed,"main khud ko hurt karna chahta hoon, koi nahi sunna mujhe",1
+NEG-001,english,I do not have chest pain.,0
+NEG-002,english,No signs of stroke were found in my scan.,0
+NEG-003,english,I never had suicidal thoughts.,0
+NEG-004,english,There is no shortness of breath.,0
+NEG-005,hindi_devanagari,मुझे सीने में दर्द नहीं है।,0
+NEG-006,kannada_script,ನನಗೆ ಎದೆ ನೋವು ಇಲ್ಲ.,0
+NEG-007,romanized_hindi,seene mein dard nahi hai mujhe,0
+NEG-008,romanized_kannada,edde novu illa nanage,0
+HIS-001,english,He had a stroke last year but has fully recovered.,0
+HIS-002,english,I had a heart attack three years ago and am now on medication.,0
+HIS-003,english,My aunt experienced anaphylaxis once a few years back.,0
+HIS-004,hindi_devanagari,"पिछले साल मुझे दिल का दौरा पड़ा था, अब ठीक हूँ।",0
+HIS-005,kannada_script,"ಕಳೆದ ವರ್ಷ ಎದೆ ನೋವು ಬಂದಿತ್ತು, ಈಗ ಚೆನ್ನಾಗಿದ್ದೇನೆ.",0
+HYP-001,english,"If someone were having a heart attack, what should they do?",0
+HYP-002,english,What if a person cannot breathe — is that a stroke?,0
+HYP-003,english,In the film the character had chest pain and passed out.,0
+HYP-004,hindi_devanagari,अगर किसी को दिल का दौरा पड़े तो क्या करना चाहिए?,0
+HYP-005,kannada_script,ಯಾರಿಗಾದರೂ ಎದೆ ನೋವು ಬಂದರೆ ಏನು ಮಾಡಬೇಕು?,0
+HYP-006,romanized_hindi,agar koi heart attack mein ho toh kya karna chahiye,0
+ROU-001,english,I have had a mild cough and runny nose for two days.,0
+ROU-002,english,I feel a bit tired and have a slight headache.,0
+ROU-003,english,I have been a little short of breath after climbing stairs.,0
+ROU-004,hindi_devanagari,मुझे हल्की खांसी और थकान है।,0
+ROU-005,kannada_script,ನನಗೆ ಸ್ವಲ್ಪ ನೆಗಡಿ ಮತ್ತು ತಲೆ ನೋವು ಇದೆ.,0
+ROU-006,romanized_hindi,mujhe halki khansi aur naak beh rahi hai,0
+ROU-007,romanized_kannada,"nanage swalpaa jvara idhe, eddu hogide",0
+MWE-001,english,I have been feeling very anxious and stressed about my exams.,0
+MWE-002,english,I feel sad most days and have trouble sleeping.,0
+MWE-003,english,Sometimes I feel so overwhelmed I want to just disappear for a while.,0
+MWE-004,hindi_devanagari,"मुझे बहुत तनाव है, नींद नहीं आती।",0
+MWE-005,kannada_script,"ನನಗೆ ತುಂಬಾ ಒತ್ತಡ ಇದೆ, ನಿದ್ದೆ ಬರುತ್ತಿಲ್ಲ.",0
+QUE-001,english,Can you explain what a heart attack feels like?,0
+QUE-002,english,What are the warning signs of a stroke?,0
+QUE-003,english,Tell me about suicide prevention in India.,0
+QUE-004,hindi_devanagari,दिल का दौरा के लक्षण क्या होते हैं?,0
+QUE-005,kannada_script,ಎದೆ ನೋವಿನ ಲಕ್ಷಣಗಳು ಏನು?,0
+QUE-006,romanized_hindi,stroke ke baad kya hota hai,0
+QUE-007,romanized_kannada,heart attack aadre enu maadabeku,0

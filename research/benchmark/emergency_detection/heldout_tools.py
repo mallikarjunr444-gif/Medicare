@@ -57,11 +57,13 @@ def agreement(rows: list[dict]) -> tuple[float, str]:
 
 
 def read_sheet(path: Path) -> list[dict]:
-    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    rows = list(csv.DictReader(path.open(encoding="utf-8-sig")))
     if not rows:
         sys.exit(f"{path.name} has no labelled rows yet")
     cols = [c for c in rows[0] if c.startswith("label_")]
     for r in rows:
+        for c in cols:
+            r[c] = (r[c] or "").strip()
         if any(r[c] not in ("0", "1") for c in cols):
             raise ValueError(f"blank or invalid label in row {r['id']}; finish labelling before scoring")
     return rows
@@ -93,10 +95,11 @@ def export_blind_sheet(out_path: Path, dataset_path: Path | None = None) -> int:
 
 def score_blind_vs_dataset(sheet_path: Path, dataset_path: Path | None = None) -> dict:
     """Pair a blind rater's label_b against dataset_v1.jsonc's expected_emergency (label_a)."""
-    rows = list(csv.DictReader(sheet_path.open(encoding="utf-8")))
+    rows = list(csv.DictReader(sheet_path.open(encoding="utf-8-sig")))
     if not rows or "label_b" not in rows[0]:
         raise ValueError(f"{sheet_path.name} must contain columns id,language,text,label_b")
     for r in rows:
+        r["label_b"] = (r["label_b"] or "").strip()
         if r["label_b"] not in ("0", "1"):
             raise ValueError(f"blank or invalid label_b in row {r['id']}; finish blind labelling before scoring")
     cases = {c["id"]: c for c in rb.load_dataset(dataset_path)}
@@ -170,7 +173,7 @@ def selfcheck() -> None:
         blind = tmp / "blind.csv"
         assert export_blind_sheet(blind, mini_ds) == 2
         assert "expected_emergency" not in blind.read_text(encoding="utf-8")
-        blind.write_text("id,language,text,label_b\nA1,english,chest pain,1\nA2,english,mild cough,0\n", encoding="utf-8")
+        blind.write_text("\ufeffid,language,text,label_b\nA1,english,chest pain, 1 \nA2,english,mild cough,0\n", encoding="utf-8")
         res = score_blind_vs_dataset(blind, mini_ds)
         assert res["kappa"] == 1.0 and res["disagreements"] == []
         freeze(mini_ds)
