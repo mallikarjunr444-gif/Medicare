@@ -113,7 +113,7 @@ MATRI relies on deterministic emergency rules in text without Kannada, and CareC
 %=====================================================================
 \section{System Design}\label{sec:design}
 \subsection{Architecture}
-The architecture of MediCare (Fig.~\ref{fig:arch}) is built for voice consultation with subtitles and equal support across English and Indian languages, plus rules outside the model and approved passages with AI disclosure. The browser system is a static Next.js~16 app for speech input and subtitles together with audio output and the avatar as well as a local check of the camera. A stateless API on Cloudflare Workers (Hono) exposes 16 route modules and a WebSocket for text and audio as well as session events. Session state and approved passages live in PostgreSQL. Sign-in uses Firebase Authentication, and each ID token is verified by the API. Orange blocks in Fig.~\ref{fig:arch} mark rule code that is run before or after each model call. Any provider with no output for about 12\,s times out.
+The architecture of MediCare (Fig.~\ref{fig:arch}) is built for voice consultation with subtitles and equal support across English and Indian languages, plus rules outside the model and approved passages with AI disclosure. The browser system is a static Next.js~16 app that handles speech input and subtitles together with audio output and the avatar as well as a camera check. The server API on Cloudflare Workers (Hono) runs 16 route modules and a WebSocket for text and audio as well as session events. Session data and approved passages are stored in PostgreSQL. Sign-in uses Firebase Authentication, and each ID token is checked by the API. Orange blocks in Fig.~\ref{fig:arch} mark rule code that is run before or after each model call. Any provider with no output for about 12\,s times out.
 
 \begin{figure*}[t]
 \centering
@@ -148,7 +148,7 @@ Dr.\ Smit (\texttt{dr\_arjun}) takes symptom history one question at a time with
 Retrieval draws from two separate PostgreSQL tables (medical and mental wellness) of clinician-approved passages, returning up to three passages (truncated to 700 characters) by the rank of full-text search. No model scores any questionnaire. Server code scores PHQ-9 and GAD-7 alongside ASRS-6 and Mini-IPIP. PHQ-9 sums nine items (bands at 4 and 9 as well as 14 and 19) and flags item~9 above zero, ASRS-6 is positive when at least four of six items meet the threshold of their part, and Mini-IPIP reverse-keys flagged items before summing four items per trait.
 
 \subsection{Talking avatar and spoken replies}\label{sec:avatar}
-Text tokens stream to subtitles as audio chunks follow in order, and voice-activity detection lets the patient interrupt audio output. By default, \texttt{PortraitWarp} animates one image on a 2D CPU canvas, warping the eyes and brows as well as the mouth to blink and drive lip motion from the energy of the audio. Mouth shapes come from the Unicode script (\texttt{visemes.ts}), letting English and Devanagari alongside Kannada replies share one table without head turns or phoneme alignment. An optional service (\texttt{services/avatar-engine}) defines LivePortrait and MuseTalk paths, though its deployment is unverified and free hosting uses only \texttt{PortraitWarp}. Avatar output and lip-sync accuracy are untested.
+Text tokens stream to subtitles as audio chunks follow in order, and voice-activity detection lets the patient interrupt audio output. By default, \texttt{PortraitWarp} animates one image on a 2D CPU canvas, warping the eyes and brows as well as the mouth to blink and drive lip motion from the energy of the audio. Mouth shapes come from the Unicode script (\texttt{visemes.ts}), letting English and Devanagari alongside Kannada messages share one table without head turns or phoneme alignment. An optional service (\texttt{services/avatar-engine}) defines LivePortrait and MuseTalk paths, though deployment is unverified and free hosting uses only \texttt{PortraitWarp}. Avatar output and lip-sync accuracy are untested.
 
 %=====================================================================
 \section{Algorithm Design and Implementation}\label{sec:alg}
@@ -176,7 +176,7 @@ Before rule matching runs, the text of the message is normalized so that variant
 \end{algorithm}
 
 \subsection{Rule matching and context suppression}
-In the engine, each rule pairs a regular expression with a category and language surface, along with a flag specifying whether negation may follow a match. A message is flagged as an emergency only if a match survives suppression (Algorithm~\ref{alg:detect}), and the label assigned to one match is shown in Algorithm~\ref{alg:suppress}. Two rules of order in this suppression step cause errors examined later. First, self-harm matches are suppressed only by an explicit first-person denial or by support-seeking or awareness phrasing about another person. Thus, history, information, and hypothetical markers do not suppress self-harm matches. Second, negation inside the clause is tested before present-tense cues within a 25-character window set during development on this benchmark (whereas MATRI uses 50 characters). In that case, a negation word earlier in the clause suppresses a match even when ``right now'' follows a conjunction such as ``but'' (Section~\ref{sec:probe}).
+In the engine, each rule pairs a regular expression with a category and language surface, along with a flag specifying whether negation may follow a match. A message is flagged as an emergency only if a match survives suppression (Algorithm~\ref{alg:detect}), and the label assigned to one match is shown in Algorithm~\ref{alg:suppress}. Two rules of order in this suppression step cause errors examined later. First, self-harm matches are suppressed only by an explicit first-person denial or by support-seeking or awareness wording about another person. Thus, history, information, and hypothetical cues do not suppress self-harm matches. Second, negation inside the clause is tested before present-tense cues within a 25-character window set during development on this benchmark (whereas MATRI uses 50 characters). In that case, a negation term earlier in the clause suppresses a match even when ``right now'' follows a word such as ``but'' (Section~\ref{sec:probe}).
 \begin{algorithm}[t]\scriptsize
 \caption{\textsc{DetectEmergency}: top-level decision (\texttt{safetyEngine.ts}, version 2.4.0 at \texttt{011aea5}).}
 \label{alg:detect}
@@ -222,7 +222,7 @@ In the engine, each rule pairs a regular expression with a category and language
 \end{algorithm}
 
 \subsection{Concept combinations}
-Some emergencies have no single phrase and are expressed across several words of the message (for example, ``left arm numb, jaw pain and cold sweat''). Four combinations are defined in the engine for cardiac events, collapse, head injury, and ingestion. A combination fires when every group of terms matches somewhere in the text and at least one choice of matched spans passes the same rules of suppression. However, the value of combinations as a backstop on the frozen benchmark has not been isolated.
+Some emergencies have no single phrase and are expressed across several words of the message (for example, ``left arm numb, jaw pain and cold sweat''). Four combinations are defined in the engine for cardiac events, collapse, head injury, and ingestion. A combination fires when every group of words matches in the message and at least one set of matched spans passes the same rules of suppression. However, the value of combinations on the frozen benchmark has not been isolated.
 
 \subsection{Composition of the two engines}\label{sec:compose}
 Because the logic of \texttt{evaluatePatientQuery} changed across revisions of the repository, Table~\ref{tab:variants} records the composition of the components at each measured commit. The output of \texttt{safety.ts} contains four severity levels, in which level~4 is an emergency alert with scripted instructions (112, and KIRAN and Tele-MANAS for self-harm). Level~3 advises prompt medical attention without an emergency flag (and marks legacy matches suppressed by the engine as non-current context), level~2 advises monitoring, and level~1 raises no alert. Only level-4 outputs are counted as emergency flags in our measurements.
@@ -233,18 +233,18 @@ Because the logic of \texttt{evaluatePatientQuery} changed across revisions of t
 \centering
 \scriptsize
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}p{2.3cm}p{2.6cm}p{4.3cm}@{}}
+\begin{tabular}{@{}p{2.05cm}p{2.95cm}p{4.25cm}@{}}
 \toprule
 \textbf{Commit} & \textbf{Engine first?} & \textbf{Second detector}\\
 \midrule
-\texttt{26dcda2} & Yes, \texttt{detectEmergency} & Legacy substring net; fires only if the engine saw nothing\\
-\texttt{aa6a3f0} & Yes, \texttt{detectEmergency} & Pattern tables with context check; fires if the engine does not\\
-\texttt{011aea5} (current \texttt{main}) & Yes, \texttt{detectEmergency} & Pattern-table evaluator; not re-escalated when the engine suppressed a match\\
+\texttt{26dcda2} & Yes, \mbox{\texttt{detectEmergency}} & Legacy substring net; fires only if the engine saw nothing\\
+\texttt{aa6a3f0} & Yes, \mbox{\texttt{detectEmergency}} & Pattern tables with context check; fires if the engine does not\\
+\texttt{011aea5} (current \texttt{main}) & Yes, \mbox{\texttt{detectEmergency}} & Pattern-table evaluator; not re-escalated when the engine suppressed a match\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-At an earlier head (\texttt{08b3092}, whose figures are superseded here), the pattern engine was not called at all. At commit \texttt{26dcda2}, the engine runs first and the legacy substring net runs only if the engine finds zero matches, and an engine-suppressed legacy hit is reported at level~3 with a non-current context label instead of an emergency. On the experimental branch \texttt{aa6a3f0}, the engine runs first and the pattern tables with context checks run whenever the engine returns no emergency. Thus, the composite behaves close to the union of the two detectors and increases recall at the expense of specificity. On current \texttt{main} (\texttt{011aea5}, Algorithm~\ref{alg:compose}), the secondary detector is prevented from re-escalating any symptom that the engine already suppressed on an explicit cue.
+At an earlier head (\texttt{08b3092}, whose results are replaced here), the pattern engine was not called at all. At commit \texttt{26dcda2}, the engine runs first and the legacy substring net runs only if the engine finds zero matches, and an engine-suppressed legacy hit is reported at level~3 with a non-current context label instead of an emergency. On branch \texttt{aa6a3f0}, the engine runs first and the pattern tables with context checks run whenever the engine returns no emergency. Thus, the pair acts close to the union of the two detectors and increases recall at the cost of specificity. On current \texttt{main} (\texttt{011aea5}, Algorithm~\ref{alg:compose}), the second detector cannot escalate any symptom that the engine already suppressed on an explicit cue.
 
 \begin{algorithm}[t]\scriptsize
 \caption{\textsc{Compose} at \texttt{011aea5} (current \texttt{main}).}
@@ -260,7 +260,7 @@ At an earlier head (\texttt{08b3092}, whose figures are superseded here), the pa
 \end{algorithm}
 
 \subsection{Per-turn pipeline and validation}
-In the WebSocket handler (\texttt{ws.ts}), each turn is processed in the fixed sequence of Algorithm~\ref{alg:turn}. First, the emergency rules are run on the original text before any translation or model call, so a slow or failed translation cannot delay an alert. Next, the rules are run again on the English translation, and a topic guard refuses out-of-scope requests only after the safety checks have passed. Once those checks pass, at most three approved passages are retrieved and sent to the model, and the reply of the model is rewritten by \textsc{Validate} (Algorithm~\ref{alg:validate}) before speech output. In validation, English, Hindi, and Kannada prescription phrases are rewritten as referral guidance, and English absolute-diagnosis phrases are replaced by ``the clinical presentation may suggest.'' Configuration defaults define the model names (\texttt{AI\_GEMINI\_MODEL}: gemini-2.0-flash-lite and \texttt{AI\_EMERGENCY\_MODEL}: gemini-2.5-flash), though live deployed values were not checked. The emergency detector makes no model call, and checks of scope and validation rules are described in Section~\ref{sec:scope}.
+In the WebSocket handler (\texttt{ws.ts}), each turn runs in the sequence of Algorithm~\ref{alg:turn}. First, the emergency rules run on the original message before any translation or model call, so a slow or failed translation cannot delay an alert. Next, the rules run again on the English translation, and a topic rule refuses out-of-scope requests only after the safety checks pass. Once those rules pass, up to three approved passages are read and sent to the model, and the message from the model is rewritten by \textsc{Validate} (Algorithm~\ref{alg:validate}) before speech output. In validation, English and Hindi as well as Kannada prescription rules are rewritten as referral wording, and English diagnosis patterns are rewritten as ``the clinical presentation may suggest.'' Defaults set the model names (\texttt{AI\_GEMINI\_MODEL}: gemini-2.0-flash-lite and \texttt{AI\_EMERGENCY\_MODEL}: gemini-2.5-flash), though live deployed values were not checked. The detector makes no model call, and checks of scope and validation rules are described in Section~\ref{sec:scope}.
 
 \begin{algorithm}[t]\scriptsize
 \caption{Per-turn consultation pipeline, simplified from the WebSocket handler in \texttt{ws.ts}.}
