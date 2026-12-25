@@ -37,19 +37,6 @@ export function rememberAgeConsent(): void {
   }
 }
 
-/** Small "18+" pill shown in the nav, hero, doctor cards and during a consultation. */
-export function AgeBadge({ className = '' }: Readonly<{ className?: string }>) {
-  return (
-    <span
-      title="For adults aged 18 and over only"
-      aria-label="Adults only, aged 18 and over"
-      className={`inline-flex h-6 shrink-0 items-center rounded-md border-2 border-red-600 px-1.5 text-[12px] font-extrabold leading-none tracking-tight text-red-600 ${className}`}
-    >
-      18+
-    </span>
-  )
-}
-
 interface AgeConsentGateProps {
   /** Called when both boxes are ticked and the visitor presses Continue. */
   onConfirm: () => void

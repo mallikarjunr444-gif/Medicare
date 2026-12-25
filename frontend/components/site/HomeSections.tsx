@@ -9,7 +9,6 @@ import { MotionButton } from '@/components/ui/motion-button'
 import { TextWordCarousel } from '@/components/ui/text-word-carousel'
 import { TiltSpotlightCard } from '@/components/ui/tilt-spotlight-card'
 import { Reveal, TextReveal } from '@/components/ui/reveal'
-import { AgeBadge } from '@/components/site/AgeConsentGate'
 import { DOCTORS } from '@/lib/doctorTypes'
 import type { DoctorId } from '@/lib/doctorTypes'
 import { lineText, type LandingLang } from '@/lib/landingVoice'
@@ -141,10 +140,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           </PillButton>
           <TextLink href="#how-it-works">See how it works</TextLink>
         </motion.div>
-        <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[14px] text-[#515154]">
-          <AgeBadge />
-          <span>18+ only for consultations · No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></span>
-        </p>
+        <p className="mt-4 text-[14px] text-[#515154]">18+ only for consultations · No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></p>
       </div>
 
       <div className="mx-auto mt-12 max-w-[1240px] px-3 sm:mt-16 sm:px-5">
@@ -217,9 +213,7 @@ export function DoctorTiles({ onSelectDoctor }: { onSelectDoctor: (id: DoctorId)
                 <div className="px-6 pb-8 pt-10 sm:px-10 sm:pb-10 sm:pt-12">
                   <h3 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] text-[#1d1d1f] sm:text-[40px]">{doctor.name}</h3>
                   <p className="mt-2 text-[19px] leading-[1.35] text-[#1d1d1f]">{doctor.specialty}</p>
-                  <p className="mt-2 flex items-center justify-center gap-2 text-[13px] font-medium text-[#515154]">
-                    <AgeBadge /> 18+ · AI doctor — not a real person
-                  </p>
+                  <p className="mt-2 text-[13px] font-medium text-[#515154]">18+ · AI doctor — not a real person</p>
                   <p className="mx-auto mt-3 max-w-[420px] text-[17px] leading-[1.45] text-[#6e6e73]">{doctor.bio}</p>
                   <div className="mt-6">
                     <PillButton onClick={() => onSelectDoctor(id)}>Talk to {doctor.name}</PillButton>
@@ -524,7 +518,7 @@ export function SiteFooter() {
           </a>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#d2d2d7] pt-5 text-[12px]">
-          <p className="flex items-center gap-2"><AgeBadge /> Copyright © {new Date().getFullYear()} Medicus Labs. All rights reserved.</p>
+          <p>Copyright © {new Date().getFullYear()} Medicus Labs. All rights reserved.</p>
           <p className="flex gap-4"><a href="/privacy" className="hover:text-[#1d1d1f] hover:underline">Privacy Policy</a><a href="/terms" className="hover:text-[#1d1d1f] hover:underline">Terms of Use</a></p>
         </div>
       </div>
