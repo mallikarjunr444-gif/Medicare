@@ -782,3 +782,32 @@ MIT License. See [`LICENSE`](LICENSE) for details.
 - **Project founder and developer:** Mallikarjun R
 - **Open-source ecosystem:** Cloudflare, Firebase, Google, Hugging Face, OpenAI-compatible providers, IBM watsonx.ai, and the maintained libraries listed throughout this repository
 - **Research sources:** community datasets and external publications are referenced in [`research/`](research/) and [`documentation/`](documentation/)
+
+## Recent change: Dr. Ananya camera check (branch `fix/ananya-camera-answer`)
+
+**Status:** code and tests are on the branch. Not merged to `main`, not deployed, not reviewed clinically.
+
+### What changed
+- **Honest answer about faces and feelings.** Dr. Ananya's system prompt (`workers/api/src/doctors.ts`) now says she is voice-based, cannot see faces or read emotions, and does not infer mood. Before, the model called itself "text-based" because the prompt said nothing about the camera.
+- **Camera frames for Dr. Ananya, presence and visible injury only.** `workers/api/src/ws.ts` previously never sent her frames to a model. Frames now go to the vision model (`@cf/llava-hf/llava-1.5-7b-hf`) with `ANANYA_VISION_PROMPT`, which asks only about someone being present, a visible injury, bleeding, a fall, or someone unresponsive. Her reply is told not to describe feelings or expression, and to advise calling 112 if an emergency may be happening.
+- **Consent text** (`frontend/app/privacy/page.tsx`) now says that sampled frames go to a vision model, what each doctor looks for, and that frames are not saved.
+- **Paper** (`research/paper/medicare_ieee_8p.tex`, architecture section) states that the frame path exists and is not evaluated.
+
+### Not changed (known issue)
+- Dr. Smit's frame analysis already sends frames to the vision model with a prompt about "pain or distress" in the face. This is unchanged and needs a product and privacy decision.
+- Option 2 (facial mood reading for Dr. Ananya) was not built. It needs clinical review and consent first.
+
+### Verification
+- Worker type check (`npx tsc --noEmit`): passes.
+- Worker tests: `test/ananyaPrompt.test.ts` (2 new tests) and `test/scope.test.ts` pass. The full suite has 17 failures in safety, benchmark, stress and API tests; `api.test.ts` also fails on the branch without these changes. These are existing failures, not caused by this change.
+- Not tested: the live bot, the browser camera flow, the vision model's real output on frames.
+
+### Tools used
+- **Git and GitHub:** branch, commit and push to `origin` (the remote reported a repository move; the push succeeded).
+- **Node.js tooling:** `npx vitest` for tests, `npx tsc` for type checking.
+- **Python 3:** scripted, asserted text edits, so each replacement matched exactly once.
+- **LaTeX:** `pdflatex` with a stand-in `IEEEtran.cls` to check the paper compiles. This is not the real IEEE class, so the page count is unverified.
+
+### Risks
+- Frames are sent to a third-party model (Cloudflare Workers AI). Consent text now says this, but it has not had legal review.
+- The vision model may misdescribe frames. Its output is shown to the patient, so a wrong description is possible.
