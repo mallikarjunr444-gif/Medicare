@@ -9,6 +9,9 @@ export interface Env {
   EMAIL_API_KEY?: string;
   EMAIL_FROM?: string;
   EMAIL_API_URL?: string;
+  /** Gmail SMTP (app password from myaccount.google.com/apppasswords). Used instead of EMAIL_API_KEY when both are set. */
+  GMAIL_USER?: string;
+  GMAIL_APP_PASSWORD?: string;
   /** Public frontend URL used in email links (defaults to the first CORS origin). */
   APP_URL?: string;
   /** Optional dedicated key for encrypting MFA secrets (defaults to a HKDF derivation of JWT_SECRET_KEY). */
