@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useState } from 'react'
 import { useDoctorSpeech } from '@/components/doctor/useDoctorSpeech'
+import type { DoctorExpression } from '@/lib/doctorExpression'
 import type { DoctorState } from '@/lib/doctorTypes'
 
 const PhotorealisticDigitalHuman = dynamic(
@@ -14,6 +15,7 @@ const SAMPLE = "Hello, I'm Dr. Ananya. I'm here to listen and help you think thr
 
 export default function DrAnanyaAvatarPreviewPage() {
   const [doctorState, setDoctorState] = useState<DoctorState>('listening')
+  const [expression, setExpression] = useState<DoctorExpression>('warm')
   const onStateChange = useCallback((state: DoctorState) => setDoctorState(state), [])
   const speech = useDoctorSpeech({ doctorId: 'dr_ananya', language: 'en', onStateChange })
 
@@ -42,7 +44,7 @@ export default function DrAnanyaAvatarPreviewPage() {
               hasSeparateTtsAudio={false}
               subtitles={speech.subtitles}
               fallbackSpeechLevel={speech.audioLevel}
-              expression="warm"
+              expression={expression}
               lifelike
             />
           </div>
@@ -50,6 +52,23 @@ export default function DrAnanyaAvatarPreviewPage() {
 
         <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-sm font-bold text-slate-800">Voice and expressions</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {([
+              ['warm', 'Warm'],
+              ['neutral', 'Neutral'],
+              ['concerned', 'Concerned'],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={expression === value}
+                onClick={() => setExpression(value)}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${expression === value ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -76,7 +95,7 @@ export default function DrAnanyaAvatarPreviewPage() {
             </button>
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500">
-            Speech uses the device voice with word-timed visemes, so lip movement follows the spoken sample. The Blender GLB stays available as an editable photo-relief with mild expression morphs; the live preview preserves the portrait rather than stretching its lips.
+            Her expression shifts gently even while she listens. Choose an expression above, or play the sample to see word-timed lip sync with the device voice. Hair, eye gaze, blinks, and listening posture keep moving between speech.
           </p>
         </section>
       </div>
