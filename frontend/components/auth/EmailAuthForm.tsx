@@ -23,10 +23,9 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
   const [password, setPassword] = useState('')
   const [username, setUsername] = useState('')
   const [fullName, setFullName] = useState('')
-  const [agreeTerms, setAgreeTerms] = useState(false)
-  const [agreePrivacy, setAgreePrivacy] = useState(false)
+  const [agreeLegal, setAgreeLegal] = useState(false)
   const [agreeAge, setAgreeAge] = useState(false)
-  const allAgreed = agreeTerms && agreePrivacy && agreeAge
+  const allAgreed = agreeLegal && agreeAge
   const [otp, setOtp] = useState('')
   const [sentReset, setSentReset] = useState(false)
   const [sending, setSending] = useState(false)
@@ -38,7 +37,7 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
     const u = username.trim()
     const e = email.trim()
     const p = password
-    if (!allAgreed) return 'Please tick all three boxes: 18 or older, Terms of Use, and Privacy Policy.'
+    if (!allAgreed) return 'Please tick both boxes: 18 or older, and the Terms of Use and Privacy Policy.'
     if (!EMAIL_RE.test(e)) return 'Enter a valid email address.'
     if (u.length < 3 || u.length > 39 || !USERNAME_RE.test(u)) {
       return u.includes('@')
@@ -125,15 +124,11 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
           </div>
           <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeAge} onChange={(e) => { setAgreeAge(e.target.checked); setLocalError(null) }} required />
-            <span>I am 18 years or older and understand MediCare is an AI assistant, not a real doctor <span className="text-[#d70015]" aria-hidden="true">*</span></span>
+            <span>Are you 18 or older? I am 18 or older and understand MediCare is an AI assistant, not a real doctor. <span className="text-[#d70015]" aria-hidden="true">*</span></span>
           </label>
           <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
-            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeTerms} onChange={(e) => { setAgreeTerms(e.target.checked); setLocalError(null) }} required />
-            <span>I have read and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className={link}>Terms of Use</a> <span className="text-[#d70015]" aria-hidden="true">*</span></span>
-          </label>
-          <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
-            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreePrivacy} onChange={(e) => { setAgreePrivacy(e.target.checked); setLocalError(null) }} required />
-            <span>I have read and agree to the <a href="/privacy" target="_blank" rel="noopener noreferrer" className={link}>Privacy Policy</a> <span className="text-[#d70015]" aria-hidden="true">*</span></span>
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeLegal} onChange={(e) => { setAgreeLegal(e.target.checked); setLocalError(null) }} required />
+            <span>I have read and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className={link}>Terms of Use</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" className={link}>Privacy Policy</a>. <span className="text-[#d70015]" aria-hidden="true">*</span></span>
           </label>
           <p className="text-xs text-[#6e6e73]"><span className="text-[#d70015]" aria-hidden="true">*</span> Required</p>
         </fieldset>
