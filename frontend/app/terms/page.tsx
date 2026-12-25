@@ -106,7 +106,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Use"
       summary="Plain rules for using MediCare. The short version: it is an AI helper, not a doctor, and not for emergencies."
-      updated="8 November 2026"
+      updated="25 December 2026"
       sections={sections}
     />
   )
