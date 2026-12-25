@@ -24,7 +24,7 @@ const sections: LegalSection[] = [
     title: 'Adults only (18+)',
     body: (
       <>
-        <p>Consultations — including doctor video consultations, psychology, wellness sessions and chat — are for adults aged <strong>18 years or older only</strong>. Under-18s cannot start a consultation, with or without a parent or guardian.</p>
+        <p>Consultations — including doctor video consultations, wellness sessions and chat — are for adults aged <strong>18 years or older only</strong>. Under-18s cannot start a consultation, with or without a parent or guardian.</p>
         <p>Before a consultation starts, you must tick the confirmation boxes that you are 18 or older and that you understand the doctors are AI assistants, not real doctors. Choosing &ldquo;I am under 18&rdquo; stops the consultation from starting. Your confirmation is kept on your device for that visit only, and you will be asked again on your next visit.</p>
         <p>You can browse the home page and read the safety information without confirming your age.</p>
       </>

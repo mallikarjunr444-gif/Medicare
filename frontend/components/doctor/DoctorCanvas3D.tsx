@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { DoctorId, DoctorState } from '@/lib/doctorTypes'
 import { DOCTORS } from '@/lib/doctorTypes'
+import { mouthChannel } from '@/lib/visemes'
 import { Volume2, VolumeX, Sparkles, AlertCircle, RefreshCw, Eye } from 'lucide-react'
 
 interface DoctorCanvas3DProps {
@@ -53,6 +54,8 @@ export function DoctorCanvas3D({
     gltfModel?: THREE.Object3D
     morphMeshes?: THREE.Mesh[]
   } | null>(null)
+  const gltfModelRef = useRef<THREE.Object3D | null>(null)
+  const gltfMorphMeshesRef = useRef<THREE.Mesh[]>([])
 
   const [isLoading, setIsLoading] = useState(true)
   const [modelType, setModelType] = useState<'procedural' | 'glb'>('procedural')
@@ -485,13 +488,19 @@ export function DoctorCanvas3D({
   const tryLoadGLB = useCallback((scene: THREE.Scene, docId: DoctorId) => {
     const glbUrl = `/avatars/${docId}.glb`
     const loader = new GLTFLoader()
+    gltfModelRef.current = null
+    gltfMorphMeshesRef.current = []
 
     loader.load(
       glbUrl,
       (gltf) => {
         const model = gltf.scene
-        model.position.set(0, -0.7, 0)
-        model.scale.set(1, 1, 1)
+        const bounds = new THREE.Box3().setFromObject(model)
+        const size = bounds.getSize(new THREE.Vector3())
+        const center = bounds.getCenter(new THREE.Vector3())
+        const scale = Math.min(1.48 / Math.max(size.x, 0.001), 1.28 / Math.max(size.y, 0.001))
+        model.scale.setScalar(scale)
+        model.position.set(-center.x * scale, 0.28 - center.y * scale, -center.z * scale)
 
         // Find meshes with morph targets
         const morphMeshes: THREE.Mesh[] = []
@@ -504,9 +513,12 @@ export function DoctorCanvas3D({
         // Clean up procedural rig and mount GLB
         if (rigRef.current) {
           scene.remove(rigRef.current.rootGroup)
+          rigRef.current = null
         }
 
         const headNode = model.getObjectByName('Head') || model.getObjectByName('head') || model
+        gltfModelRef.current = model
+        gltfMorphMeshesRef.current = morphMeshes
 
         scene.add(model)
         setModelType('glb')
@@ -515,6 +527,8 @@ export function DoctorCanvas3D({
       undefined,
       (err) => {
         // Expected if custom GLB isn't placed yet — use our procedural rig
+        gltfModelRef.current = null
+        gltfMorphMeshesRef.current = []
         buildDoctorRig(scene, docId)
         setModelType('procedural')
       }
@@ -658,6 +672,22 @@ export function DoctorCanvas3D({
 
       const t = animTimeRef.current
       const rig = rigRef.current
+      const blink = blinkStateRef.current
+      if (!blink.isBlinking && t > blink.nextBlinkTime) {
+        blink.isBlinking = true
+        blink.progress = 0
+      }
+      let blinkValue = 0
+      if (blink.isBlinking) {
+        blink.progress += dt * 7.5
+        blinkValue = Math.sin(blink.progress * Math.PI)
+        if (blink.progress >= 1.0) {
+          blink.isBlinking = false
+          blink.progress = 0
+          blink.nextBlinkTime = t + 2.5 + Math.random() * 2.5
+          blinkValue = 0
+        }
+      }
 
       if (rig) {
         // 1. Natural Breathing Cycle (14 breaths per min ~ 0.23 Hz)
@@ -746,30 +776,10 @@ export function DoctorCanvas3D({
         rig.leftEyebrow.rotation.z = 0.08 + browTilt
         rig.rightEyebrow.rotation.z = -0.08 - browTilt
 
-        // 4. Natural Blinking Loop (Every 2.8 - 4.5 seconds)
-        const blink = blinkStateRef.current
-        if (!blink.isBlinking && t > blink.nextBlinkTime) {
-          blink.isBlinking = true
-          blink.progress = 0
-        }
-
-        if (blink.isBlinking) {
-          blink.progress += dt * 7.5 // ~130ms quick natural blink
-          const blinkValue = Math.sin(blink.progress * Math.PI)
-
-          if (blink.progress >= 1.0) {
-            blink.isBlinking = false
-            blink.progress = 0
-            blink.nextBlinkTime = t + 2.5 + Math.random() * 2.5
-            rig.leftEyelid.rotation.x = -Math.PI / 2
-            rig.rightEyelid.rotation.x = -Math.PI / 2
-          } else {
-            // Eyelid closes smoothly from -PI/2 (open) to 0 (closed)
-            const angle = -Math.PI / 2 + blinkValue * (Math.PI / 2)
-            rig.leftEyelid.rotation.x = angle
-            rig.rightEyelid.rotation.x = angle
-          }
-        }
+        // Natural blinking stays in sync across procedural and photo-relief avatars.
+        const lidAngle = -Math.PI / 2 + blinkValue * (Math.PI / 2)
+        rig.leftEyelid.rotation.x = lidAngle
+        rig.rightEyelid.rotation.x = lidAngle
 
         // 5. Lip-Sync & Viseme Articulation
         let jawOpen = 0
@@ -821,6 +831,60 @@ export function DoctorCanvas3D({
         rig.lowerLip.scale.set(lipStretch, 1, 1)
         rig.teethMesh.position.y = -0.005 - jawOpen * 0.4
         rig.tongueMesh.visible = tongueVisible || jawOpen > 0.02
+      } else if (gltfModelRef.current) {
+        const model = gltfModelRef.current
+        let targetPitch = Math.sin(t * 0.6) * 0.012
+        let targetYaw = Math.sin(t * 0.4) * 0.016
+        let targetRoll = Math.cos(t * 0.5) * 0.008
+        if (doctorState === 'listening') {
+          targetPitch = 0.035 + Math.sin(t * 1.8) * 0.012
+          targetYaw = Math.sin(t * 0.7) * 0.022
+          targetRoll = 0.018
+        } else if (doctorState === 'thinking') {
+          targetPitch = -0.035
+          targetYaw = 0.08 + Math.sin(t * 0.8) * 0.02
+          targetRoll = -0.03
+        } else if (doctorState === 'speaking' || doctorState === 'explaining') {
+          targetPitch = Math.sin(t * 2.6) * 0.025
+          targetYaw = Math.cos(t * 1.2) * 0.025
+          targetRoll = Math.sin(t * 1.7) * 0.012
+        } else if (doctorState === 'interrupted') {
+          targetPitch = -0.02
+          targetYaw = 0
+          targetRoll = 0
+        }
+        const follow = 1 - Math.exp(-dt * 1.6)
+        headAnglesRef.current.pitch += (targetPitch - headAnglesRef.current.pitch) * follow
+        headAnglesRef.current.yaw += (targetYaw - headAnglesRef.current.yaw) * follow
+        headAnglesRef.current.roll += (targetRoll - headAnglesRef.current.roll) * follow
+        model.rotation.set(headAnglesRef.current.pitch, headAnglesRef.current.yaw, headAnglesRef.current.roll)
+        model.position.y = 0.28 + Math.sin(t * 1.46) * 0.004
+
+        const setMorph = (name: string, value: number) => {
+          for (const mesh of gltfMorphMeshesRef.current) {
+            const index = mesh.morphTargetDictionary?.[name]
+            if (index !== undefined && mesh.morphTargetInfluences) mesh.morphTargetInfluences[index] = value
+          }
+        }
+        // Keep the photo's original lip shape; the Smile morph is only a light corner lift.
+        const smile = doctorState === 'disconnected' ? 0.04 : doctorState === 'thinking' ? 0.12 : 0.0
+        const brow = doctorState === 'thinking' ? 0.22 : doctorState === 'listening' ? 0.12 : 0.08
+        const gaze = Math.sin(t * 0.54) * 0.45
+        const hair = Math.sin(t * 0.78) * 0.38
+        const mouth = doctorState === 'speaking'
+          ? Math.min(0.72, mouthChannel.active ? mouthChannel.open : audioLevel > 0.05 ? audioLevel * 1.25 : 0.18 + 0.42 * Math.abs(Math.sin(t * 6.2)))
+          : doctorState === 'explaining'
+            ? 0.16 + Math.sin(t * 3.8) * 0.05
+            : 0
+        setMorph('Smile', smile)
+        setMorph('Brow_Raise', brow)
+        setMorph('Mouth_Open', mouth)
+        setMorph('Blink_L', blinkValue)
+        setMorph('Blink_R', blinkValue)
+        setMorph('Gaze_Left', Math.max(0, -gaze))
+        setMorph('Gaze_Right', Math.max(0, gaze))
+        setMorph('Hair_Sway_L', Math.max(0, hair))
+        setMorph('Hair_Sway_R', Math.max(0, -hair))
       }
 
       if (rendererRef.current && sceneRef.current && cameraRef.current) {

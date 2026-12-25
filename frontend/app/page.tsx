@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import {
-  CalendarDays,
-  Brain,
   HeartPulse,
   History,
   CreditCard,
@@ -27,8 +25,6 @@ import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { AgeConsentGate, hasAgeConsent, rememberAgeConsent } from '@/components/site/AgeConsentGate'
 import { ClosingCta, DoctorTiles, Faq, FeatureTiles, Hero, HowItWorks, Safety, SiteFooter } from '@/components/site/HomeSections'
 import { CompareDoctors, HighlightChips, HighlightsGallery, LanguageViewer, LocalNav } from '@/components/site/ProductSections'
-import type { AppointmentRequestResult } from '@/components/doctor/SpecialistBookingModal'
-const SpecialistBookingModal = dynamic(() => import('@/components/doctor/SpecialistBookingModal').then((m) => m.SpecialistBookingModal), { ssr: false })
 import type { DoctorId } from '@/lib/doctorTypes'
 
 const DoctorVideoCall = dynamic(
@@ -55,12 +51,9 @@ const AdminKnowledgeDashboard = dynamic(
 const ProfilePage = dynamic(() => import('@/components/profile/ProfilePage').then((m) => m.ProfilePage), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const AbhaWorkspace = dynamic(() => import('@/components/abdm/AbhaWorkspace').then((m) => m.AbhaWorkspace), { ssr: false, loading: () => <PanelLoader label="Loading ABHA workspace" /> })
 const PatientDashboard = dynamic(() => import('@/components/patient/PatientDashboard').then((m) => m.PatientDashboard), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
-const PsychologyConsultation = dynamic(() => import('@/components/psychology/PsychologyConsultation').then((m) => m.PsychologyConsultation), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
-const ObserverPage = dynamic(() => import('@/components/psychology/ObserverPage').then((m) => m.ObserverPage), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const WellnessSession = dynamic(() => import('@/components/wellness/WellnessSession').then((m) => m.WellnessSession), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const MentalWellnessHub = dynamic(() => import('@/components/wellness/MentalWellnessHub').then((m) => m.MentalWellnessHub), { ssr: false, loading: () => <PanelLoader label="Loading Mental Wellness Hub" /> })
 const PatientNotesPanel = dynamic(() => import('@/components/patient/PatientNotesPanel').then((m) => m.PatientNotesPanel), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
-const AppointmentWorkspace = dynamic(() => import('@/components/patient/AppointmentWorkspace').then((m) => m.AppointmentWorkspace), { ssr: false, loading: () => <PanelLoader label="Loading" /> })
 const SignInDialog = dynamic(() => import('@/components/auth/SignInDialog').then((m) => m.SignInDialog), { ssr: false, loading: () => null })
 
 function PanelLoader({ label }: Readonly<{ label: string }>) {
@@ -72,20 +65,18 @@ function PanelLoader({ label }: Readonly<{ label: string }>) {
   )
 }
 
-type View = 'home' | 'profile' | 'abha' | 'patient' | 'consultation' | 'psychology' | 'wellness' | 'mentalwellness' | 'chat' | 'notes' | 'appointments' | 'history' | 'settings' | 'admin'
+type View = 'home' | 'profile' | 'abha' | 'patient' | 'consultation' | 'wellness' | 'mentalwellness' | 'chat' | 'notes' | 'history' | 'settings' | 'admin'
 
 /** Views that start a health consultation — adults (18+) only, confirmed with the tick-box gate. Browsing the home page never needs this. */
-const AGE_RESTRICTED_VIEWS: View[] = ['consultation', 'psychology', 'wellness', 'mentalwellness', 'chat']
+const AGE_RESTRICTED_VIEWS: View[] = ['consultation', 'wellness', 'mentalwellness', 'chat']
 
 const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
   { id: 'home', icon: HeartPulse, label: 'Home' },
   { id: 'consultation', icon: Stethoscope, label: 'Consultation' },
-  { id: 'psychology', icon: Brain, label: 'Psychology' },
   { id: 'wellness', icon: HeartPulse, label: 'Wellness' },
   { id: 'mentalwellness', icon: Sparkles, label: 'Mental Hub' },
   { id: 'abha', icon: CreditCard, label: 'ABHA' },
   { id: 'notes', icon: NotebookPen, label: 'Notes' },
-  { id: 'appointments', icon: CalendarDays, label: 'Appointments' },
   { id: 'history', icon: History, label: 'History' },
   { id: 'patient', icon: UserRound, label: 'Patient' },
   { id: 'admin', icon: ShieldCheck, label: 'Knowledge' },
@@ -93,7 +84,7 @@ const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
 ]
 
 const mobileMoreItems: typeof navItems = [
-  ...navItems.filter(({ id }) => ['home', 'abha', 'mentalwellness', 'notes', 'appointments', 'settings', 'admin'].includes(id)),
+  ...navItems.filter(({ id }) => ['home', 'abha', 'mentalwellness', 'notes', 'settings', 'admin'].includes(id)),
   { id: 'profile', icon: UserRound, label: 'Profile' },
 ]
 
@@ -121,10 +112,6 @@ export default function Home() {
   const [resumeSessionId, setResumeSessionId] = useState<string | null>(null)
   const [view, setView] = useState<View>('home')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [observerToken, setObserverToken] = useState<string | null>(null)
-  useEffect(() => { setObserverToken(new URLSearchParams(window.location.search).get('observer')) }, [])
-  const [appointmentDialogOpen, setAppointmentDialogOpen] = useState(false)
-  const [latestAppointmentRequest, setLatestAppointmentRequest] = useState<AppointmentRequestResult | null>(null)
   // 18+ tick-box gate: holds the consultation the visitor asked for until they confirm.
   const [ageGateOpen, setAgeGateOpen] = useState(false)
   const [pendingView, setPendingView] = useState<View | null>(null)
@@ -186,8 +173,6 @@ export default function Home() {
 
   const showMobileNavigation = view !== 'consultation'
 
-  if (observerToken) return <ObserverPage token={observerToken} />
-
   return (
     <div className={`min-h-screen overflow-x-clip bg-white text-[#1d1d1f] ${showMobileNavigation ? 'pb-20 lg:pb-0' : ''}`}>
       {view !== 'consultation' && (
@@ -207,7 +192,6 @@ export default function Home() {
       )}
 
       <main id="main-content" className={view === 'consultation' ? 'min-h-[100dvh]' : view === 'home' ? 'min-h-[calc(100dvh-3rem)]' : 'min-h-[calc(100dvh-3rem)] bg-[#f5f5f7]'}>
-        {view === 'psychology' && <PsychologyConsultation onExit={() => navigate('home')} />}
         {view === 'wellness' && <WellnessSession onExit={() => navigate('home')} />}
         {view === 'mentalwellness' && <MentalWellnessHub onExit={() => navigate('home')} />}
 
@@ -249,15 +233,6 @@ export default function Home() {
         )}
 
         {view === 'notes' && <PatientNotesPanel />}
-
-        {view === 'appointments' && (
-          <AuthGuard what="your appointments">
-            <AppointmentWorkspace
-              onRequestAppointment={() => setAppointmentDialogOpen(true)}
-              latestRequest={latestAppointmentRequest}
-            />
-          </AuthGuard>
-        )}
 
         {view === 'home' && (
           <>
@@ -340,13 +315,6 @@ export default function Home() {
         />
       )}
 
-      {appointmentDialogOpen && (
-        <SpecialistBookingModal
-          isOpen
-          onClose={() => setAppointmentDialogOpen(false)}
-          onAppointmentBooked={(request) => setLatestAppointmentRequest(request)}
-        />
-      )}
     </div>
   )
 }

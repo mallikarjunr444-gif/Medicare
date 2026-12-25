@@ -209,28 +209,30 @@ export function DoctorTiles({ onSelectDoctor }: { onSelectDoctor: (id: DoctorId)
             const doctor = DOCTORS[id]
             const image = DOCTOR_IMAGE[id]
             return (
-              <article key={id} className="flex flex-col overflow-hidden rounded-[28px] bg-[#f5f5f7] text-center">
-                <div className="px-6 pb-8 pt-10 sm:px-10 sm:pb-10 sm:pt-12">
-                  <h3 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] text-[#1d1d1f] sm:text-[40px]">{doctor.name}</h3>
-                  <p className="mt-2 text-[19px] leading-[1.35] text-[#1d1d1f]">{doctor.specialty}</p>
-                  <p className="mt-2 text-[13px] font-medium text-[#515154]">18+ · AI doctor — not a real person</p>
-                  <p className="mx-auto mt-3 max-w-[420px] text-[17px] leading-[1.45] text-[#6e6e73]">{doctor.bio}</p>
-                  <div className="mt-6">
-                    <PillButton onClick={() => onSelectDoctor(id)}>Talk to {doctor.name}</PillButton>
+              <Reveal key={id} className="h-full">
+                <article className="flex h-full flex-col overflow-hidden rounded-[28px] bg-[#f5f5f7] text-center transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgba(29,29,31,.35)]">
+                  <div className="px-6 pb-8 pt-10 sm:px-10 sm:pb-10 sm:pt-12">
+                    <h3 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] text-[#1d1d1f] sm:text-[40px]">{doctor.name}</h3>
+                    <p className="mt-2 text-[19px] leading-[1.35] text-[#1d1d1f]">{doctor.specialty}</p>
+                    <p className="mt-2 text-[13px] font-medium text-[#515154]">18+ · AI doctor — not a real person</p>
+                    <p className="mx-auto mt-3 max-w-[420px] text-[17px] leading-[1.45] text-[#6e6e73]">{doctor.bio}</p>
+                    <div className="mt-6">
+                      <PillButton onClick={() => onSelectDoctor(id)}>Talk to {doctor.name}</PillButton>
+                    </div>
                   </div>
-                </div>
-                <div className="relative mt-auto aspect-[4/3] w-full">
-                  <Image
-                    src={image.src}
-                    alt={`${doctor.name}, an AI physician`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 620px"
-                    loading="lazy"
-                    className="object-cover"
-                    style={{ objectPosition: image.position }}
-                  />
-                </div>
-              </article>
+                  <div className="relative mt-auto aspect-[4/3] w-full">
+                    <Image
+                      src={image.src}
+                      alt={`${doctor.name}, an AI physician`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 620px"
+                      loading="lazy"
+                      className="object-cover"
+                      style={{ objectPosition: image.position }}
+                    />
+                  </div>
+                </article>
+              </Reveal>
             )
           })}
         </div>
@@ -338,13 +340,13 @@ export function HowItWorks() {
         <TextReveal as="h2" className={`${H2} mx-auto max-w-[760px] text-center`}>Three steps. About five minutes.</TextReveal>
         <ol className="mt-12 grid gap-10 sm:mt-16 md:grid-cols-3 md:gap-8">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="border-t border-[#d2d2d7] pt-6">
+            <Reveal as="li" key={step.title} className="group border-t border-[#d2d2d7] pt-6 transition-colors duration-300 hover:border-[#0071e3]">
               <span className="block text-[56px] font-semibold leading-none tracking-[-0.03em] text-[#d2d2d7]" aria-hidden="true">
                 {i + 1}
               </span>
-              <h3 className="mt-5 text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1d1d1f]">{step.title}</h3>
+              <h3 className="mt-5 text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1d1d1f] transition-colors duration-300 group-hover:text-[#0058b0]">{step.title}</h3>
               <p className="mt-2 text-[17px] leading-[1.5] text-[#6e6e73]">{step.body}</p>
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>
@@ -371,10 +373,10 @@ export function Safety() {
         </div>
         <dl className="space-y-7">
           {SAFETY.map((item) => (
-            <div key={item.lead}>
+            <Reveal key={item.lead}>
               <dt className="text-[21px] font-semibold leading-[1.25] tracking-[-0.015em] text-[#1d1d1f]">{item.lead}</dt>
               <dd className="mt-1 text-[17px] leading-[1.5] text-[#6e6e73]">{item.body}</dd>
-            </div>
+            </Reveal>
           ))}
         </dl>
       </div>

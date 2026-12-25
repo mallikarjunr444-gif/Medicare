@@ -257,7 +257,9 @@ export class PortraitWarp {
   constructor(private readonly face: DoctorFaceData, hair?: HairSwayRegion) {
     this.a = buildAnchors(face)
     this.cells = buildCells(this.a)
-    this.maxOpenPx = this.a.mouth.w * 0.27
+    // Leave enough separation for the dark inner-mouth shape to read at normal
+    // preview size while keeping the jaw within the photo's original lip line.
+    this.maxOpenPx = this.a.mouth.w * 0.34
     this.hair = hair ? buildHair(face, hair) : null
   }
 
@@ -377,12 +379,12 @@ export class PortraitWarp {
   drawHair(ctx: CanvasRenderingContext2D, img: CanvasImageSource, t: number) {
     const hair = this.hair
     if (!hair) return
-    const sway = 0.72 + 0.28 * Math.sin(t * 0.43)
+    const sway = 0.78 + 0.22 * Math.sin(t * 0.32)
     for (const band of hair.bands) {
       for (const c of band.cols) {
         const wave =
-          0.62 * Math.sin(t * 1.1 + band.y * 0.018 + c.side * 2.1) +
-          0.38 * Math.sin(t * 2.3 + band.y * 0.031 + c.side * 0.7 + 1.3)
+          0.72 * Math.sin(t * 0.78 + band.y * 0.018 + c.side * 2.1) +
+          0.28 * Math.sin(t * 1.22 + band.y * 0.031 + c.side * 0.7 + 1.3)
         const shift = hair.amplitude * sway * band.k * c.k * wave
         ctx.drawImage(img, c.x - shift, band.y, c.w, band.h, c.x, band.y, c.w, band.h)
       }

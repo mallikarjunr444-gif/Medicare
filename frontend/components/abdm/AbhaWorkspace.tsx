@@ -667,24 +667,28 @@ export function AbhaWorkspace({ onDoneWithoutAbha, onProfileLinked }: Readonly<A
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0058b0]">
-            ABDM Milestone 1 · HIE-CM ({config?.entityType ?? 'private'})
+            {config?.configured ? `ABDM Milestone 1 · HIE-CM (${config.entityType})` : 'ABDM · Coming soon'}
           </p>
           <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-[#1d1d1f]">
             ABHA Verification, Creation & Scan and Share
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-[#6e6e73]">
-            Verify or create an Ayushman Bharat Health Account before confirming patient details. Linking an ABHA is optional for care.
+            {config?.configured
+              ? 'Verify or create an Ayushman Bharat Health Account before confirming patient details. Linking an ABHA is optional for care.'
+              : 'ABHA verification, creation, and Scan & Share are coming soon. Linking an ABHA is optional—you can continue without one.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={resetAllPatientState}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-3.5 text-xs font-medium text-[#1d1d1f] hover:bg-[#f5f5f7]"
-          >
-            <RotateCcw size={13} aria-hidden="true" /> New Patient / Reset
-          </button>
+          {config?.configured && (
+            <button
+              type="button"
+              onClick={resetAllPatientState}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-3.5 text-xs font-medium text-[#1d1d1f] hover:bg-[#f5f5f7]"
+            >
+              <RotateCcw size={13} aria-hidden="true" /> New Patient / Reset
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -713,18 +717,8 @@ export function AbhaWorkspace({ onDoneWithoutAbha, onProfileLinked }: Readonly<A
         </div>
       )}
 
-      {config && !config.configured && (
-        <div className="mt-5 rounded-2xl border border-[#e08b00]/35 bg-[#fffaf0] px-4 py-3 text-xs text-[#6b3c00]">
-          ABDM gateway secrets (<code className="font-mono">ABDM_CLIENT_ID</code> / <code className="font-mono">ABDM_CLIENT_SECRET</code>) are not configured on the Worker yet. Screen validations, consent capture, local QR parsing, and counter QR generation remain testable; live sandbox calls require onboarding credentials.
-        </div>
-      )}
-      {configErr && (
-        <p role="alert" className="mt-4 rounded-xl bg-[#fff8f7] px-4 py-2.5 text-xs text-[#b3261e]">
-          {configErr}
-        </p>
-      )}
-
       {/* Top Navigation Tabs */}
+      {config?.configured && (
       <div className="mt-6 flex flex-wrap gap-2 border-b border-[#d2d2d7] pb-3" role="tablist" aria-label="ABHA M1 modes">
         {[
           { id: 'verify' as WorkspaceTab, icon: Search, label: 'Verify / Find ABHA' },
@@ -748,9 +742,10 @@ export function AbhaWorkspace({ onDoneWithoutAbha, onProfileLinked }: Readonly<A
           </button>
         ))}
       </div>
+      )}
 
       {/* ── TAB 1: VERIFY / FIND ABHA ── */}
-      {tab === 'verify' && (
+      {config?.configured && tab === 'verify' && (
         <div className="mt-6 space-y-5">
           {verifyStage === 'identify' && (
             <form onSubmit={startVerifySubmit} noValidate className="rounded-2xl border border-[#d2d2d7] bg-white p-5 space-y-5">
@@ -1071,7 +1066,7 @@ export function AbhaWorkspace({ onDoneWithoutAbha, onProfileLinked }: Readonly<A
       )}
 
       {/* ── TAB 2: CREATE ABHA BY AADHAAR OTP (CRT_ABHA_101..116) ── */}
-      {tab === 'create' && (
+      {config?.configured && tab === 'create' && (
         <div className="mt-6 space-y-5">
           {createNotice && (
             <div className="rounded-2xl border border-[#0071e3]/25 bg-[#f4f8fe] px-4 py-3 text-sm text-[#0058b0]">
@@ -1408,14 +1403,14 @@ export function AbhaWorkspace({ onDoneWithoutAbha, onProfileLinked }: Readonly<A
       )}
 
       {/* ── TAB 3: SCAN & SHARE COUNTER ── */}
-      {tab === 'scan_share' && (
+      {config?.configured && tab === 'scan_share' && (
         <div className="mt-6">
           <ScanAndSharePanel />
         </div>
       )}
 
       {/* ── TAB 4: READ ABHA CARD QR (VRFY_ABHA_501) ── */}
-      {tab === 'read_qr' && (
+      {config?.configured && tab === 'read_qr' && (
         <form onSubmit={handleParseQr} className="mt-6 rounded-2xl border border-[#d2d2d7] bg-white p-5 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -1442,6 +1437,28 @@ export function AbhaWorkspace({ onDoneWithoutAbha, onProfileLinked }: Readonly<A
             {qrBusy && <Loader2 size={14} className="animate-spin" />} Populate Registration Form
           </button>
         </form>
+      )}
+      {!config?.configured && (
+        <div role="status" aria-live="polite" className="mt-6 rounded-2xl border border-[#d2d2d7] bg-white p-6 sm:p-8">
+          <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f5f5f7] text-[#0058b0]">
+              <CreditCard size={21} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-lg font-semibold text-[#1d1d1f]">
+                {configErr ? 'ABHA services are temporarily unavailable' : config ? 'Coming soon' : 'Checking availability'}
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6e6e73]">
+                {configErr
+                  ? 'We could not check ABHA availability right now. You can continue using MediCare without linking an ABHA.'
+                  : config
+                    ? 'ABHA verification, account creation, and Scan & Share will be available here soon. You can continue using MediCare without linking an ABHA.'
+                    : 'Checking whether ABHA services are ready. You can continue without linking an ABHA.'}
+              </p>
+              {configErr && <p role="alert" className="mt-3 text-xs text-[#b3261e]">{configErr}</p>}
+            </div>
+          </div>
+        </div>
       )}
     </section>
   )
