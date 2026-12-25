@@ -242,18 +242,6 @@ def main() -> None:
                          cavity_mat, 0.414, 0.026, "Mouth_Open")
     cavity["detail"] = "Appears with the Mouth_Open shape key."
 
-    # A restrained upper-tooth glint makes an open speaking pose read as a
-    # mouth without covering the original lips with a broad white block.
-    teeth_mat = bpy.data.materials.new("NaturalUpperTeeth")
-    teeth_mat.diffuse_color = (0.72, 0.63, 0.52, 1.0)
-    teeth_mat.use_nodes = True
-    teeth_bsdf = teeth_mat.node_tree.nodes.get("Principled BSDF")
-    teeth_bsdf.inputs["Base Color"].default_value = (0.72, 0.63, 0.52, 1.0)
-    teeth_bsdf.inputs["Roughness"].default_value = 0.55
-    teeth = shape_patch("MouthUpperTeeth", 0.509, 0.4115, 0.027, 0.004,
-                        teeth_mat, 0.4115, 0.034, "Mouth_Open")
-    teeth["detail"] = "Small warm upper-tooth highlight during speech."
-
     # Subtle professional relief, lit for a useful Blender preview.
     light_data = bpy.data.lights.new("Softbox_Key", "AREA")
     light = bpy.data.objects.new("Softbox_Key", light_data)
@@ -295,7 +283,7 @@ def main() -> None:
     scene.view_settings.view_transform = "AgX"
 
     # Store a friendly pose in the editable .blend. Web GLB users drive these keys themselves.
-    for obj in (avatar, *[o for o in bpy.context.scene.objects if o.name.endswith("LidPatch")], cavity, teeth):
+    for obj in (avatar, *[o for o in bpy.context.scene.objects if o.name.endswith("LidPatch")], cavity):
         keys = obj.data.shape_keys
         if not keys:
             continue
@@ -349,17 +337,11 @@ def main() -> None:
     cavity.data.shape_keys.animation_data_create()
     cavity_action = bpy.data.actions.new("Ananya_Speaking_Mouth_Interior")
     cavity.data.shape_keys.animation_data.action = cavity_action
-    teeth.data.shape_keys.animation_data_create()
-    teeth_action = bpy.data.actions.new("Ananya_Speaking_Teeth")
-    teeth.data.shape_keys.animation_data.action = teeth_action
     for frame, value in speech_motion:
         mouth_key.value = value
         mouth_key.keyframe_insert(data_path="value", frame=frame, group="Speech lip sync demo")
         cavity_key.value = value
         cavity_key.keyframe_insert(data_path="value", frame=frame, group="Speech mouth interior")
-        teeth_key = teeth.data.shape_keys.key_blocks["Mouth_Open"]
-        teeth_key.value = max(0.0, min(0.68, (value - 0.12) * 0.88))
-        teeth_key.keyframe_insert(data_path="value", frame=frame, group="Speech teeth highlight")
     for frame, value in ((1, 0.0), (31, 0.0), (32, 0.35), (33, 1.0), (34, 0.35), (35, 0.0), (72, 0.0)):
         blink_l.value = value
         blink_r.value = value
