@@ -195,7 +195,7 @@ def main() -> None:
 
     def mouth_open(u: float, v: float) -> tuple[float, float, float]:
         w = gauss(u, v, 0.509, 0.414, 0.027, 0.025)
-        return (0.0, -0.028 * w * max(0.0, min(1.0, (v - 0.405) / 0.025)), 0.0)
+        return (0.0, -0.016 * w * max(0.0, min(1.0, (v - 0.405) / 0.025)), 0.0)
 
     put_shape(avatar, "Mouth_Open", mouth_open)
 
@@ -236,7 +236,7 @@ def main() -> None:
     cavity_bsdf = cavity_mat.node_tree.nodes.get("Principled BSDF")
     cavity_bsdf.inputs["Base Color"].default_value = (0.27, 0.065, 0.075, 1.0)
     cavity_bsdf.inputs["Roughness"].default_value = 0.75
-    cavity = shape_patch("MouthCavity", 0.509, 0.414, 0.047, 0.009,
+    cavity = shape_patch("MouthCavity", 0.509, 0.414, 0.040, 0.006,
                          cavity_mat, 0.414, 0.026, "Mouth_Open")
     cavity["detail"] = "Appears with the Mouth_Open shape key."
 
@@ -336,9 +336,9 @@ def main() -> None:
     cavity_action = bpy.data.actions.new("Ananya_Speaking_Mouth_Interior")
     cavity.data.shape_keys.animation_data.action = cavity_action
     for frame, value in speech_motion:
-        mouth_key.value = value
+        mouth_key.value = value * 0.72
         mouth_key.keyframe_insert(data_path="value", frame=frame, group="Speech lip sync demo")
-        cavity_key.value = value
+        cavity_key.value = value * 0.72
         cavity_key.keyframe_insert(data_path="value", frame=frame, group="Speech mouth interior")
     for frame, value in ((1, 0.0), (31, 0.0), (32, 0.35), (33, 1.0), (34, 0.35), (35, 0.0), (72, 0.0)):
         blink_l.value = value
