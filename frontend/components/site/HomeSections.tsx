@@ -140,7 +140,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           </PillButton>
           <TextLink href="#how-it-works">See how it works</TextLink>
         </motion.div>
-        <p className="mt-4 text-[14px] text-[#515154]">No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></p>
+        <p className="mt-4 text-[14px] text-[#515154]">18+ only for consultations · No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></p>
       </div>
 
       <div className="mx-auto mt-12 max-w-[1240px] px-3 sm:mt-16 sm:px-5">
@@ -213,6 +213,7 @@ export function DoctorTiles({ onSelectDoctor }: { onSelectDoctor: (id: DoctorId)
                 <div className="px-6 pb-8 pt-10 sm:px-10 sm:pb-10 sm:pt-12">
                   <h3 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] text-[#1d1d1f] sm:text-[40px]">{doctor.name}</h3>
                   <p className="mt-2 text-[19px] leading-[1.35] text-[#1d1d1f]">{doctor.specialty}</p>
+                  <p className="mt-2 text-[13px] font-medium text-[#515154]">18+ · AI doctor — not a real person</p>
                   <p className="mx-auto mt-3 max-w-[420px] text-[17px] leading-[1.45] text-[#6e6e73]">{doctor.bio}</p>
                   <div className="mt-6">
                     <PillButton onClick={() => onSelectDoctor(id)}>Talk to {doctor.name}</PillButton>
@@ -354,6 +355,7 @@ export function HowItWorks() {
 /* ───────────────────────── safety ───────────────────────── */
 
 const SAFETY = [
+  { lead: 'Adults only (18+).', body: 'Consultations are only for people aged 18 or older, who tick a confirmation box before they start. You can browse this page freely.' },
   { lead: 'They are AI.', body: 'The doctors say so, and never claim to be human clinicians.' },
   { lead: 'Not for emergencies.', body: 'If you think it is serious, call 112 first. Warning signs in a conversation point you to urgent care.' },
   { lead: 'No diagnosis.', body: 'You get information and preliminary guidance. A qualified clinician makes the diagnosis and prescribes.' },
@@ -383,6 +385,7 @@ export function Safety() {
 /* ───────────────────────── faq ───────────────────────── */
 
 const FAQ = [
+  ['Who can use MediCare?', 'Consultations are for adults aged 18 and over only. Before a consultation you tick a box confirming you are 18 or older and understand the doctors are AI assistants, not real doctors. If you are under 18, the consultation will not start — you can still browse this page.'],
   ['Is this a consultation with a human doctor?', 'No. MediCare uses clearly identified AI care assistants for preliminary health information and guidance. They do not replace a qualified clinician.'],
   ['What can I talk about?', 'Symptoms, reports, questions about your wellbeing, or anything you want to understand before deciding on a next step.'],
   ['What is the Mental Wellness Hub?', 'A self-service section with guided breathing, stress management, sleep tips, mindfulness exercises, and depression and anxiety awareness — available in Kannada, Hindi and English. Find it in the app navigation under "Mental Hub".'],
@@ -471,6 +474,7 @@ export function SiteFooter() {
           <li>The doctors are AI characters, not real people. Replies can be incomplete or wrong; confirm anything important with a qualified clinician.</li>
           <li>Kannada, Hindi and English are supported. Voice and subtitle quality depends on your device, browser and connection.</li>
           <li>Guest sessions are temporary and are deleted automatically. See the <a href="/privacy" className="underline">Privacy Policy</a>.</li>
+          <li>Consultations are for adults aged 18 years or older only. Before a consultation starts, you tick a box confirming you are 18 or older.</li>
         </ol>
         <div className="mt-8 grid grid-cols-2 gap-8 border-t border-[#d2d2d7] pt-8 sm:grid-cols-4">
           {FOOTER_COLUMNS.map((column) => (

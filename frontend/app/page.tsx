@@ -23,6 +23,7 @@ import { UserMenu } from '@/components/auth/UserMenu'
 import { PasskeyPrompt } from '@/components/auth/PasskeyPrompt'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
+import { AgeConsentGate, hasAgeConsent, rememberAgeConsent } from '@/components/site/AgeConsentGate'
 import { ClosingCta, DoctorTiles, Faq, FeatureTiles, Hero, HowItWorks, Safety, SiteFooter } from '@/components/site/HomeSections'
 import { CompareDoctors, HighlightChips, HighlightsGallery, LanguageViewer, LocalNav } from '@/components/site/ProductSections'
 import type { AppointmentRequestResult } from '@/components/doctor/SpecialistBookingModal'
@@ -72,6 +73,9 @@ function PanelLoader({ label }: Readonly<{ label: string }>) {
 
 type View = 'home' | 'profile' | 'abha' | 'patient' | 'consultation' | 'psychology' | 'wellness' | 'mentalwellness' | 'chat' | 'notes' | 'appointments' | 'history' | 'settings' | 'admin'
 
+/** Views that start a health consultation — adults (18+) only, confirmed with the tick-box gate. Browsing the home page never needs this. */
+const AGE_RESTRICTED_VIEWS: View[] = ['consultation', 'psychology', 'wellness', 'mentalwellness', 'chat']
+
 const navItems: { id: View; icon: typeof HeartPulse; label: string }[] = [
   { id: 'home', icon: HeartPulse, label: 'Home' },
   { id: 'consultation', icon: Stethoscope, label: 'Consultation' },
@@ -120,19 +124,58 @@ export default function Home() {
   useEffect(() => { setObserverToken(new URLSearchParams(window.location.search).get('observer')) }, [])
   const [appointmentDialogOpen, setAppointmentDialogOpen] = useState(false)
   const [latestAppointmentRequest, setLatestAppointmentRequest] = useState<AppointmentRequestResult | null>(null)
+  // 18+ tick-box gate: holds the consultation the visitor asked for until they confirm.
+  const [ageGateOpen, setAgeGateOpen] = useState(false)
+  const [pendingView, setPendingView] = useState<View | null>(null)
+  const [pendingDoctorId, setPendingDoctorId] = useState<DoctorId | null>(null)
 
   // Guest fallback removed – a real account is required to use MediCare.
 
   const navigate = (next: View) => {
+    if (AGE_RESTRICTED_VIEWS.includes(next) && !hasAgeConsent()) {
+      setPendingView(next)
+      setPendingDoctorId(null)
+      setAgeGateOpen(true)
+      setMobileMenuOpen(false)
+      return
+    }
     setView(next)
     setMobileMenuOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handleStartDoctorConsultation = (doctorId: DoctorId) => {
+    if (!hasAgeConsent()) {
+      setPendingDoctorId(doctorId)
+      setPendingView('consultation')
+      setAgeGateOpen(true)
+      setMobileMenuOpen(false)
+      return
+    }
     setSelectedDoctor(doctorId)
     navigate('consultation')
   }
+
+  const handleAgeConfirmed = useCallback(() => {
+    rememberAgeConsent()
+    setAgeGateOpen(false)
+    const viewToOpen = pendingView ?? 'consultation'
+    const doctorToOpen = pendingDoctorId
+    setPendingView(null)
+    setPendingDoctorId(null)
+    if (doctorToOpen) setSelectedDoctor(doctorToOpen)
+    setView(viewToOpen)
+    setMobileMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [pendingView, pendingDoctorId])
+
+  const handleAgeGateExit = useCallback(() => {
+    // Under-18 / Back / Escape: close the gate and stay on the current (browsable) page — never start a consultation.
+    setAgeGateOpen(false)
+    setPendingView(null)
+    setPendingDoctorId(null)
+    setMobileMenuOpen(false)
+  }, [])
 
   const handleResumeFromHistory = (avatarId: string, sessionId: string) => {
     setSelectedAvatar(avatarId)
@@ -272,6 +315,8 @@ export default function Home() {
           </nav>
         </>
       )}
+
+      {ageGateOpen && <AgeConsentGate onConfirm={handleAgeConfirmed} onCancel={handleAgeGateExit} />}
 
       {signInOpen && (
         <SignInDialog

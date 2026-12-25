@@ -19,6 +19,17 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'age-restriction',
+    title: 'Adults only (18+)',
+    body: (
+      <>
+        <p>Consultations — including doctor video consultations, psychology, wellness sessions and chat — are for adults aged <strong>18 years or older only</strong>. Under-18s cannot start a consultation, with or without a parent or guardian.</p>
+        <p>Before a consultation starts, you must tick the confirmation boxes that you are 18 or older and that you understand the doctors are AI assistants, not real doctors. Choosing &ldquo;I am under 18&rdquo; stops the consultation from starting. Your confirmation is kept on your device for that visit only, and you will be asked again on your next visit.</p>
+        <p>You can browse the home page and read the safety information without confirming your age.</p>
+      </>
+    ),
+  },
+  {
     id: 'not-medical-advice',
     title: 'Not medical advice',
     body: (
@@ -42,12 +53,13 @@ const sections: LegalSection[] = [
       <>
         <p>You agree to:</p>
         <ul>
+          <li>be 18 years or older yourself to start a consultation (see &ldquo;Adults only (18+)&rdquo; above);</li>
           <li>give information that is true to the best of your knowledge;</li>
           <li>use MediCare only for yourself, or for someone who has asked you to help them;</li>
           <li>not try to break, overload or reverse-engineer the service, or use it to harm others;</li>
           <li>not upload content you have no right to share, or anything unlawful.</li>
         </ul>
-        <p>You must be 18 or older, or use MediCare with a parent or guardian.</p>
+        <p>Consultations are 18+ only — there is no parent-or-guardian option for starting one.</p>
       </>
     ),
   },

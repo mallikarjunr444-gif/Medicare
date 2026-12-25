@@ -18,7 +18,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://care.medicuslabs.a
 const SITE_TITLE = 'MediCare — AI Health Guidance in Kannada, Hindi & English'
 const SITE_DESCRIPTION =
   'Talk or type your symptoms in Kannada, Hindi or English, share lab reports, and get preliminary ' +
-  'health guidance from AI assistants. Not a diagnosis.'
+  'health guidance from AI assistants. For adults aged 18 and over. Not a diagnosis.'
 
 export const viewport: Viewport = {
   width: 'device-width',

@@ -93,8 +93,8 @@ const sections: LegalSection[] = [
   },
   {
     id: 'children',
-    title: 'Children',
-    body: <p>MediCare is for adults. If you are under 18, use it only together with a parent or guardian. We do not knowingly collect data from children without that involvement.</p>,
+    title: 'Adults only (18+)',
+    body: <p>MediCare consultations are for adults aged 18 or older only. Before a consultation, we store a simple confirmation on your own device for that visit — that you ticked the box confirming you are 18 or older. We do not collect your birth date, and we do not knowingly collect data from children: under-18s cannot start a consultation.</p>,
   },
   {
     id: 'changes',

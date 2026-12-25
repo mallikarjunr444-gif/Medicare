@@ -23,6 +23,9 @@ export function LanguageLanding({ copy }: { copy: LandingCopy }) {
         {copy.emergency} <a href="tel:112" className="font-semibold underline">112</a> · <a href="tel:14416" className="font-semibold underline">14416</a>
       </p>
       <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-full bg-[#0071e3] px-6 text-white">{copy.cta}</Link>
+      <p className="mt-4 text-[15px] text-[#6e6e73]">
+        {copy.lang === 'kn' ? 'ಸಮಾಲೋಚನೆಗಳು 18 ವರ್ಷಕ್ಕಿಂತ ಮೇಲ್ಪಟ್ಟವರಿಗೆ ಮಾತ್ರ.' : 'परामर्श केवल 18 वर्ष या उससे अधिक उम्र के लोगों के लिए है।'}
+      </p>
       {copy.sections.map((s) => (
         <section key={s.heading} className="mt-10">
           <h2 className="text-[24px] font-semibold leading-[1.4]">{s.heading}</h2>

@@ -49,6 +49,7 @@ export function LocalNav({ onStart }: { onStart: () => void }) {
 /* ───────────────── highlights row (under the hero) ───────────────── */
 
 const CHIPS = [
+  { href: '#trust', label: '18+ only for consultations' },
   { href: '#highlights', label: 'Kannada, Hindi, English' },
   { href: '#highlights', label: 'Talk or type' },
   { href: '#highlights', label: 'Reports explained' },
