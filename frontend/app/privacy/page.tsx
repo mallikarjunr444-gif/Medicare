@@ -38,7 +38,7 @@ const sections: LegalSection[] = [
     id: 'camera-microphone',
     title: 'Camera and microphone',
     body: (
-      <p>Your microphone is used only during a consultation, for speech recognition built into your browser. Depending on your browser, its maker may process the audio under its own policy. Your camera preview is optional and stays on your device; it is shown to you as a small self-view and is not sent to us. You can turn either off at any time on the call screen or in your browser settings.</p>
+      <p>Your microphone is used only during a consultation, for speech recognition built into your browser. Depending on your browser, its maker may process the audio under its own policy. Your camera preview is optional and is shown to you as a small self-view. Presence on camera is checked on your device. Sampled camera frames are also sent to a vision model to note what a doctor would clearly notice: with Dr. Smit, things such as pain, swelling or distress; with Dr. Ananya, only someone being present or a visible injury or medical emergency. MediCare does not save these frames, and Dr. Ananya does not infer mood or emotion from them. You can turn either off at any time on the call screen or in your browser settings.</p>
     ),
   },
   {

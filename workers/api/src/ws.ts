@@ -1,7 +1,7 @@
 import { userIdFromToken } from "./auth";
 import { wsOriginAllowed } from "./security";
 import { sha256Hex } from "./crypto";
-import { DOCTORS, systemPrompt } from "./doctors";
+import { ANANYA_VISION_PROMPT, DOCTORS, systemPrompt } from "./doctors";
 import { evaluatePatientQuery, validateAiResponse } from "./safety";
 import { checkScope, guardReply, scopeRefusal } from "./scope";
 import { OPENING_COVERS, isSafetyQuestion, planInterview, presenceCheckIn, replayAsked } from "./interviewEngine";
@@ -462,8 +462,7 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
         return;
       }
       case "frame": {
-        // Dr. Ananya never sends camera frames to a model: vision is on-device only (see "presence").
-        if (doctorId !== "dr_ananya") void observe(data.image);
+        void observe(data.image); // Dr. Ananya: presence and visible-injury checks only (see ANANYA_VISION_PROMPT)
         return;
       }
       case "presence": {
@@ -570,7 +569,9 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
           image: bytes,
           max_tokens: 60,
           prompt:
-            "USER: This is a still frame from a patient's video consultation. In one short sentence, describe only what a doctor would clearly notice: a face showing pain or distress, holding a body part, visible redness or swelling, pale or sweaty look, slumped posture, or coughing. Do not guess or diagnose. If nothing stands out, answer exactly NONE.\nASSISTANT:",
+            doctorId === "dr_ananya"
+              ? ANANYA_VISION_PROMPT
+              : "USER: This is a still frame from a patient's video consultation. In one short sentence, describe only what a doctor would clearly notice: a face showing pain or distress, holding a body part, visible redness or swelling, pale or sweaty look, slumped posture, or coughing. Do not guess or diagnose. If nothing stands out, answer exactly NONE.\nASSISTANT:",
         }),
         8000,
         mine,
@@ -582,7 +583,11 @@ export async function handleWs(req: Request, env: Env, makeQuery: (e: Env) => Qu
         await query(`SELECT role, content FROM messages WHERE session_id = $1 ORDER BY created_at DESC LIMIT 10`, [sessionId])
       ).reverse() as Chat[];
       const lang = LANGS[language] ?? language;
-      const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-2 short sentences, no markdown.\nYou can see the patient on camera. A camera check noted (it may be wrong): "${seen}". Gently mention what you noticed and ask how they are feeling or if something hurts. Never state a diagnosis. Do not mention cameras or AI analysis.`;
+      const ana = doctorId === "dr_ananya";
+      const note = ana
+        ? "Say calmly what you noticed and ask if they are safe. If it may be an emergency, tell them to call 112 now. Do not describe their feelings or expression."
+        : "Gently mention what you noticed and ask how they are feeling or if something hurts.";
+      const sys = `${systemPrompt(doctorId)}\nCurrent consultation language: ${lang}. Respond entirely in ${lang}; use 1-2 short sentences, no markdown.\nYou can see the patient on camera. A camera check noted (it may be wrong): "${seen}". ${note} Never state a diagnosis. Do not mention cameras or AI analysis.`;
       const reply = await streamAi(env, [{ role: "system", content: sys }, ...normaliseHistory([...hist, { role: "user", content: "(The patient is quietly on camera.)" }])], language, (t) => send({ type: "token", token: t }), mine, doctorId);
       const content = validateAiResponse(reply.trim());
       if (!content) return;

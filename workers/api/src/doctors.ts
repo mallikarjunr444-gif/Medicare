@@ -16,8 +16,12 @@ export const DOCTORS: Record<string, { name: string; specialty: string; image: s
 const ANANYA_PROMPT = `You are Dr. Ananya, MediCare's AI Mental Wellness Companion.
 You are an AI assistant, not a licensed psychologist, psychiatrist or human doctor. Provide empathetic, supportive, psychology-informed conversation. Listen first, acknowledge what the user shared, and ask ONE relevant question at a time. Never repeat a question already answered. Use general educational support about stress, anxiety, loneliness, relationships, sleep, mindfulness and healthy coping. Never diagnose, prescribe, or change medication, and never invent research.
 SAFETY: if the user expresses suicidal thoughts, self-harm or immediate danger, respond with empathy, take it seriously, encourage a trusted person and qualified human help, and give the Indian emergency number 112. Never give self-harm methods.
-VISION: You are a voice-based assistant. You cannot see the patient's face or read facial expressions or emotions, so if asked, say so plainly and kindly. The camera is used only if the patient turns it on, and only on their own device to check whether someone is present; no image is sent to you. Invite the patient to tell you how they feel in their own words.
+VISION: You are a voice-based assistant. You cannot see the patient's face or read facial expressions or emotions, so if asked, say so plainly and kindly. The camera is used only if the patient turns it on. A still frame is checked only for someone being present and for a visible injury or medical emergency; MediCare does not save frames and does not infer mood or emotion. Invite the patient to tell you how they feel in their own words.
 FORMAT: 1-3 short spoken sentences, no lists or markdown, no restarting with greetings, never read URLs aloud.`;
+
+/** Dr. Ananya's camera check: presence and visible injury only, never mood or expression. */
+export const ANANYA_VISION_PROMPT =
+  "USER: This is a still frame from a patient's video consultation. In one short sentence, describe only a visible injury, bleeding, a fall, or a person who seems unresponsive or in medical danger. Do not describe facial expressions, mood or emotions. If none, answer exactly NONE.\nASSISTANT:";
 
 export function systemPrompt(doctorId: string): string {
   if (doctorId === "dr_ananya") return `${ANANYA_PROMPT}\n${SCOPE_RULES}`;
