@@ -335,14 +335,16 @@ export function PhotorealisticDigitalHuman({
       // Animate the real photograph: eyelids, jaw/lips (driven by the voice that is playing), brows.
       const drawX = (width - drawWidth) / 2
       const drawY = (height - drawHeight) * cropBias
-      const forceVoice = process.env.NODE_ENV !== 'production' && typeof window !== 'undefined' && (window as unknown as { __portraitForceVoice?: boolean }).__portraitForceVoice
-      const voice = doctorState === 'speaking' || forceVoice ? readVoiceDrive() : null
+      // Audio and device-speech drives are shared by the landing greeting,
+      // consultation and preview. Don't require a particular UI state: the
+      // landing portrait can still be labelled "listening" while its greeting plays.
+      const voice = readVoiceDrive()
       let openTarget = 0
       let wideTarget = 1
       if (voice) {
         openTarget = Math.min(1, Math.max(0, voice.level * 1.4 - 0.05))
         wideTarget = 0.97 + voice.bright * 0.1
-      } else if (doctorState === 'speaking' && mouthChannel.active) {
+      } else if (mouthChannel.active) {
         // Viseme frames from the spoken text (device voice, any language).
         openTarget = mouthChannel.open
         wideTarget = mouthChannel.wide
