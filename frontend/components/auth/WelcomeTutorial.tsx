@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowRight, CalendarDays, FileText, Mic, ShieldCheck, Stethoscope, X } from 'lucide-react'
+import { ArrowRight, FileText, Mic, ShieldCheck, Stethoscope, X } from 'lucide-react'
 
 const steps = [
   {
@@ -29,9 +29,9 @@ const steps = [
     label: 'Step 4 · Summary & history',
   },
   {
-    icon: CalendarDays,
+    icon: ShieldCheck,
     title: 'Your dashboard has more',
-    description: 'Use Notes for reminders and explore specialist appointment requests. ABHA Health ID setup is optional and available from the ABHA section.',
+    description: 'Use Notes for reminders. ABHA Health ID setup is optional and available from the ABHA section.',
     label: 'Step 5 · Patient dashboard',
   },
 ]

@@ -3,7 +3,6 @@
 import {
   ArrowRight,
   History,
-  CalendarDays,
   FileText,
   CreditCard,
   ShieldCheck,
@@ -12,7 +11,7 @@ import {
 import { UserAvatar } from '@/components/auth/UserAvatar'
 import { ConsultationHistory } from '@/components/profile/ConsultationHistory'
 
-type PatientDestination = 'consultation' | 'abha' | 'history' | 'notes' | 'appointments' | 'profile'
+type PatientDestination = 'consultation' | 'abha' | 'history' | 'notes' | 'profile'
 
 interface PatientDashboardProps {
   displayName: string
@@ -56,13 +55,6 @@ const careActions: {
     title: 'Personal health notes',
     description: 'Keep questions and reminders in this browser for your next clinician conversation.',
     action: 'Open notes',
-  },
-  {
-    destination: 'appointments',
-    icon: CalendarDays,
-    title: 'Specialist appointments',
-    description: 'Review the request process and contact a specialist from the available directory.',
-    action: 'Explore appointments',
   },
 ]
 

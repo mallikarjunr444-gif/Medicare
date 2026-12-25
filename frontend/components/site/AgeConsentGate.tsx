@@ -6,7 +6,7 @@ import { ArrowRight, ShieldAlert } from 'lucide-react'
 /**
  * 18+ confirmation for consultations.
  *
- * Consultations (doctor video call, psychology, wellness and chat) are for
+ * Consultations (doctor video call, wellness and chat) are for
  * adults aged 18 or older only. Before one starts, the visitor must tick
  * two boxes: (1) "I am 18 or older" and (2) that they understand the AI /
  * not-a-doctor / not-for-emergencies disclaimer.
