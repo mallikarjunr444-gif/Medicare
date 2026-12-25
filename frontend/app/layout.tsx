@@ -78,6 +78,10 @@ const JSON_LD = {
   ],
 }
 
+// Anonymous traffic analytics (Umami). Off unless the website id is set at build time.
+const UMAMI_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID
+const UMAMI_SRC = process.env.NEXT_PUBLIC_UMAMI_SRC || 'https://cloud.umami.is/script.js'
+
 export default function RootLayout({
   children,
 }: {
@@ -86,6 +90,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {UMAMI_ID && <script defer src={UMAMI_SRC} data-website-id={UMAMI_ID} />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}

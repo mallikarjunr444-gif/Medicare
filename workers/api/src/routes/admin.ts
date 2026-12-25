@@ -12,6 +12,30 @@ admin.use("*", async (c, next) => {
   await next();
 });
 
+/** Who signed up / signed in on a given day (India time), plus a 14-day tally. Real accounts only, never guests. */
+admin.get("/users", async (c) => {
+  const day = c.req.query("date");
+  if (day !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(day)) fail(400, "date must be YYYY-MM-DD");
+  const q = c.var.query;
+  const today = (await q("SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date::text AS d"))[0].d as string;
+  const d = day ?? today;
+  const users = await q(
+    `SELECT full_name, email, created_at, last_login_at,
+            (created_at AT TIME ZONE 'Asia/Kolkata')::date = $1::date AS is_new
+       FROM users
+      WHERE NOT is_guest AND $1::date IN ((created_at AT TIME ZONE 'Asia/Kolkata')::date, (last_login_at AT TIME ZONE 'Asia/Kolkata')::date)
+      ORDER BY coalesce(last_login_at, created_at) DESC LIMIT 500`, [d]);
+  const daily = await q(
+    `SELECT g.d::text AS day,
+            (SELECT count(*)::int FROM users WHERE NOT is_guest AND (created_at AT TIME ZONE 'Asia/Kolkata')::date = g.d) AS new_users,
+            (SELECT count(*)::int FROM users WHERE NOT is_guest AND (last_login_at AT TIME ZONE 'Asia/Kolkata')::date = g.d) AS signed_in
+       FROM generate_series($1::date - 13, $1::date, interval '1 day') AS g(d) ORDER BY g.d DESC`, [today]);
+  return c.json({
+    date: d, daily,
+    users: users.map((u) => ({ name: u.full_name, email: u.email, new: u.is_new, created_at: iso(u.created_at), last_login_at: iso(u.last_login_at) })),
+  });
+});
+
 admin.get("/stats", async (c) => {
   const r = (await c.var.query(
     `SELECT count(*)::int total,

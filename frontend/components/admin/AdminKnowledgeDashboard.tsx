@@ -22,6 +22,7 @@ import {
   Check,
   ChevronRight,
   Sparkles,
+  Users,
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { apiClient } from '@/lib/api'
@@ -109,8 +110,10 @@ const REPOSITORIES = [
   { name: 'Snakers4 Silero VAD', category: 'Neural Voice Activity Detection', files: 148, size: '48.3 MB', license: 'MIT License', status: 'Active (silero_vad.onnx)' },
 ]
 
+import { UsersTab } from './UsersTab'
+
 export function AdminKnowledgeDashboard() {
-  const [activeTab, setActiveTab] = useState<'explorer' | 'upload' | 'repos' | 'safety' | 'quality' | 'threats'>('explorer')
+  const [activeTab, setActiveTab] = useState<'explorer' | 'upload' | 'repos' | 'safety' | 'quality' | 'users' | 'threats'>('explorer')
   const [collectionFilter, setCollectionFilter] = useState<'all' | 'medical' | 'mental_wellness'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [chunks, setChunks] = useState<ChunkItem[]>([])
@@ -355,6 +358,7 @@ export function AdminKnowledgeDashboard() {
           { id: 'upload', label: 'Upload Document', icon: Upload },
           { id: 'repos', label: 'Repositories & Licenses', icon: Database },
           { id: 'safety', label: 'Safety Evaluation Suite', icon: ShieldCheck },
+          { id: 'users', label: 'Users', icon: Users },
           { id: 'threats', label: 'URL & Phishing Threats', icon: AlertTriangle },
         ].map(tab => {
           const Icon = tab.icon
@@ -375,6 +379,8 @@ export function AdminKnowledgeDashboard() {
           )
         })}
       </div>
+
+      {activeTab === 'users' && <UsersTab />}
 
       {/* ── TAB 1: KNOWLEDGE EXPLORER ── */}
       {activeTab === 'explorer' && (
