@@ -639,8 +639,8 @@ The repository-wide count covers tracked UTF-8 text files, including source, JSO
 
 | Repository category | Files | Physical lines |
 |---|---:|---:|
-| **All tracked text** | **827** | **481,995** |
-| Code | 532 | 105,069 |
+| **All tracked text** | **828** | **482,117** |
+| Code | 533 | 105,191 |
 | JSON data and configuration | 55 | 344,824 |
 | Markdown, YAML, SQL and other text | 240 | 32,102 |
 

@@ -16,11 +16,11 @@
   <circle class="dot" cx="34" cy="42" r="7" fill="#16a34a"/>
   <text x="50" y="47" class="live">LIVE · TRACKED REPOSITORY TEXT</text>
   <text x="34" y="82" class="title">Repository total</text>
-  <text x="510" y="82" class="title">827 files</text>
-  <text x="510" y="108" class="value">481,995 lines</text>
+  <text x="510" y="82" class="title">828 files</text>
+  <text x="510" y="108" class="value">482,117 lines</text>
 
   <text x="34" y="148" class="label">Code</text>
-  <text x="510" y="148" class="value">532 files · 105,069 lines</text>
+  <text x="510" y="148" class="value">533 files · 105,191 lines</text>
   <text x="34" y="188" class="label">JSON data and configuration</text>
   <text x="510" y="188" class="value">55 files · 344,824 lines</text>
   <text x="34" y="228" class="label">Markdown, YAML, SQL and other text</text>
