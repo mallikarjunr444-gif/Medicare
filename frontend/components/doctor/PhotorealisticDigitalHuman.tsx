@@ -84,6 +84,11 @@ export function PhotorealisticDigitalHuman({
     browLift: 0,
     smile: 0,
     exprBrow: 0,
+    microSmile: 0,
+    targetMicroSmile: 0,
+    microBrow: 0,
+    targetMicroBrow: 0,
+    nextMicroExpressionAt: 3.5,
     doubleBlink: false,
     gaze: { x: 0, y: 0, tx: 0, ty: 0, next: 1.4 },
   })
@@ -199,6 +204,18 @@ export function PhotorealisticDigitalHuman({
       const breathPhase = Math.sin(t * 1.46)
       // Base scale > 1 so head sway / breathing never exposes the edge of the frame.
       sim.breathing = 1.05 + breathPhase * 0.006
+
+      // Small, slow expression changes keep her face engaged between words.
+      // They stay within the selected expression so concern never turns into a frown.
+      if (t >= sim.nextMicroExpressionAt) {
+        const warmFace = expressionRef.current === 'warm'
+        sim.targetMicroSmile = warmFace ? (Math.random() - 0.36) * 0.12 : (Math.random() - 0.2) * 0.045
+        sim.targetMicroBrow = (Math.random() - 0.5) * 0.07
+        sim.nextMicroExpressionAt = t + 3.2 + Math.random() * 3.8
+      }
+      const expressionEase = 1 - Math.exp(-dt * 0.8)
+      sim.microSmile += (sim.targetMicroSmile - sim.microSmile) * expressionEase
+      sim.microBrow += (sim.targetMicroBrow - sim.microBrow) * expressionEase
 
       // ─────────────────────────────────────────────────────────────
       // Eye drift: mostly small glances around the camera, now and then a look to the side, always
@@ -340,8 +357,9 @@ export function PhotorealisticDigitalHuman({
       sim.browLift += (Math.min(1, mouth.open * 1.4) * 0.6 - sim.browLift) * 0.1
       // Expression eases in over about a second so it never snaps. Smile is eased down while the mouth is wide open.
       const ex = EXPRESSION_POSE[expressionRef.current]
-      sim.smile += (ex.smile * (1 - Math.min(1, mouth.open * 1.5)) - sim.smile) * 0.06
-      sim.exprBrow += (ex.brow - sim.exprBrow) * 0.06
+      const smileTarget = Math.max(-0.5, Math.min(0.85, ex.smile + sim.microSmile)) * (1 - Math.min(1, mouth.open * 1.5))
+      sim.smile += (smileTarget - sim.smile) * 0.06
+      sim.exprBrow += (ex.brow + sim.microBrow - sim.exprBrow) * 0.06
 
       const debug = typeof window !== 'undefined' && process.env.NODE_ENV !== 'production'
         ? (window as unknown as { __portraitPose?: Partial<{ blink: number; open: number; wide: number; brow: number }> }).__portraitPose

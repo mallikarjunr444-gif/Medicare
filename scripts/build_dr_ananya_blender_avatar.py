@@ -308,11 +308,21 @@ def main() -> None:
     hair_r = key_data.key_blocks["Hair_Sway_R"]
     blink_l = key_data.key_blocks["Blink_L"]
     blink_r = key_data.key_blocks["Blink_R"]
-    for frame, left_value, right_value in ((1, 0.0, 0.0), (18, 0.45, 0.0), (36, 0.0, 0.45), (54, 0.0, 0.0), (72, 0.0, 0.0)):
+    # Keep both locks in motion through the complete loop, including the join
+    # between the final and first frame; opposing phases read like a soft sway.
+    hair_motion = ((1, 0.22, 0.48), (19, 0.58, 0.18), (37, 0.48, 0.58), (55, 0.18, 0.48), (72, 0.22, 0.48))
+    for frame, left_value, right_value in hair_motion:
         hair_l.value = left_value
         hair_r.value = right_value
         hair_l.keyframe_insert(data_path="value", frame=frame, group="Hair sway")
         hair_r.keyframe_insert(data_path="value", frame=frame, group="Hair sway")
+    smile_key = key_data.key_blocks["Smile"]
+    brow_key = key_data.key_blocks["Brow_Raise"]
+    for frame, smile_value, brow_value in ((1, 0.12, 0.08), (18, 0.40, 0.16), (36, 0.22, 0.10), (54, 0.38, 0.17), (72, 0.12, 0.08)):
+        smile_key.value = smile_value
+        brow_key.value = brow_value
+        smile_key.keyframe_insert(data_path="value", frame=frame, group="Warm expression")
+        brow_key.keyframe_insert(data_path="value", frame=frame, group="Warm expression")
     for frame, value in ((1, 0.0), (31, 0.0), (32, 0.35), (33, 1.0), (34, 0.35), (35, 0.0), (72, 0.0)):
         blink_l.value = value
         blink_r.value = value
@@ -322,7 +332,7 @@ def main() -> None:
     for key in key_data.key_blocks:
         key.value = 0.0
     key_data.key_blocks["Smile"].value = 0.12
-    key_data.key_blocks["Brow_Raise"].value = 0.12
+    key_data.key_blocks["Brow_Raise"].value = 0.08
 
     set_active(avatar)
     scene.frame_set(1)
