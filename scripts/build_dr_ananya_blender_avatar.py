@@ -231,7 +231,7 @@ def main() -> None:
     put_shape(avatar, "Hair_Sway_L", hair_sway(-1.0))
     put_shape(avatar, "Hair_Sway_R", hair_sway(1.0))
 
-    # A hidden-until-open mouth cavity and a small tooth line make the speech target read cleanly.
+    # A small, warm-shaded cavity appears only while the mouth morph is open.
     cavity_mat = bpy.data.materials.new("MouthInteriorWarm")
     cavity_mat.diffuse_color = (0.27, 0.065, 0.075, 1.0)
     cavity_mat.use_nodes = True
