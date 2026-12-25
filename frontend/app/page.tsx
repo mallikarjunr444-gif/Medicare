@@ -21,6 +21,7 @@ import { SiteNav } from '@/components/site/SiteNav'
 import { AuthGuard } from '@/components/auth/AuthGuard'
 import { UserMenu } from '@/components/auth/UserMenu'
 import { PasskeyPrompt } from '@/components/auth/PasskeyPrompt'
+import { WelcomeTutorial } from '@/components/auth/WelcomeTutorial'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { AgeConsentGate, hasAgeConsent, rememberAgeConsent } from '@/components/site/AgeConsentGate'
@@ -100,7 +101,7 @@ const mobileMoreItems: typeof navItems = [
 const SIGN_IN_AFTER_INTRO_MS = 5000
 
 export default function Home() {
-  const { profile, status } = useAuth()
+  const { profile, status, showWelcomeTutorial, dismissWelcomeTutorial } = useAuth()
   const [signInOpen, setSignInOpen] = useState(false)
   const [signInDismissed, setSignInDismissed] = useState(false)
   const closeSignIn = useCallback(() => {
@@ -328,6 +329,16 @@ export default function Home() {
         />
       )}
       <PasskeyPrompt />
+
+      {showWelcomeTutorial && status === 'signed-in' && (
+        <WelcomeTutorial
+          onClose={dismissWelcomeTutorial}
+          onComplete={() => {
+            dismissWelcomeTutorial()
+            navigate('patient')
+          }}
+        />
+      )}
 
       {appointmentDialogOpen && (
         <SpecialistBookingModal
