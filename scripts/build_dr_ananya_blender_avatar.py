@@ -356,9 +356,8 @@ def main() -> None:
     set_active(avatar)
     scene.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
-    # The companion PNG shows the speaking pose; opening the .blend starts at rest
-    # and immediately plays the continuous 72-frame animation when scrubbed.
-    scene.frame_set(7)
+    # Keep the companion PNG on the untouched source pose. The saved timeline
+    # still contains expression, blink, hair and speaking changes for playback.
     bpy.ops.render.render(write_still=True)
 
     # Export the photo-relief and blendshapes as a self-contained GLB for Three.js.
