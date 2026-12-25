@@ -57,7 +57,6 @@ import { buildPsychReport } from '@/lib/psychReport'
 import { SelfCheckPanel } from './SelfCheckPanel'
 import { ConsultationSummaryModal } from './ConsultationSummaryModal'
 import { ReportUploadDrawer } from './ReportUploadDrawer'
-import { SpecialistBookingModal, type Specialist } from './SpecialistBookingModal'
 import { LanguageSelectionModal, SUPPORTED_LANGUAGES } from './LanguageSelectionModal'
 import {
   analyzePatientInput,
@@ -78,8 +77,16 @@ import type { WsMessage } from '@/lib/types'
 import { SafeExternalLink } from '@/components/security/SafeExternalLink'
 
 interface ActionCardData {
-  type: 'specialist_recommendation' | 'appointment_confirmation' | 'breathing_exercise' | 'report_analysis'
+  type: 'specialist_recommendation' | 'breathing_exercise' | 'report_analysis'
   payload: any
+}
+
+interface SpecialistRecommendation {
+  id: string
+  name: string
+  specialty: string
+  hospital: string
+  location: string
 }
 
 /** One-word replies such as "no" or "what" carry no clinical content, so they are kept out of reports. */
@@ -154,7 +161,6 @@ export function DoctorVideoCall({
   }, [activeTriage, alarmSilenced])
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false)
   const [isReportDrawerOpen, setIsReportDrawerOpen] = useState(false)
-  const [isSpecialistModalOpen, setIsSpecialistModalOpen] = useState(false)
   const [summaryData, setSummaryData] = useState<ConsultationSummaryData | null>(null)
   const [reports, setReports] = useState<MedicalReportItem[]>([])
   const [doctorVideoSrc, setDoctorVideoSrc] = useState<string | null>(null)
@@ -967,24 +973,6 @@ export function DoctorVideoCall({
         onConfirm={() => handleLanguageConfirm(language)}
       />
 
-      {/* ── Specialist Booking Modal ── */}
-      <SpecialistBookingModal
-        isOpen={isSpecialistModalOpen}
-        onClose={() => setIsSpecialistModalOpen(false)}
-        onAppointmentBooked={(details) => {
-          setChatHistory((prev) => [
-            ...prev,
-            {
-              id: `apt-${Date.now()}`,
-              role: 'doctor',
-              speakerName: 'MediCare',
-              text: `Appointment request submitted for ${details.doctor_name} at ${details.hospital} on ${details.date} (${details.time_slot}). Please contact the clinic to confirm availability. Request ID: ${details.booking_id}.`,
-              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            },
-          ])
-        }}
-      />
-
       {/* ── Report Upload Drawer ── */}
       <ReportUploadDrawer
         isOpen={isReportDrawerOpen}
@@ -1372,17 +1360,9 @@ export function DoctorVideoCall({
                     {item.actionCard?.type === 'specialist_recommendation' && (
                       <div className="mt-3 space-y-2">
                         <p className="text-[13px] font-bold text-clinic-muted">Verified Karnataka healthcare specialists</p>
-                        {item.actionCard.payload.specialists.map((spec: Specialist) => (
+                        {item.actionCard.payload.specialists.map((spec: SpecialistRecommendation) => (
                           <div key={spec.id} className="rounded-xl border border-clinic-hairline bg-clinic-porcelain/60 p-3 text-[13px]">
-                            <div className="flex items-center justify-between gap-3">
-                              <span className="font-bold text-clinic-ink">{spec.name}</span>
-                              <button
-                                onClick={() => setIsSpecialistModalOpen(true)}
-                                className="h-9 shrink-0 rounded-lg bg-clinic-teal px-3 text-[13px] font-bold text-white transition hover:bg-clinic-teal-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-teal/30"
-                              >
-                                Book a visit
-                              </button>
-                            </div>
+                            <span className="font-bold text-clinic-ink">{spec.name}</span>
                             <p className="mt-1 text-clinic-muted">{spec.specialty} · {spec.hospital}</p>
                             <p className="text-clinic-muted">{spec.location}</p>
                           </div>
