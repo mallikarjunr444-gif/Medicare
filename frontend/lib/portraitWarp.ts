@@ -257,7 +257,9 @@ export class PortraitWarp {
   constructor(private readonly face: DoctorFaceData, hair?: HairSwayRegion) {
     this.a = buildAnchors(face)
     this.cells = buildCells(this.a)
-    this.maxOpenPx = this.a.mouth.w * 0.27
+    // Leave enough separation for the dark inner-mouth shape to read at normal
+    // preview size while keeping the jaw within the photo's original lip line.
+    this.maxOpenPx = this.a.mouth.w * 0.34
     this.hair = hair ? buildHair(face, hair) : null
   }
 
