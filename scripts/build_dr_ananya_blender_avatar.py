@@ -101,9 +101,9 @@ def shape_patch(name: str, center_u: float, center_v: float, width_u: float, hei
         for col in range(cols):
             index = row * cols + col
             u = center_u + (col / (cols - 1) - 0.5) * width_u
-            # Taper the patch to a point at each end so eye lids and mouth details
-            # don't appear as a rectangular strip when their morph is active.
-            profile = math.sin(math.pi * t)
+            # Taper vertically toward the left and right corners, leaving the
+            # middle rows free to form a visible eyelid or mouth interior.
+            profile = math.sin(math.pi * (col / (cols - 1)))
             v = center_v + (t - 0.5) * height_v * profile
             key.data[index].co = to_world(u, v, face_depth(u, center_v) + z_offset)
     return obj
@@ -197,7 +197,7 @@ def main() -> None:
 
     def mouth_open(u: float, v: float) -> tuple[float, float, float]:
         w = gauss(u, v, 0.509, 0.414, 0.027, 0.025)
-        return (0.0, -0.035 * w * max(0.0, min(1.0, (v - 0.405) / 0.025)), 0.0)
+        return (0.0, -0.055 * w * max(0.0, min(1.0, (v - 0.405) / 0.025)), 0.0)
 
     put_shape(avatar, "Mouth_Open", mouth_open)
 
@@ -323,6 +323,25 @@ def main() -> None:
         brow_key.value = brow_value
         smile_key.keyframe_insert(data_path="value", frame=frame, group="Warm expression")
         brow_key.keyframe_insert(data_path="value", frame=frame, group="Warm expression")
+    mouth_key = key_data.key_blocks["Mouth_Open"]
+    cavity_key = cavity.data.shape_keys.key_blocks["Mouth_Open"]
+    # A 3-second speech-shaped loop for the Blender scene: open vowels, smaller
+    # consonant gaps, and closed pauses. The app preview separately follows live audio.
+    speech_motion = (
+        (1, 0.0), (4, 0.25), (7, 0.88), (10, 0.30), (13, 0.04),
+        (16, 0.62), (19, 0.10), (22, 0.92), (25, 0.28), (28, 0.03),
+        (31, 0.72), (34, 0.20), (37, 0.0), (40, 0.48), (43, 0.12),
+        (46, 0.86), (49, 0.26), (52, 0.04), (55, 0.66), (58, 0.18),
+        (61, 0.0), (64, 0.78), (67, 0.28), (70, 0.0), (72, 0.0),
+    )
+    cavity.data.shape_keys.animation_data_create()
+    cavity_action = bpy.data.actions.new("Ananya_Speaking_Mouth_Interior")
+    cavity.data.shape_keys.animation_data.action = cavity_action
+    for frame, value in speech_motion:
+        mouth_key.value = value
+        mouth_key.keyframe_insert(data_path="value", frame=frame, group="Speech lip sync demo")
+        cavity_key.value = value
+        cavity_key.keyframe_insert(data_path="value", frame=frame, group="Speech mouth interior")
     for frame, value in ((1, 0.0), (31, 0.0), (32, 0.35), (33, 1.0), (34, 0.35), (35, 0.0), (72, 0.0)):
         blink_l.value = value
         blink_r.value = value
@@ -337,6 +356,9 @@ def main() -> None:
     set_active(avatar)
     scene.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
+    # The companion PNG shows the speaking pose; opening the .blend starts at rest
+    # and immediately plays the continuous 72-frame animation when scrubbed.
+    scene.frame_set(7)
     bpy.ops.render.render(write_still=True)
 
     # Export the photo-relief and blendshapes as a self-contained GLB for Three.js.
@@ -352,6 +374,7 @@ def main() -> None:
         export_image_format="AUTO",
         export_yup=True,
     )
+    scene.frame_set(1)
     print(f"Saved Blender source: {BLEND}")
     print(f"Exported GLB: {GLB}")
     print(f"Rendered preview: {PREVIEW}")
