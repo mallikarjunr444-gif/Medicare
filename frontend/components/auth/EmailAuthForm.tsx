@@ -25,6 +25,8 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
   const [fullName, setFullName] = useState('')
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [agreePrivacy, setAgreePrivacy] = useState(false)
+  const [agreeAge, setAgreeAge] = useState(false)
+  const allAgreed = agreeTerms && agreePrivacy && agreeAge
   const [otp, setOtp] = useState('')
   const [sentReset, setSentReset] = useState(false)
   const [sending, setSending] = useState(false)
@@ -36,7 +38,7 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
     const u = username.trim()
     const e = email.trim()
     const p = password
-    if (!agreeTerms || !agreePrivacy) return 'Please tick both boxes to agree to the Terms of Use and Privacy Policy.'
+    if (!allAgreed) return 'Please tick all three boxes: 18 or older, Terms of Use, and Privacy Policy.'
     if (!EMAIL_RE.test(e)) return 'Enter a valid email address.'
     if (u.length < 3 || u.length > 39 || !USERNAME_RE.test(u)) {
       return u.includes('@')
@@ -113,6 +115,11 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
       {mode === 'signup' && (
         <fieldset className="space-y-2.5 pt-1">
           <legend className="sr-only">Agreements (required)</legend>
+          <p className="text-[13px] font-medium text-[#1d1d1f]">Please read carefully before creating your account.</p>
+          <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeAge} onChange={(e) => { setAgreeAge(e.target.checked); setLocalError(null) }} required />
+            <span>I am 18 years or older and understand MediCare is an AI assistant, not a real doctor <span className="text-[#d70015]" aria-hidden="true">*</span></span>
+          </label>
           <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeTerms} onChange={(e) => { setAgreeTerms(e.target.checked); setLocalError(null) }} required />
             <span>I have read and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className={link}>Terms of Use</a> <span className="text-[#d70015]" aria-hidden="true">*</span></span>
@@ -132,7 +139,7 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
         </div>
       )}
       {(error || localError) && <p role="alert" className="rounded-xl bg-[#fff2f0] px-3.5 py-2.5 text-[13px] leading-5 text-[#b3261e]">{localError ?? error}</p>}
-      <button type="submit" className={`${btn}${mode === 'signup' && !(agreeTerms && agreePrivacy) ? ' opacity-40' : ''}`} disabled={busy || sending} aria-disabled={mode === 'signup' && !(agreeTerms && agreePrivacy)}>
+      <button type="submit" className={`${btn}${mode === 'signup' && !allAgreed ? ' opacity-40' : ''}`} disabled={busy || sending} aria-disabled={mode === 'signup' && !allAgreed}>
         {(busy || sending) && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
         {mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'otp' ? 'Verify and sign in' : 'Sign in'}
       </button>
