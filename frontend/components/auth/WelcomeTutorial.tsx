@@ -1,32 +1,38 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowRight, CalendarDays, CreditCard, History, Stethoscope, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, FileText, Mic, ShieldCheck, Stethoscope, X } from 'lucide-react'
 
 const steps = [
   {
     icon: Stethoscope,
-    title: 'Start with a doctor',
-    description: 'Choose a doctor to begin a private health conversation. MediCare can offer preliminary guidance, but it does not replace a qualified clinician or emergency care.',
-    label: 'Consultations',
+    title: 'Start a consultation',
+    description: 'Open Patient or choose Consultation, then select a doctor. You’ll be guided through the checks before the session begins.',
+    label: 'Step 1 · Choose a doctor',
   },
   {
-    icon: CreditCard,
-    title: 'Connect an ABHA Health ID',
-    description: 'You can verify or create an ABHA Health ID from the ABHA section. This step is optional; you can explore MediCare without one.',
-    label: 'ABHA',
+    icon: ShieldCheck,
+    title: 'Get ready for your session',
+    description: 'Confirm you’re 18 or older and accept the consultation consent, choose a language, then allow camera access. The camera must stay on during the consultation.',
+    label: 'Step 2 · Consent, language & camera',
   },
   {
-    icon: History,
-    title: 'Keep track of your care',
-    description: 'Find past conversations in History, save reminders in Notes, and explore the specialist appointment request process.',
-    label: 'History, notes & appointments',
+    icon: Mic,
+    title: 'Talk with the doctor',
+    description: 'Tap the microphone to speak, or type in the chat. When you’re finished, choose “End call & summary” to end the session and review its summary.',
+    label: 'Step 3 · Speak or type, then end the call',
+  },
+  {
+    icon: FileText,
+    title: 'Save and revisit sessions',
+    description: 'From the summary, choose “Done & save summary.” While signed in, find past consultations and saved reports in Patient or History. Report saving depends on your connection.',
+    label: 'Step 4 · Summary & history',
   },
   {
     icon: CalendarDays,
-    title: 'You’re ready to begin',
-    description: 'Your patient dashboard is a handy starting point for these tools. You can return to it anytime from the Patient tab.',
-    label: 'Your patient dashboard',
+    title: 'Your dashboard has more',
+    description: 'Use Notes for reminders and explore specialist appointment requests. ABHA Health ID setup is optional and available from the ABHA section.',
+    label: 'Step 5 · Patient dashboard',
   },
 ]
 
