@@ -43,6 +43,8 @@
       "vars": {
         "FIREBASE_PROJECT_ID": "medicus-labs",
         "ENVIRONMENT": "production",
+        // Base of reset/verify links in email (the first CORS origin is the Workers.dev host, not the site).
+        "APP_URL": "https://medicare-care.web.app",
         // Exact frontend origins only (no wildcards).
         "CORS_ORIGINS": "https://medicare-web.mallikarjunr444.workers.dev,https://medicare-care.web.app,https://medicare-care.firebaseapp.com,https://medicus-labs.web.app,https://medicus-labs.firebaseapp.com",
         "AUTH_COOKIE_NAME": "access_token",
