@@ -1,25 +1,21 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useDoctorSpeech } from '@/components/doctor/useDoctorSpeech'
 import type { DoctorState } from '@/lib/doctorTypes'
 
-const DoctorCanvas3D = dynamic(
-  () => import('@/components/doctor/DoctorCanvas3D').then((module) => module.DoctorCanvas3D),
+const PhotorealisticDigitalHuman = dynamic(
+  () => import('@/components/doctor/PhotorealisticDigitalHuman').then((module) => module.PhotorealisticDigitalHuman),
   { ssr: false, loading: () => <div className="grid h-full place-items-center text-sm text-slate-500">Loading Dr. Ananya…</div> },
 )
 
-const POSES: { state: DoctorState; label: string }[] = [
-  { state: 'idle', label: 'Warm idle' },
-  { state: 'listening', label: 'Listening' },
-  { state: 'thinking', label: 'Thinking' },
-  { state: 'speaking', label: 'Speaking' },
-  { state: 'interrupted', label: 'Attentive' },
-]
+const SAMPLE = "Hello, I'm Dr. Ananya. I'm here to listen and help you think through your health questions. What would you like to talk about today?"
 
 export default function DrAnanyaAvatarPreviewPage() {
   const [doctorState, setDoctorState] = useState<DoctorState>('listening')
-  const [audioLevel, setAudioLevel] = useState(0.48)
+  const onStateChange = useCallback((state: DoctorState) => setDoctorState(state), [])
+  const speech = useDoctorSpeech({ doctorId: 'dr_ananya', language: 'en', onStateChange })
 
   return (
     <main className="min-h-screen bg-[#f4f7f8] px-4 py-8 text-slate-900 sm:px-8">
@@ -29,7 +25,7 @@ export default function DrAnanyaAvatarPreviewPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">MediCare · avatar preview</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">Dr. Ananya</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-              Blender photo-relief character with a warm resting smile, natural blinks, gentle gaze shifts, hair sway, and speaking shape keys.
+              Her original portrait drives the face. Blinks, eye movement, gentle hair motion, and speech-timed lip movement follow the same renderer used in consultations.
             </p>
           </div>
           <a href="/" className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
@@ -39,42 +35,48 @@ export default function DrAnanyaAvatarPreviewPage() {
 
         <section className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 shadow-[0_24px_70px_-35px_rgba(15,47,54,.38)]">
           <div className="h-[min(68vh,680px)] min-h-[420px]">
-            <DoctorCanvas3D doctorId="dr_ananya" doctorState={doctorState} audioLevel={audioLevel} />
+            <PhotorealisticDigitalHuman
+              doctorId="dr_ananya"
+              doctorState={doctorState}
+              isMuted={speech.isMuted}
+              hasSeparateTtsAudio={false}
+              subtitles={speech.subtitles}
+              fallbackSpeechLevel={speech.audioLevel}
+              expression="warm"
+              lifelike
+            />
           </div>
         </section>
 
         <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-800">Expression and motion</h2>
+          <h2 className="text-sm font-bold text-slate-800">Voice and expressions</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {POSES.map(({ state, label }) => (
-              <button
-                key={state}
-                type="button"
-                aria-pressed={doctorState === state}
-                onClick={() => setDoctorState(state)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${doctorState === state ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
-              >
-                {label}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => speech.speak(SAMPLE)}
+              className="rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            >
+              Play lip-sync sample
+            </button>
+            <button
+              type="button"
+              onClick={speech.interrupt}
+              disabled={!speech.isSpeaking}
+              className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Stop
+            </button>
+            <button
+              type="button"
+              onClick={speech.toggleMute}
+              aria-pressed={speech.isMuted}
+              className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200"
+            >
+              {speech.isMuted ? 'Unmute voice' : 'Mute voice'}
+            </button>
           </div>
-          {doctorState === 'speaking' && (
-            <label className="mt-5 flex max-w-xl items-center gap-4 text-sm text-slate-700">
-              <span className="shrink-0 font-medium">Speech energy</span>
-              <input
-                aria-label="Speech energy"
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={audioLevel}
-                onChange={(event) => setAudioLevel(Number(event.target.value))}
-                className="w-full accent-teal-700"
-              />
-            </label>
-          )}
           <p className="mt-4 text-xs leading-5 text-slate-500">
-            The GLB keeps the existing portrait as its identity texture and adds shallow depth plus expression morphs. It is a front-facing photo-relief asset, not a full 360° face scan.
+            Speech uses the device voice with word-timed visemes, so lip movement follows the spoken sample. The Blender GLB stays available as an editable photo-relief with mild expression morphs; the live preview preserves the portrait rather than stretching its lips.
           </p>
         </section>
       </div>

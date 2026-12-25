@@ -101,7 +101,10 @@ def shape_patch(name: str, center_u: float, center_v: float, width_u: float, hei
         for col in range(cols):
             index = row * cols + col
             u = center_u + (col / (cols - 1) - 0.5) * width_u
-            v = center_v + (t - 0.5) * height_v
+            # Taper the patch to a point at each end so eye lids and mouth details
+            # don't appear as a rectangular strip when their morph is active.
+            profile = math.sin(math.pi * t)
+            v = center_v + (t - 0.5) * height_v * profile
             key.data[index].co = to_world(u, v, face_depth(u, center_v) + z_offset)
     return obj
 
@@ -180,7 +183,9 @@ def main() -> None:
         right = gauss(u, v, 0.531, 0.407, 0.031, 0.028)
         center = gauss(u, v, 0.509, 0.409, 0.031, 0.025)
         cheeks = max(gauss(u, v, 0.462, 0.365, 0.040, 0.060), gauss(u, v, 0.548, 0.365, 0.040, 0.060))
-        return ((right - left) * 0.010, (left + right) * 0.060 - center * 0.002 + cheeks * 0.006, 0.005 * center)
+        # Gentle corner lift only. Large vertical displacement made the source
+        # photo's naturally closed lips look puckered instead of smiling.
+        return ((right - left) * 0.003, (left + right) * 0.018 - center * 0.001 + cheeks * 0.002, 0.001 * center)
 
     put_shape(avatar, "Smile", smile)
 
@@ -220,7 +225,7 @@ def main() -> None:
             side = max(0.0, min(1.0, (0.455 - u) / 0.10)) if direction < 0 else max(0.0, min(1.0, (u - 0.565) / 0.10))
             vertical = math.sin(math.pi * (v - 0.18) / 0.40) ** 0.8
             w = side * vertical
-            return (direction * 0.026 * w, 0.004 * w, 0.001 * w)
+            return (direction * 0.070 * w, 0.010 * w, 0.002 * w)
         return move
 
     put_shape(avatar, "Hair_Sway_L", hair_sway(-1.0))
@@ -283,7 +288,7 @@ def main() -> None:
         if not keys:
             continue
         if "Smile" in keys.key_blocks:
-            keys.key_blocks["Smile"].value = 0.90
+            keys.key_blocks["Smile"].value = 0.12
         if "Brow_Raise" in keys.key_blocks:
             keys.key_blocks["Brow_Raise"].value = 0.12
         if "Hair_Sway_L" in keys.key_blocks:
@@ -316,7 +321,7 @@ def main() -> None:
     # Blend-shape defaults for the exported interactive avatar.
     for key in key_data.key_blocks:
         key.value = 0.0
-    key_data.key_blocks["Smile"].value = 0.90
+    key_data.key_blocks["Smile"].value = 0.12
     key_data.key_blocks["Brow_Raise"].value = 0.12
 
     set_active(avatar)
