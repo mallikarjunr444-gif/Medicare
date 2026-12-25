@@ -115,7 +115,14 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
       {mode === 'signup' && (
         <fieldset className="space-y-2.5 pt-1">
           <legend className="sr-only">Agreements (required)</legend>
-          <p className="text-[13px] font-medium text-[#1d1d1f]">Please read carefully before creating your account.</p>
+          <div className="rounded-xl bg-[#f5f5f7] px-3.5 py-3 text-[13px] leading-5 text-[#1d1d1f]">
+            <p className="font-medium">Please read carefully before creating your account.</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-5">
+              <li>MediCare is an experimental project for education purposes. It is not a full medical service.</li>
+              <li>AI doctors can make mistakes. You are responsible for your own health decisions, so confirm answers with a real doctor.</li>
+              <li>We do not store your camera photos or videos. See the Privacy Policy for what we do keep.</li>
+            </ul>
+          </div>
           <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeAge} onChange={(e) => { setAgreeAge(e.target.checked); setLocalError(null) }} required />
             <span>I am 18 years or older and understand MediCare is an AI assistant, not a real doctor <span className="text-[#d70015]" aria-hidden="true">*</span></span>

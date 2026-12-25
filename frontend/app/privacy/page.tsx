@@ -109,7 +109,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       summary="What MediCare collects, why, who helps us process it, and the choices you have. Written to be read."
-      updated="8 November 2026"
+      updated="25 December 2026"
       sections={sections}
     />
   )
