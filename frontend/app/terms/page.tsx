@@ -13,6 +13,7 @@ const sections: LegalSection[] = [
     title: 'What MediCare is',
     body: (
       <>
+        <p><strong>MediCare is an experimental project, for education purposes only. It is still in development and is not a full or production medical service.</strong></p>
         <p>MediCare lets you talk or type with AI doctors, Dr. Ananya and Dr. Smit, in Kannada, Hindi or English. It gives general health information and preliminary guidance, and can help you understand a report you share.</p>
         <p>The doctors you see and hear are AI characters. They are not real people and they are not licensed physicians.</p>
       </>
@@ -35,6 +36,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>MediCare does not diagnose, treat or prescribe, and it does not replace an examination by a qualified clinician. Answers can be incomplete or wrong. Use them to prepare for a real consultation, not to decide on your own to start, stop or change treatment.</p>
+        <p>AI doctors can make mistakes. Answers can be incomplete or wrong, so always confirm them with a real doctor.</p>
+        <p>You are responsible for your own health decisions. Never rely only on MediCare.</p>
         <p>Never delay or skip professional care because of something MediCare said.</p>
       </>
     ),

@@ -23,6 +23,10 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
   const [password, setPassword] = useState('')
   const [username, setUsername] = useState('')
   const [fullName, setFullName] = useState('')
+  const [agreeTerms, setAgreeTerms] = useState(false)
+  const [agreePrivacy, setAgreePrivacy] = useState(false)
+  const [agreeAge, setAgreeAge] = useState(false)
+  const allAgreed = agreeTerms && agreePrivacy && agreeAge
   const [otp, setOtp] = useState('')
   const [sentReset, setSentReset] = useState(false)
   const [sending, setSending] = useState(false)
@@ -34,6 +38,7 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
     const u = username.trim()
     const e = email.trim()
     const p = password
+    if (!allAgreed) return 'Please tick all three boxes: 18 or older, Terms of Use, and Privacy Policy.'
     if (!EMAIL_RE.test(e)) return 'Enter a valid email address.'
     if (u.length < 3 || u.length > 39 || !USERNAME_RE.test(u)) {
       return u.includes('@')
@@ -88,7 +93,7 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
             <input id="ea-name" className={input} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} />
           </div>
           <div>
-            <label htmlFor="ea-user" className="text-sm font-medium text-[#1d1d1f]">Username</label>
+            <label htmlFor="ea-user" className="text-sm font-medium text-[#1d1d1f]">Username <span className="text-[#d70015]" aria-hidden="true">*</span></label>
             <input id="ea-user" className={input} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={39} required />
             <p className="mt-1.5 text-xs text-[#6e6e73]">3–39 characters. Letters, numbers, underscores and hyphens only (no spaces or @).</p>
           </div>
@@ -96,16 +101,35 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
       )}
       {mode !== 'otp' && (
         <div>
-          <label htmlFor="ea-email" className="text-sm font-medium text-[#1d1d1f]">Email</label>
+          <label htmlFor="ea-email" className="text-sm font-medium text-[#1d1d1f]">Email{mode === 'signup' && <span className="text-[#d70015]" aria-hidden="true"> *</span>}</label>
           <input id="ea-email" type="email" className={input} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
       )}
       {(mode === 'signin' || mode === 'signup') && (
         <div>
-          <label htmlFor="ea-pass" className="text-sm font-medium text-[#1d1d1f]">Password</label>
+          <label htmlFor="ea-pass" className="text-sm font-medium text-[#1d1d1f]">Password{mode === 'signup' && <span className="text-[#d70015]" aria-hidden="true"> *</span>}</label>
           <input id="ea-pass" type="password" className={input} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} maxLength={128} required />
           {mode === 'signup' && <p className="mt-1.5 text-xs text-[#6e6e73]">8-128 characters.</p>}
         </div>
+      )}
+      {mode === 'signup' && (
+        <fieldset className="space-y-2.5 pt-1">
+          <legend className="sr-only">Agreements (required)</legend>
+          <p className="text-[13px] font-medium text-[#1d1d1f]">Please read carefully before creating your account.</p>
+          <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeAge} onChange={(e) => { setAgreeAge(e.target.checked); setLocalError(null) }} required />
+            <span>I am 18 years or older and understand MediCare is an AI assistant, not a real doctor <span className="text-[#d70015]" aria-hidden="true">*</span></span>
+          </label>
+          <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreeTerms} onChange={(e) => { setAgreeTerms(e.target.checked); setLocalError(null) }} required />
+            <span>I have read and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className={link}>Terms of Use</a> <span className="text-[#d70015]" aria-hidden="true">*</span></span>
+          </label>
+          <label className="flex items-start gap-2.5 text-[13px] leading-5 text-[#1d1d1f]">
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0071e3]" checked={agreePrivacy} onChange={(e) => { setAgreePrivacy(e.target.checked); setLocalError(null) }} required />
+            <span>I have read and agree to the <a href="/privacy" target="_blank" rel="noopener noreferrer" className={link}>Privacy Policy</a> <span className="text-[#d70015]" aria-hidden="true">*</span></span>
+          </label>
+          <p className="text-xs text-[#6e6e73]"><span className="text-[#d70015]" aria-hidden="true">*</span> Required</p>
+        </fieldset>
       )}
       {mode === 'otp' && (
         <div>
@@ -115,7 +139,7 @@ export function EmailAuthForm({ initialMode = 'signin' }: Readonly<{ initialMode
         </div>
       )}
       {(error || localError) && <p role="alert" className="rounded-xl bg-[#fff2f0] px-3.5 py-2.5 text-[13px] leading-5 text-[#b3261e]">{localError ?? error}</p>}
-      <button type="submit" className={btn} disabled={busy || sending}>
+      <button type="submit" className={`${btn}${mode === 'signup' && !allAgreed ? ' opacity-40' : ''}`} disabled={busy || sending} aria-disabled={mode === 'signup' && !allAgreed}>
         {(busy || sending) && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
         {mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'otp' ? 'Verify and sign in' : 'Sign in'}
       </button>
