@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ClipboardList, X } from 'lucide-react'
-import { errorMessage, selfCheckApi, type SelfCheckInstrument } from '@/lib/psychApi'
+import { errorMessage, selfCheckApi, type SelfCheckInstrument } from '@/lib/selfCheckApi'
 
 interface Props {
   language: 'en' | 'hi' | 'kn' | string
