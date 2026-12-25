@@ -107,7 +107,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           initial={reduce ? false : { opacity: 0, y: 24, filter: 'blur(12px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f] sm:text-[72px] lg:text-[88px]"
+          className="text-[clamp(2rem,8vw,5.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f]"
         >
           Talk to a doctor.
           <br />
@@ -125,7 +125,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto mt-5 max-w-[640px] text-[19px] leading-[1.3] text-[#6e6e73] sm:text-[24px]"
+          className="mx-auto mt-5 max-w-[640px] text-[clamp(1rem,3.8vw,1.5rem)] leading-[1.4] text-[#6e6e73]"
         >
           Consult about symptoms, understand a report, or talk through what is on your mind — in Kannada, Hindi or English.
         </motion.p>
@@ -133,7 +133,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
+          className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-x-8"
         >
           <PillButton onClick={onStart} large>
             Start a conversation
@@ -143,7 +143,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
         <p className="mt-4 text-[14px] text-[#515154]">18+ only for consultations · No sign-up needed. Not for emergencies: call 112.<sup className="ml-0.5">1</sup></p>
       </div>
 
-      <div className="mx-auto mt-12 max-w-[1240px] px-3 sm:mt-16 sm:px-5">
+      <div className="mx-auto mt-10 max-w-[1240px] px-3 sm:mt-16 sm:px-5">
         <motion.figure
           ref={figureRef}
           style={{ scale: figureScale }}

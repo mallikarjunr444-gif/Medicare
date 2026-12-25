@@ -1026,11 +1026,11 @@ export function DoctorVideoCall({
           <span className="font-semibold tabular-nums text-clinic-ink">{formatTimer(consultationSeconds)}</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={onOpenPatient}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-clinic-hairline bg-clinic-surface px-3 text-[13px] font-semibold text-clinic-ink transition hover:bg-clinic-porcelain focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-teal/25"
+            className="hidden h-11 items-center gap-2 rounded-xl border border-clinic-hairline bg-clinic-surface px-3 text-[13px] font-semibold text-clinic-ink transition hover:bg-clinic-porcelain focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-teal/25 sm:inline-flex"
             aria-label="Open patient portal"
           >
             <UserRound size={16} className="text-clinic-teal" aria-hidden="true" />
@@ -1043,7 +1043,7 @@ export function DoctorVideoCall({
               value={language}
               onChange={(e) => handleSwitchLanguage(e.target.value as ConsultationLanguage)}
               aria-label="Consultation language"
-              className="max-w-[6.5rem] cursor-pointer truncate bg-transparent py-1 pr-1 text-[13px] font-semibold text-clinic-ink focus:outline-none sm:max-w-none"
+              className="max-w-[4rem] cursor-pointer truncate bg-transparent py-1 pr-1 text-[13px] font-semibold text-clinic-ink focus:outline-none sm:max-w-[6.5rem] md:max-w-none"
             >
               {SUPPORTED_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code} className="bg-white text-slate-900">
@@ -1132,8 +1132,8 @@ export function DoctorVideoCall({
             {/* Emergency banner (triage level 4) */}
             {activeTriage === 4 && (
               <div role="alert" className="absolute top-16 left-4 right-4 z-30 mx-auto max-w-xl rounded-2xl bg-clinic-brick p-4 text-white shadow-[0_8px_24px_rgba(15,47,54,.35)]">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-start gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                  <div className="flex min-w-0 items-start gap-3 sm:flex-1">
                     <ShieldAlert size={24} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <div>
                       <p className="text-[15px] font-bold">Possible emergency warning signs</p>
@@ -1142,21 +1142,23 @@ export function DoctorVideoCall({
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setAlarmSilenced(true)}
-                    disabled={alarmSilenced}
-                    className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-white/60 px-4 text-[14px] font-bold text-white hover:bg-white/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-                  >
-                    {alarmSilenced ? 'Alarm silenced' : 'Silence alarm'}
-                  </button>
-                  <a
-                    href="tel:112"
-                    className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 text-[14px] font-bold text-clinic-brick-deep hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-                  >
-                    <PhoneCall size={16} aria-hidden="true" />
-                    Dial 112
-                  </a>
+                  <div className="flex gap-2 sm:shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setAlarmSilenced(true)}
+                      disabled={alarmSilenced}
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/60 px-3 text-[13px] font-bold text-white hover:bg-white/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 sm:flex-none sm:px-4 sm:text-[14px]"
+                    >
+                      {alarmSilenced ? 'Alarm silenced' : 'Silence alarm'}
+                    </button>
+                    <a
+                      href="tel:112"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-[13px] font-bold text-clinic-brick-deep hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 sm:flex-none sm:px-4 sm:text-[14px]"
+                    >
+                      <PhoneCall size={16} aria-hidden="true" />
+                      Dial 112
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
