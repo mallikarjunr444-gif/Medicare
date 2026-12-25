@@ -13,12 +13,12 @@ interface SiteNavProps {
   account?: React.ReactNode
 }
 
-/** A thin, translucent bar that stays out of the way: brand left, links centred, one action right. */
+/** A translucent header with a compact, swipeable section menu on smaller screens. */
 export function SiteNav({ view, homeLinks, appLinks, onNavigate, onStart, account }: SiteNavProps) {
   const isHome = view === 'home'
   return (
     <header className="sticky top-0 z-50 border-b border-black/[0.08] bg-white/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex h-12 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-12 max-w-[1240px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -75,12 +75,58 @@ export function SiteNav({ view, homeLinks, appLinks, onNavigate, onStart, accoun
           <button
             type="button"
             onClick={onStart}
-            className="inline-flex h-8 shrink-0 items-center rounded-full bg-[#0071e3] px-4 text-[13px] font-normal text-white transition-colors hover:bg-[#0077ed] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+            aria-label="Talk to a doctor"
+            className="inline-flex h-9 shrink-0 items-center rounded-full bg-[#0071e3] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#0077ed] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30 sm:h-8 sm:px-4 sm:text-[13px]"
           >
-            Talk to a doctor
+            <span className="sm:hidden">Talk</span>
+            <span className="hidden sm:inline">Talk to a doctor</span>
           </button>
         </div>
       </div>
+      <nav
+        aria-label={isHome ? 'On this page' : 'App sections'}
+        className="scrollbar-none flex gap-1 overflow-x-auto border-t border-black/[0.05] px-3 py-1.5 lg:hidden"
+      >
+        {isHome ? (
+          <>
+            {homeLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-9 shrink-0 items-center rounded-full px-3 text-xs font-medium text-[#515154] transition-colors hover:bg-black/[0.04] hover:text-[#1d1d1f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+              >
+                {link.label}
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={() => onNavigate('patient')}
+              className="inline-flex min-h-9 shrink-0 items-center rounded-full px-3 text-xs font-medium text-[#515154] transition-colors hover:bg-black/[0.04] hover:text-[#1d1d1f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+            >
+              My care
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('abha')}
+              className="inline-flex min-h-9 shrink-0 items-center rounded-full px-3 text-xs font-semibold text-[#0058b0] transition-colors hover:bg-[#f4f8fe] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
+            >
+              ABHA Health ID
+            </button>
+          </>
+        ) : appLinks.map((link) => (
+          <button
+            key={link.id}
+            type="button"
+            onClick={() => onNavigate(link.id)}
+            aria-current={view === link.id ? 'page' : undefined}
+            className={`inline-flex min-h-9 shrink-0 items-center rounded-full px-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30 ${
+              view === link.id ? 'bg-[#1d1d1f] font-semibold text-white' : 'font-medium text-[#515154] hover:bg-black/[0.04] hover:text-[#1d1d1f]'
+            }`}
+          >
+            {link.label}
+          </button>
+        ))}
+      </nav>
     </header>
   )
 }

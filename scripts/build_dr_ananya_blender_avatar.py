@@ -94,6 +94,8 @@ def shape_patch(name: str, center_u: float, center_v: float, width_u: float, hei
     obj.data.materials.append(material)
     obj.shape_key_add(name="Basis", from_mix=False)
     key = obj.shape_key_add(name=target_name, from_mix=False)
+    for shape in obj.data.shape_keys.key_blocks:
+        shape.value = 0.0
     for row in range(rows):
         t = row / (rows - 1)
         for col in range(cols):
