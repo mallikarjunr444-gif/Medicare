@@ -39,7 +39,7 @@ const sections: LegalSection[] = [
     id: 'camera-microphone',
     title: 'Camera and microphone',
     body: (
-      <p>Your microphone is used only during a consultation, for speech recognition built into your browser. Depending on your browser, its maker may process the audio under its own policy. Your camera preview is optional and stays on your device; it is shown to you as a small self-view, is not sent to us, and MediCare does not record or store camera photos or video. The psychology video sessions use a third-party video service (Jitsi), which handles that video under its own terms. You can turn either off at any time on the call screen or in your browser settings.</p>
+      <p>Your microphone is used only during a consultation, for speech recognition built into your browser. Depending on your browser, its maker may process the audio under its own policy. Your camera preview is optional and stays on your device; it is shown to you as a small self-view, is not sent to us, and MediCare does not record or store camera photos or video. You can turn either off at any time on the call screen or in your browser settings.</p>
     ),
   },
   {

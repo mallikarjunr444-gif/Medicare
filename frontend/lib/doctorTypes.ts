@@ -71,7 +71,7 @@ export interface ConsultationSummaryData {
   recommendedNextSteps: string[]
   referralRecommendation: string
   disclaimer: string
-  /** Present for Dr. Ananya (psychology) consultations; the modal shows it instead of the symptom layout. */
+  /** Present for Dr. Ananya (mental wellness) consultations; the modal shows it instead of the symptom layout. */
   psychReport?: import('./psychReport').PsychReport
 }
 

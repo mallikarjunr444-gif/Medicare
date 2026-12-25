@@ -101,13 +101,13 @@ export function buildPsychReport(input: {
       : `The client described difficulties related to ${listJoin(reported.map((d) => d.label.toLowerCase()))}. ` +
         'These are themes drawn from the client’s own words, not a diagnosis. ' +
         (reported.length >= 3
-          ? 'Several areas of daily life are affected, which makes an in-person assessment with a licensed psychologist worthwhile.'
+          ? 'Several areas of daily life are affected, which makes an in-person assessment with a qualified mental-health professional worthwhile.'
           : 'A structured assessment would help to understand how much these affect daily life.')
 
   const plan: string[] = []
-  if (input.screeningsCompleted?.length) plan.push(`You completed ${listJoin(input.screeningsCompleted)} during this session. The answers were scored by validated rules and saved for a psychologist to review with you; scores are not shown here and are not a diagnosis.`)
+  if (input.screeningsCompleted?.length) plan.push(`You completed ${listJoin(input.screeningsCompleted)} during this session. The answers were scored by validated rules; scores are not shown here and this is not a diagnosis. Consider discussing your concerns with a qualified mental-health professional.`)
   if (riskStated) plan.push('Contact a qualified mental-health professional or emergency services today (112 / KIRAN 1800-599-0019), and do not stay alone.')
-  if (reported.length > 0) plan.push('Book a consultation with a licensed psychologist for a structured assessment (for example the PHQ-9 and GAD-7 questionnaires in MediCare’s psychologist consultation).')
+  if (reported.length > 0) plan.push('Consider speaking with a licensed psychologist or other qualified mental-health professional for a structured assessment.')
   if (domains.find((d) => d.key === 'sleep')?.reported) plan.push('Keep a regular sleep and wake time, avoid screens and caffeine late in the evening, and note sleep patterns for the next session.')
   if (domains.find((d) => d.key === 'anxiety' || d.key === 'stress')?.reported) plan.push('Try slow breathing (inhale 4 seconds, exhale 6 seconds, for 5 minutes) and write down worries with the situation, the thought and the feeling.')
   if (domains.find((d) => d.key === 'relationships')?.reported) plan.push('Talk with one trusted person about how you are feeling this week.')
