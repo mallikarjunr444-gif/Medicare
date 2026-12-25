@@ -1059,6 +1059,7 @@ export function DoctorVideoCall({
               subtitles={subtitles}
               fallbackSpeechLevel={audioLevel}
               expression={expressionFor(patientStatements[patientStatements.length - 1]?.text, doctorState)}
+              lifelike={doctorId === 'dr_ananya'}
               speakingVideoSrc={doctorVideoSrc}
               speakingVideoStartAt={speakingVideoStartAt}
               getSpeakingAudioTime={getCurrentSpokenAudioTime}
