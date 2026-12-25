@@ -64,6 +64,8 @@ export function LanguageSelectionModal({
 }: LanguageSelectionModalProps) {
   const [currentSelected, setCurrentSelected] = useState<ConsultationLanguage>(selectedLanguage)
   const [hasConsultationConsent, setHasConsultationConsent] = useState(false)
+  const [isAdult, setIsAdult] = useState(false)
+  const canStart = hasConsultationConsent && isAdult
   const doctor = DOCTORS[doctorId] || DOCTORS.dr_arjun
 
   if (!isOpen) return null
@@ -144,6 +146,18 @@ export function LanguageSelectionModal({
           </div>
         </div>
 
+        <label className="mb-3 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-clinic-hairline bg-white p-4 text-[14px] leading-[1.65] text-clinic-ink focus-within:border-clinic-teal">
+          <input
+            type="checkbox"
+            checked={isAdult}
+            onChange={(event) => setIsAdult(event.target.checked)}
+            className="mt-1 h-5 w-5 flex-shrink-0 accent-[#0058b0]"
+          />
+          <span>
+            I am 18 years or older. <span className="font-bold text-[#d70015]" aria-hidden="true">*</span> Consultations are for adults only.
+          </span>
+        </label>
+
         <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-clinic-hairline bg-white p-4 text-[14px] leading-[1.65] text-clinic-ink focus-within:border-clinic-teal">
           <input
             type="checkbox"
@@ -152,7 +166,7 @@ export function LanguageSelectionModal({
             className="mt-1 h-5 w-5 flex-shrink-0 accent-[#0058b0]"
           />
           <span>
-            I agree to use the microphone for speech recognition and to send my transcript and the doctor&apos;s replies to MediCare for this consultation. The conversation is saved in my consultation history. If local medical references have no match, a search query with common direct identifiers removed may be sent to PubMed; I will avoid sharing identifying details. Camera access is optional and starts only if I turn it on. I understand this is an AI health assistant, not a licensed physician. See the <a href="/terms" target="_blank" rel="noreferrer" className="text-clinic-teal underline">Terms</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="text-clinic-teal underline">Privacy Policy</a>.
+            I agree to use the microphone for speech recognition and to send my transcript and the doctor&apos;s replies to MediCare for this consultation. The conversation is saved in my consultation history. If local medical references have no match, a search query with common direct identifiers removed may be sent to PubMed; I will avoid sharing identifying details. Camera access is optional and starts only if I turn it on. I understand this is an AI health assistant, not a licensed physician. See the <a href="/terms" target="_blank" rel="noreferrer" className="text-clinic-teal underline">Terms</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="text-clinic-teal underline">Privacy Policy</a>. <span className="font-bold text-[#d70015]" aria-hidden="true">*</span>
           </span>
         </label>
 
@@ -167,7 +181,7 @@ export function LanguageSelectionModal({
               soundFX.playClick()
               onConfirm()
             }}
-            disabled={!hasConsultationConsent}
+            disabled={!canStart}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-clinic-teal px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-clinic-teal-deep disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clinic-teal/30 sm:w-auto"
           >
             <span>Start in {selectedOption.nativeName}</span>
