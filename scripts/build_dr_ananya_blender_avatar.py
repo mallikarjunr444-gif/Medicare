@@ -118,6 +118,10 @@ def main() -> None:
 
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
+    for datablocks in (bpy.data.meshes, bpy.data.materials, bpy.data.cameras, bpy.data.lights, bpy.data.images, bpy.data.actions):
+        for datablock in list(datablocks):
+            if datablock.users == 0:
+                datablocks.remove(datablock)
 
     verts = []
     faces = []
@@ -173,7 +177,8 @@ def main() -> None:
         left = gauss(u, v, 0.486, 0.410, 0.031, 0.028)
         right = gauss(u, v, 0.531, 0.407, 0.031, 0.028)
         center = gauss(u, v, 0.509, 0.409, 0.031, 0.025)
-        return ((right - left) * 0.010, (left + right) * 0.037 - center * 0.006, 0.006 * center)
+        cheeks = max(gauss(u, v, 0.462, 0.365, 0.040, 0.060), gauss(u, v, 0.548, 0.365, 0.040, 0.060))
+        return ((right - left) * 0.010, (left + right) * 0.060 - center * 0.002 + cheeks * 0.006, 0.005 * center)
 
     put_shape(avatar, "Smile", smile)
 
@@ -276,7 +281,7 @@ def main() -> None:
         if not keys:
             continue
         if "Smile" in keys.key_blocks:
-            keys.key_blocks["Smile"].value = 0.55
+            keys.key_blocks["Smile"].value = 0.90
         if "Brow_Raise" in keys.key_blocks:
             keys.key_blocks["Brow_Raise"].value = 0.12
         if "Hair_Sway_L" in keys.key_blocks:
@@ -309,7 +314,7 @@ def main() -> None:
     # Blend-shape defaults for the exported interactive avatar.
     for key in key_data.key_blocks:
         key.value = 0.0
-    key_data.key_blocks["Smile"].value = 0.55
+    key_data.key_blocks["Smile"].value = 0.90
     key_data.key_blocks["Brow_Raise"].value = 0.12
 
     set_active(avatar)
