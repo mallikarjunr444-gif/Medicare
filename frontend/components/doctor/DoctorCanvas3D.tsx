@@ -867,7 +867,7 @@ export function DoctorCanvas3D({
           }
         }
         // Keep the photo's original lip shape; the Smile morph is only a light corner lift.
-        const smile = doctorState === 'disconnected' ? 0.04 : doctorState === 'thinking' ? 0.16 : 0.12
+        const smile = doctorState === 'disconnected' ? 0.04 : doctorState === 'thinking' ? 0.12 : 0.0
         const brow = doctorState === 'thinking' ? 0.22 : doctorState === 'listening' ? 0.12 : 0.08
         const gaze = Math.sin(t * 0.54) * 0.45
         const hair = Math.sin(t * 0.78) * 0.38

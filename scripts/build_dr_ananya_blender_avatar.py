@@ -288,7 +288,7 @@ def main() -> None:
         if not keys:
             continue
         if "Smile" in keys.key_blocks:
-            keys.key_blocks["Smile"].value = 0.12
+            keys.key_blocks["Smile"].value = 0.0
         if "Brow_Raise" in keys.key_blocks:
             keys.key_blocks["Brow_Raise"].value = 0.12
         if "Hair_Sway_L" in keys.key_blocks:
@@ -318,7 +318,7 @@ def main() -> None:
         hair_r.keyframe_insert(data_path="value", frame=frame, group="Hair sway")
     smile_key = key_data.key_blocks["Smile"]
     brow_key = key_data.key_blocks["Brow_Raise"]
-    for frame, smile_value, brow_value in ((1, 0.12, 0.08), (18, 0.40, 0.16), (36, 0.22, 0.10), (54, 0.38, 0.17), (72, 0.12, 0.08)):
+    for frame, smile_value, brow_value in ((1, 0.0, 0.08), (18, 0.32, 0.16), (36, 0.16, 0.10), (54, 0.30, 0.17), (72, 0.0, 0.08)):
         smile_key.value = smile_value
         brow_key.value = brow_value
         smile_key.keyframe_insert(data_path="value", frame=frame, group="Warm expression")
@@ -350,7 +350,7 @@ def main() -> None:
     # Blend-shape defaults for the exported interactive avatar.
     for key in key_data.key_blocks:
         key.value = 0.0
-    key_data.key_blocks["Smile"].value = 0.12
+    key_data.key_blocks["Smile"].value = 0.0
     key_data.key_blocks["Brow_Raise"].value = 0.08
 
     set_active(avatar)
