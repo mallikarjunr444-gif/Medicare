@@ -36,5 +36,5 @@ export const DOCTOR_FACE_DATA: Record<'dr_ananya' | 'dr_arjun', DoctorFaceData> 
  * shoulder-length hair; Dr. Arjun's short hair stays still. Re-measure if the photo changes.
  */
 export const DOCTOR_HAIR: Partial<Record<'dr_ananya' | 'dr_arjun', import('./portraitWarp').HairSwayRegion>> = {
-  dr_ananya: { top: 85, full: 240, fadeFrom: 295, bottom: 345, leftOuter: 372, rightOuter: 655, neckL: 472, neckR: 580, amplitude: 4.6 },
+  dr_ananya: { top: 85, full: 240, fadeFrom: 295, bottom: 345, leftOuter: 372, rightOuter: 655, neckL: 472, neckR: 580, amplitude: 8.5 },
 }

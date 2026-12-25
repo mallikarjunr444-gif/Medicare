@@ -17,4 +17,4 @@ The scene uses the existing Dr. Ananya portrait as the identity texture and adds
 - `Gaze_Left`, `Gaze_Right`
 - `Hair_Sway_L`, `Hair_Sway_R`
 
-The `/avatar-preview` page loads the GLB through `DoctorCanvas3D` and lets you preview listening, thinking, speaking, and attentive poses. This photo-relief keeps the original likeness from the front; it is not a full 360-degree face scan.
+The `/avatar-preview` page uses the production portrait renderer to preserve the exact source face, with live device speech, word-timed lip sync, natural blinks, gaze drift, and gentle hair motion. The editable Blender GLB remains available for front-facing photo-relief and mild expression morphs; it is not a full 360-degree face scan.
