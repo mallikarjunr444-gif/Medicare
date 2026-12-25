@@ -16,6 +16,7 @@ const sections: LegalSection[] = [
         <li>We collect only what is needed to hold a consultation with you.</li>
         <li>We do not sell your data and we do not show ads.</li>
         <li>Guest sessions are deleted automatically after a short time.</li>
+        <li>MediCare is an experimental project. Please do not share sensitive photos or data.</li>
         <li>Health information is sensitive. Share only what you are comfortable sharing.</li>
       </ul>
     ),
@@ -38,7 +39,7 @@ const sections: LegalSection[] = [
     id: 'camera-microphone',
     title: 'Camera and microphone',
     body: (
-      <p>Your microphone is used only during a consultation, for speech recognition built into your browser. Depending on your browser, its maker may process the audio under its own policy. Your camera preview is optional and stays on your device; it is shown to you as a small self-view and is not sent to us. You can turn either off at any time on the call screen or in your browser settings.</p>
+      <p>Your microphone is used only during a consultation, for speech recognition built into your browser. Depending on your browser, its maker may process the audio under its own policy. Your camera preview is optional and stays on your device; it is shown to you as a small self-view, is not sent to us, and camera photos or video are not recorded or stored by MediCare. You can turn either off at any time on the call screen or in your browser settings.</p>
     ),
   },
   {
