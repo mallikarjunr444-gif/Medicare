@@ -14,6 +14,8 @@ export type AuthStatus = 'loading' | 'signed-out' | 'signed-in' | 'error'
 interface AuthContextValue {
   status: AuthStatus
   profile: UserProfile | null
+  showWelcomeTutorial: boolean
+  dismissWelcomeTutorial: () => void
   /** Last sign-in / profile-sync problem, in plain words. */
   error: string | null
   /** A sign-in popup or redirect is in progress. */
@@ -85,6 +87,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   const queryClient = useQueryClient()
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [showWelcomeTutorial, setShowWelcomeTutorial] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const userRef = useRef<User | null>(null)
@@ -97,6 +100,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     // Nothing from one person's session may be visible to the next: drop cached API data and the guest identity.
     queryClient.clear()
     useStore.getState().clearAuth()
+    setShowWelcomeTutorial(false)
   }, [queryClient])
 
   const sync = useCallback(async (user: User) => {
@@ -109,7 +113,10 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
         setProfile(p)
         setError(null)
         setStatus('signed-in')
-        if (created) toast.success(`Welcome to MediCare, ${(p.full_name ?? '').split(' ')[0] || 'there'}!`)
+        if (created) {
+          setShowWelcomeTutorial(true)
+          toast.success(`Welcome to MediCare, ${(p.full_name ?? '').split(' ')[0] || 'there'}!`)
+        }
       } catch (e) {
         setError(describe(e))
         setStatus('error')
@@ -281,6 +288,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     }
     setBusy(false)
     await signInWithPassword(data.email, data.password)
+    setShowWelcomeTutorial(true)
   }, [signInWithPassword])
 
   const signInWithPasskey = useCallback(async () => {
@@ -308,6 +316,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
 
   // Stable identity: consumers call this from effects, and a new function per error change would re-run them and wipe the message.
   const clearError = useCallback(() => setError(null), [])
+  const dismissWelcomeTutorial = useCallback(() => setShowWelcomeTutorial(false), [])
 
   const retry = useCallback(async () => {
     const user = userRef.current
@@ -324,8 +333,8 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, profile, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, signInWithPasskey, isPasswordAccount, signOut, retry, updateProfile, clearError }),
-    [status, profile, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, signInWithPasskey, isPasswordAccount, signOut, retry, updateProfile, clearError],
+    () => ({ status, profile, showWelcomeTutorial, dismissWelcomeTutorial, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, signInWithPasskey, isPasswordAccount, signOut, retry, updateProfile, clearError }),
+    [status, profile, showWelcomeTutorial, dismissWelcomeTutorial, error, busy, signInWithGoogle, signInWithPassword, signUpWithPassword, signInWithPasskey, isPasswordAccount, signOut, retry, updateProfile, clearError],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
