@@ -1,5 +1,7 @@
 'use client'
 
+import { AgeBadge } from '@/components/site/AgeConsentGate'
+
 interface SiteNavProps {
   /** Current view id; the matching link is marked as the current page. */
   view: string
@@ -25,7 +27,10 @@ export function SiteNav({ view, homeLinks, appLinks, onNavigate, onStart, accoun
           className="shrink-0 rounded focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30"
           aria-label="MediCare home"
         >
-          <span className="block text-[21px] font-semibold leading-none tracking-[-0.045em] text-[#1d1d1f]">MediCare</span>
+          <span className="flex items-center gap-2">
+            <span className="block text-[21px] font-semibold leading-none tracking-[-0.045em] text-[#1d1d1f]">MediCare</span>
+            <AgeBadge />
+          </span>
         </button>
 
         <nav aria-label={isHome ? 'On this page' : 'Sections'} className="hidden items-center gap-1 lg:flex">

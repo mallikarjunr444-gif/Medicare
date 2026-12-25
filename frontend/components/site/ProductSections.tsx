@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Square, Volume2 } from 'lucide-react'
+import { AgeBadge } from '@/components/site/AgeConsentGate'
 import { DOCTORS } from '@/lib/doctorTypes'
 import type { DoctorId } from '@/lib/doctorTypes'
 import { Reveal, TextReveal } from '@/components/ui/reveal'
@@ -26,7 +27,7 @@ export function LocalNav({ onStart }: { onStart: () => void }) {
   return (
     <div className="sticky top-12 z-40 border-b border-black/[0.08] bg-[#f5f5f7]/80 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-11 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
-        <span className="text-[17px] font-semibold tracking-[-0.01em] text-[#1d1d1f]">Doctors</span>
+        <span className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em] text-[#1d1d1f]">Doctors <AgeBadge /></span>
         <nav aria-label="Sections of this page" className="hidden items-center gap-6 md:flex">
           {LOCAL_LINKS.map((link) => (
             <a key={link.href} href={link.href} className="rounded text-[12px] text-[#1d1d1f]/80 hover:text-[#1d1d1f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30">
@@ -49,6 +50,7 @@ export function LocalNav({ onStart }: { onStart: () => void }) {
 /* ───────────────── highlights row (under the hero) ───────────────── */
 
 const CHIPS = [
+  { href: '#trust', label: '18+ only for consultations' },
   { href: '#highlights', label: 'Kannada, Hindi, English' },
   { href: '#highlights', label: 'Talk or type' },
   { href: '#highlights', label: 'Reports explained' },
@@ -321,7 +323,7 @@ export function CompareDoctors({ onSelectDoctor }: { onSelectDoctor: (id: Doctor
                 </span>
                 <div>
                   <h3 className="text-[28px] font-semibold leading-[1.1] tracking-[-0.025em] text-[#1d1d1f]">{DOCTORS[id].name}</h3>
-                  <p className="mt-1 text-[15px] text-[#6e6e73]">AI physician</p>
+                  <p className="mt-1 flex items-center gap-2 text-[15px] text-[#6e6e73]">AI physician <AgeBadge /></p>
                 </div>
               </div>
               <dl className="mt-8 divide-y divide-[#d2d2d7] border-y border-[#d2d2d7]">

@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { startEmergencyAlarm } from '@/lib/emergencyAlarm'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { BrandLogo } from '@/components/ui/BrandLogo'
+import { AgeBadge } from '@/components/site/AgeConsentGate'
 import {
   Mic,
   MicOff,
@@ -1017,7 +1018,10 @@ export function DoctorVideoCall({
           <span className="h-7 w-px shrink-0 bg-clinic-hairline sm:h-8" aria-hidden="true" />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-[15px] font-bold text-clinic-ink">{doctor.name}</p>
-            <p className="hidden sm:block truncate text-[13px] text-clinic-muted">{doctor.specialty}</p>
+            <p className="hidden sm:flex items-center gap-1.5 truncate text-[13px] text-clinic-muted">
+              <span className="truncate">{doctor.specialty}</span>
+              <AgeBadge className="scale-90" />
+            </p>
           </div>
         </div>
 
